@@ -24,7 +24,8 @@ val Project.modName get() = propStr("mod_name")
 val Project.modVersion get() = getModVersion()
 val Project.modMavenGroup get() = propStr("mod_maven_group")
 val Project.modArchivesBaseName get() = propStr("mod_archives_base_name")
-val modBuildTypeEnv: String? = System.getenv("BUILD_TYPE")
+// BUILD_TYPE=release 走环境变量；构建工具只给 gradle 参数时用 -Dbuild.type=release 代替。
+val modBuildTypeEnv: String? = System.getenv("BUILD_TYPE") ?: System.getProperty("build.type")
 
 val Project.modHomepage get() = propStrOrNull("mod_homepage")
 val Project.modLicense get() = propStrOrNull("mod_license")
