@@ -41,7 +41,7 @@ Each one can be switched off individually
 - **Container memory** — remembers the layers of nested containers you opened
 - **Static cursor** — puts the cursor back where it was
 
-ps: Static cursor can't be enabled in mobile launcher, because its cursor is drawn. 
+ps: Static cursor won't be effective in mobile launcher, because its cursor is drawn. 
 
 ### Server control
 
