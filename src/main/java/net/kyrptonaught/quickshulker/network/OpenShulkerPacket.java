@@ -54,6 +54,18 @@ import org.jetbrains.annotations.NotNull;
  */
 public record OpenShulkerPacket(int invSlot, boolean nest, boolean fromScreen) implements CustomPacketPayload {
 
+    /**
+     * Kept for QuickCraft, which builds this payload reflectively via {@code getConstructor(Integer.TYPE)}.
+     * <p>
+     * Do not delete it as "unused" either. QuickCraft's {@code QuickShulkerConnection.OpenPacket} looks up a
+     * single-{@code int} constructor by reflection; when the record grew the nest and fromScreen components that
+     * constructor disappeared and the lookup failed. The overload keeps the reflective path working for callers that
+     * only know the slot.
+     */
+    public OpenShulkerPacket(int invSlot) {
+        this(invSlot, false, false);
+    }
+
     //#if MC <= 1.20.6
     //$$ public static final ResourceLocation OPEN_SHULKER_PACKET = ResourceLocation.tryBuild(QuickShulkerMod.MOD_ID, "open_shulker_packet_v2");
     //#elseif MC >= 1.21.11
@@ -81,6 +93,20 @@ public record OpenShulkerPacket(int invSlot, boolean nest, boolean fromScreen) i
     @Environment(EnvType.CLIENT)
     public static void sendOpenPacket(int invSlot, boolean nest, boolean fromScreen) {
         ClientPlayNetworking.send(new OpenShulkerPacket(invSlot, nest, fromScreen));
+    }
+
+    /**
+     * Kept for QuickCraft, which injects into {@code sendOpenPacket(I)V} by that exact descriptor.
+     * <p>
+     * Do not delete it as "unused". When the packet grew the nest and fromScreen fields this single-argument
+     * entry point disappeared, QuickCraft's {@code QuickShulkerOpenPacketMixin} could no longer find its target and
+     * Mixin aborted the class transform with {@code Critical injection failure ... could not find any targets
+     * matching 'sendOpenPacket(I)V'}, which crashed the game during startup. The overload delegates to the current
+     * three-argument form, so both shapes stay valid.
+     */
+    @Environment(EnvType.CLIENT)
+    public static void sendOpenPacket(int invSlot) {
+        sendOpenPacket(invSlot, QuickShulkerMod.getConfig().nestedScreens, false);
     }
 
     @Override
