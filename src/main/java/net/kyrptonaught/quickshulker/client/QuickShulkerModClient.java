@@ -96,12 +96,12 @@ public class QuickShulkerModClient implements ClientModInitializer {
      * How long a captured position stays usable.
      * <p>
      * The restore exists for exactly one transition: closing a nested container makes the server reopen the level
-     * underneath within the same network round trip, so the next screen is up almost immediately. 200 ms covers that
+     * underneath within the same network round trip, so the next screen is up almost immediately. 100 ms covers that
      * round trip, and is short enough that any other case - closing a container and going back to the world, then
      * opening something unrelated later - has long expired. A stale capture would otherwise drag the cursor back to
      * wherever it sat minutes ago instead of letting the new screen centre it.
      */
-    private static final long PENDING_CURSOR_TTL_MS = 200L;
+    private static final long PENDING_CURSOR_TTL_MS = 100L;
 
     /** TEMPORARY: cursor tracing is on by default while the restore position is being chased. */
     private static final boolean DEBUG_CURSOR = false;
