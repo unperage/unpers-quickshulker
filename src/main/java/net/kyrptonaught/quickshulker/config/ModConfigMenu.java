@@ -34,6 +34,7 @@ import net.kyrptonaught.kyrptconfig.config.screen.items.ConfigItem;
 import net.kyrptonaught.kyrptconfig.config.screen.items.KeybindItem;
 import net.kyrptonaught.kyrptconfig.config.screen.items.SubItem;
 import net.kyrptonaught.quickshulker.client.KeybindManager;
+import net.kyrptonaught.quickshulker.client.QuickShulkerModClient;
 import net.kyrptonaught.quickshulker.QuickShulkerMod;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
@@ -95,7 +96,11 @@ public class ModConfigMenu {
 
         @SuppressWarnings("unchecked")
         SubItem<Boolean> nestedGroup = (SubItem<Boolean>) enhanceSection.addConfigItem(new SubItem<>(Component.translatable("key.quickshulker.config.nestedScreens"), options.nestedScreens));
-        nestedGroup.addConfigItem(live(new BooleanItem(Component.translatable("key.quickshulker.config.nestedEnabled"), options.nestedScreens, false), (Boolean value) -> options.nestedScreens = value));
+        nestedGroup.addConfigItem(live(new BooleanItem(Component.translatable("key.quickshulker.config.nestedEnabled"), options.nestedScreens, false), (Boolean value) -> {
+            options.nestedScreens = value;
+            // Switch it off -> drop the chain the server is still holding, so no recorded level comes back.
+            if (!value) QuickShulkerModClient.dropChain();
+        }));
         nestedGroup.addConfigItem(live(new ModeItem(
                 Component.translatable("key.quickshulker.config.nestedMode"),
                 options.nestedMode,

@@ -121,17 +121,24 @@ public final class NestedMenus {
      * Called right before a container is quick-opened: records whatever the player is looking at now, so it can
      * come back once the new container is closed.
      *
-     * @param nest       the client's "remember containers" setting; only relevant when the item was used from the
-     *                   world, where recording a level is what makes the chain nested
-     * @param fromScreen whether the request came from an open screen. A container opened from the inventory or from
-     *                   another container must always return there when closed, regardless of the nesting setting -
-     *                   that is plain "go back", not nesting. A container opened from the world must not record
-     *                   anything unless nesting is on: closing it should land back in the world, and recording the
-     *                   player's InventoryMenu as "the level underneath" was what sent them to the inventory instead.
+     * @param nest       the client's "remember containers" setting. It is the only switch for the whole feature:
+     *                   when it is off nothing is recorded on any path, so closing the container lands the player
+     *                   back in the world - exactly like a vanilla container. It used to be consulted only for the
+     *                   world path, which left the memory working whenever the container was opened from the
+     *                   inventory or from another container, i.e. the option looked dead.
+     * @param fromScreen whether the request came from an open screen (inventory, creative inventory, another
+     *                   container) instead of from the world. Only decides which level is recorded.
      */
     public static void captureCurrent(ServerPlayer player, boolean nest, boolean fromScreen) {
         if (isRestoring(player)) {
             debug(player, "capture skipped restoring");
+            return;
+        }
+        if (!nest) {
+            // Memory switched off. Drop anything an earlier switch-on (or a legacy client, which cannot report the
+            // setting at all) left on the stack, so a stale chain cannot unwind behind the player's back.
+            debug(player, "capture disabled nest=false, dropped depth=" + depth(player));
+            clear(player);
             return;
         }
         AbstractContainerMenu menu = player.containerMenu;
@@ -161,14 +168,11 @@ public final class NestedMenus {
             debug(player, "capture(fromScreen) skipped, unsupported menu=" + menu.getClass().getSimpleName());
             return;
         }
-        if (!nest) {
-            debug(player, "capture skipped nest=false fromScreen=false");
-            return;
-        }
-        // Opened from the world with the item in hand. The server's menu is the player's plain InventoryMenu
-        // here - that is the default menu a walking player has, not a screen they were looking at. Recording it
-        // as the level underneath made closing a hand-opened container reopen the inventory instead of simply
-        // returning to the world, which is the single most common case and must stay vanilla.
+        // Opened from the world with the item in hand (nest is already known to be on here). The server's menu is
+        // the player's plain InventoryMenu at this point - that is the default menu a walking player has, not a
+        // screen they were looking at. Recording it as the level underneath would make closing a hand-opened
+        // container reopen the inventory instead of simply returning to the world, which is the single most common
+        // case and must stay vanilla.
         if (menu instanceof InventoryMenu) {
             debug(player, "capture skipped, opened from world (menu=InventoryMenu)");
             return;

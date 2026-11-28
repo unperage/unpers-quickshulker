@@ -71,6 +71,18 @@ public class QuickShulkerModClient implements ClientModInitializer {
     }
 
     /**
+     * Tells the server to forget the remembered-container chain it still holds for this player.
+     * <p>
+     * Called the moment "container memory" is switched off. The stack lives on the server, so a chain recorded
+     * while the option was on would otherwise still unwind after the switch is flipped - the option would appear
+     * to do nothing until the next reconnect.
+     */
+    public static void dropChain() {
+        if (net.minecraft.client.Minecraft.getInstance().player == null) return;
+        net.kyrptonaught.quickshulker.network.CloseAllPacket.send();
+    }
+
+    /**
      * Pointer position captured just before a quick-opened container is closed, so the inventory screen that gets
      * restored underneath does not open with the cursor in the middle of the window. Captured in
      * {@code ScreenMixin#QS$closeAllNested} while the container screen is still up, applied here once the
