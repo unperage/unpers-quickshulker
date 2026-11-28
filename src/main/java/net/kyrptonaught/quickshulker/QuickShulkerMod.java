@@ -88,15 +88,9 @@ public class QuickShulkerMod implements ModInitializer, RegisterQuickShulker {
     public void onInitialize() {
         config.load();
         ServerRules.init(LOGGER);
-        net.kyrptonaught.quickshulker.network.ClientSwitchesPacket.register();
-        net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking.registerGlobalReceiver(
-                net.kyrptonaught.quickshulker.network.ClientSwitchesPacket.TYPE,
-                (payload, context) -> context.server().execute(() ->
-                        ClientSwitches.update(context.player(), payload.switches())));
-        net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents.DISCONNECT.register(
-                (handler, server) -> ClientSwitches.clear(handler.player));
-        net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback.EVENT.register(
-                (dispatcher, registryAccess, environment) -> QuickShulkerCommand.register(dispatcher));
+        // Kept in a separate class on purpose - see QuickShulkerBootstrap for why the lambda count here matters.
+        QuickShulkerBootstrap.registerNetworking();
+        QuickShulkerBootstrap.registerCommands();
         // Both shapes stay registered: a client on an older build sends the one-field packet under the
         // original channel, and decoding it with the newer codec would kick that player off the server.
         OpenShulkerPacketV1.registerReceivePacket();
