@@ -105,7 +105,11 @@ public final class AnvilDamageClient {
      * neither holds an anvil, which keeps the report from being sent for any other container.
      */
     private static int resolveHandSlot(Player player) {
+        //#if MC >= 1.21.5
         int selected = player.getInventory().getSelectedSlot();
+        //#else
+        //$$ int selected = player.getInventory().selected;
+        //#endif
         if (AnvilDamage.isAnvil(player.getInventory().getItem(selected))) return selected;
         if (AnvilDamage.isAnvil(player.getOffhandItem())) return Inventory.SLOT_OFFHAND;
         return -1;
