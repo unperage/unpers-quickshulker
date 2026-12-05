@@ -210,6 +210,18 @@ public class ConfigScreen extends Screen {
     //
         return sections.get(selectedSection).mouseClicked(click, doubled);
     }
+    //
+    @Override
+    public boolean mouseDragged(@NotNull MouseButtonEvent click, double dragX, double dragY) {
+        super.mouseDragged(click, dragX, dragY);
+        return sections.get(selectedSection).mouseDragged(click, dragX, dragY);
+    }
+    //
+    @Override
+    public boolean mouseReleased(@NotNull MouseButtonEvent click) {
+        super.mouseReleased(click);
+        return sections.get(selectedSection).mouseReleased(click);
+    }
     //#else
     //$$ public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
     //$$     if (sections.get(selectedSection).keyPressed(keyCode, scanCode, modifiers)) return true;
@@ -232,6 +244,18 @@ public class ConfigScreen extends Screen {
     //$$         if (section.sectionSelectionBTN.mouseClicked(mouseX, mouseY, button)) return true;
     //$$
     //$$     return sections.get(selectedSection).mouseClicked(mouseX, mouseY, button);
+    //$$ }
+    //$$
+    //$$ @Override
+    //$$ public boolean mouseDragged(double mouseX, double mouseY, int button, double dragX, double dragY) {
+    //$$     super.mouseDragged(mouseX, mouseY, button, dragX, dragY);
+    //$$     return sections.get(selectedSection).mouseDragged(mouseX, mouseY, button, dragX, dragY);
+    //$$ }
+    //$$
+    //$$ @Override
+    //$$ public boolean mouseReleased(double mouseX, double mouseY, int button) {
+    //$$     super.mouseReleased(mouseX, mouseY, button);
+    //$$     return sections.get(selectedSection).mouseReleased(mouseX, mouseY, button);
     //$$ }
     //#endif
 

@@ -31,6 +31,8 @@ import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.arguments.BoolArgumentType;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.context.CommandContext;
+import com.mojang.brigadier.suggestion.Suggestions;
+import com.mojang.brigadier.suggestion.SuggestionsBuilder;
 import net.kyrptonaught.quickshulker.api.ServerRules;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
@@ -38,15 +40,40 @@ import net.minecraft.commands.SharedSuggestionProvider;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.Item;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Map;
+import java.util.concurrent.CompletableFuture;
+import java.util.function.Predicate;
 
 /**
  * {@code /uqs} - the server operator's allow list for quick-opened containers.
  * <p>
  * This is the server half of the split: the client config decides what a player wants, and this decides what the
  * server permits. Either side turning an item off makes it unusable.
+ *
+ * <pre>
+ * /uqs list
+ * /uqs set all                 true|false   every container
+ * /uqs set all_anvil           true|false   the three anvils
+ * /uqs set all_shulker_box     true|false   every shulker box
+ * /uqs set item &lt;id&gt;        true|false   one item
+ * </pre>
  */
 public final class QuickShulkerCommand {
+
+    /**
+     * The three anvils are separate items, not block states, so "anvil" alone leaves chipped and damaged behind.
+     * Matching on the path (after the namespace) also picks up modded anvil variants, which is what an operator
+     * expects from "all".
+     */
+    private static final Predicate<String> GROUP_ANVIL = id -> {
+        String path = id.substring(id.indexOf(':') + 1);
+        return path.equals("anvil") || path.endsWith("_anvil");
+    };
+
+    /** The plain shulker box plus every dyed one, including any a mod adds. */
+    private static final Predicate<String> GROUP_SHULKER = id -> id.endsWith("shulker_box");
 
     private QuickShulkerCommand() {
     }
@@ -58,35 +85,61 @@ public final class QuickShulkerCommand {
                 //#else
                 //$$ .requires(source -> source.hasPermission(2))
                 //#endif
-                // No "list" literal: the client sorts completion entries alphabetically (CommandSuggestions
-                // .sortSuggestions), so a literal would land between "grindstone" and "loom" and look like noise.
-                // Plain "/uqs" shows the list instead, which keeps the completion list to "all" plus the item ids.
-                .executes(QuickShulkerCommand::list)
-                .then(Commands.argument("item", StringArgumentType.word())
-                        .suggests((ctx, builder) -> {
-                            java.util.List<String> options = new java.util.ArrayList<>();
-                            options.add("all");
-                            ServerRules.registered().keySet().stream()
-                                    .map(id -> id.replace("minecraft:", ""))
-                                    .sorted()
-                                    .forEach(options::add);
-                            return SharedSuggestionProvider.suggest(options, builder);
-                        })
-                        .then(Commands.argument("enabled", BoolArgumentType.bool())
-                                .executes(QuickShulkerCommand::apply))));
+                // No handler on the bare command: "/uqs" on its own only shows the sub-command list, the operator has
+                // to say what they want ("/uqs list", "/uqs set ...").
+                .then(Commands.literal("list").executes(QuickShulkerCommand::list))
+                .then(Commands.literal("set")
+                        .then(Commands.literal("all")
+                                .then(Commands.argument("enabled", BoolArgumentType.bool())
+                                        .executes(QuickShulkerCommand::setAll)))
+                        .then(Commands.literal("all_anvil")
+                                .then(Commands.argument("enabled", BoolArgumentType.bool())
+                                        .executes(ctx -> setGroup(ctx, "all_anvil", GROUP_ANVIL))))
+                        .then(Commands.literal("all_shulker_box")
+                                .then(Commands.argument("enabled", BoolArgumentType.bool())
+                                        .executes(ctx -> setGroup(ctx, "all_shulker_box", GROUP_SHULKER))))
+                        .then(Commands.literal("item")
+                                .then(Commands.argument("item", StringArgumentType.word())
+                                        .suggests(QuickShulkerCommand::suggestItems)
+                                        .then(Commands.argument("enabled", BoolArgumentType.bool())
+                                                .executes(QuickShulkerCommand::setOne))))));
     }
 
-    private static int apply(CommandContext<CommandSourceStack> ctx) {
+    /** Item ids without the namespace: everyone types {@code stonecutter}, nobody types {@code minecraft:stonecutter}. */
+    private static CompletableFuture<Suggestions> suggestItems(
+            CommandContext<CommandSourceStack> ctx, SuggestionsBuilder builder) {
+        List<String> options = new ArrayList<>();
+        ServerRules.registered().keySet().stream()
+                .map(id -> id.replace("minecraft:", ""))
+                .sorted()
+                .forEach(options::add);
+        return SharedSuggestionProvider.suggest(options, builder);
+    }
+
+    private static int setAll(CommandContext<CommandSourceStack> ctx) {
+        boolean enabled = BoolArgumentType.getBool(ctx, "enabled");
+        ServerRules.setAll(enabled);
+        ctx.getSource().sendSuccess(() -> Component.translatable(
+                "key.quickshulker.command.all", enabled ? on() : off()), true);
+        return 1;
+    }
+
+    private static int setGroup(CommandContext<CommandSourceStack> ctx, String group, Predicate<String> filter) {
+        boolean enabled = BoolArgumentType.getBool(ctx, "enabled");
+        int matched = ServerRules.setMatching(filter, enabled);
+        if (matched == 0) {
+            ctx.getSource().sendFailure(Component.translatable("key.quickshulker.command.unknown", group));
+            return 0;
+        }
+        ctx.getSource().sendSuccess(() -> Component.translatable(
+                "key.quickshulker.command.group", group, enabled ? on() : off(), matched), true);
+        return matched;
+    }
+
+    private static int setOne(CommandContext<CommandSourceStack> ctx) {
         String item = StringArgumentType.getString(ctx, "item");
         boolean enabled = BoolArgumentType.getBool(ctx, "enabled");
         CommandSourceStack source = ctx.getSource();
-
-        if (item.equals("all")) {
-            ServerRules.setAll(enabled);
-            source.sendSuccess(() -> Component.translatable(
-                    "key.quickshulker.command.all", enabled ? on() : off()), true);
-            return 1;
-        }
 
         String id = item.contains(":") ? item : "minecraft:" + item;
         if (!ServerRules.registered().containsKey(id)) {

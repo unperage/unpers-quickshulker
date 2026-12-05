@@ -121,6 +121,22 @@ public class ConfigSection extends Screen {
         mouseScrolled(click.x(), click.y(), 0,0); // update scroll if option changes screen size
         return false;
     }
+    //
+    @Override
+    public boolean mouseDragged(@NotNull MouseButtonEvent click, double dragX, double dragY) {
+        for (ConfigItem<?> configItem : configs) {
+            configItem.mouseDragged(click, dragX, dragY);
+        }
+        return false;
+    }
+    //
+    @Override
+    public boolean mouseReleased(@NotNull MouseButtonEvent click) {
+        for (ConfigItem<?> configItem : configs) {
+            configItem.mouseReleased(click);
+        }
+        return false;
+    }
     //#else
     //$$ public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
     //$$     for (ConfigItem<?> configItem : configs) {
@@ -144,6 +160,22 @@ public class ConfigSection extends Screen {
     //$$         configItem.mouseClicked(mouseX, mouseY, button);
     //$$     }
     //$$     mouseScrolled(mouseX, mouseY, 0, 0); // update scroll if option changes screen size
+    //$$     return false;
+    //$$ }
+    //$$
+    //$$ @Override
+    //$$ public boolean mouseDragged(double mouseX, double mouseY, int button, double dragX, double dragY) {
+    //$$     for (ConfigItem<?> configItem : configs) {
+    //$$         configItem.mouseDragged(mouseX, mouseY, button, dragX, dragY);
+    //$$     }
+    //$$     return false;
+    //$$ }
+    //$$
+    //$$ @Override
+    //$$ public boolean mouseReleased(double mouseX, double mouseY, int button) {
+    //$$     for (ConfigItem<?> configItem : configs) {
+    //$$         configItem.mouseReleased(mouseX, mouseY, button);
+    //$$     }
     //$$     return false;
     //$$ }
     //#endif

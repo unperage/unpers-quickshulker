@@ -48,11 +48,14 @@ ps: Static cursor won't be effective in mobile launcher, because its cursor is d
 Operators can allow or block each container:
 
 ```
-/uqs                        list every container and its state
-/uqs <item|all> <true|false>  switch one item, or all of them
+/uqs list                              list every container and its state
+/uqs set all <true|false>              switch everything at once
+/uqs set all_anvil <true|false>        the three anvils (normal / chipped / damaged) as one group
+/uqs set all_shulker_box <true|false>  every shulker box as one group
+/uqs set item <item> <true|false>      switch a single item
 ```
 
-Tab completion suggests item ids and `all`. The list is saved to `config/quickshulker-server.properties`.
+Tab completion suggests subcommands, item ids and `true`/`false`. The list is saved to `config/quickshulker-server.properties`.
 
 Both sides must allow it: the server **and** the player locally. Players do not affect each other.
 

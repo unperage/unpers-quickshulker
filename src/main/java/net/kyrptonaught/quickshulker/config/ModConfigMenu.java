@@ -108,7 +108,16 @@ public class ModConfigMenu {
                 Component.translatable("key.quickshulker.config.modeHold"),
                 Component.translatable("key.quickshulker.config.modeToggle")), (Boolean value) -> options.nestedMode = value));
         nestedGroup.addConfigItem(live(new KeybindItem(Component.translatable("key.quickshulker.config.memoryKey"), options.memoryKey, "key.keyboard.left.control"), (String value) -> { options.memoryKey = value; KeybindManager.refresh(); }));
-        enhanceSection.addConfigItem(live(new BooleanItem(Component.translatable("key.quickshulker.config.cursorFollow"), options.cursorFollow, true), (Boolean value) -> options.cursorFollow = value));
+        @SuppressWarnings("unchecked")
+        SubItem<Boolean> cursorGroup = (SubItem<Boolean>) enhanceSection.addConfigItem(new SubItem<>(Component.translatable("key.quickshulker.config.cursorFollow"), options.cursorFollow));
+        cursorGroup.addConfigItem(live(new BooleanItem(Component.translatable("key.quickshulker.config.nestedEnabled"), options.cursorFollow, true), (Boolean value) -> options.cursorFollow = value));
+        cursorGroup.addConfigItem(live(new SliderItem(
+                Component.translatable("key.quickshulker.config.cursorHoldTicks"),
+                options.cursorHoldTicks,
+                2,
+                1,
+                20,
+                "gt"), (Integer value) -> options.cursorHoldTicks = value));
 
         ConfigSection enabledSection = new ConfigSection(configScreen, Component.translatable("key.quickshulker.config.category.enabled"));
         enabledSection.addConfigItem(live(new BooleanItem(Component.translatable("key.quickshulker.config.quickShulkerBox"), options.quickShulkerBox, true), (Boolean value) -> options.quickShulkerBox = value).setRequiresRestart());

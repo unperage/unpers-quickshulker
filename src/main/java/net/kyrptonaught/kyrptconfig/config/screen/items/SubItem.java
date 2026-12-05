@@ -99,6 +99,26 @@ public class SubItem<E> extends ConfigItem<E> {
     }
     //
     @Override
+    public void mouseDragged(MouseButtonEvent click, double dragX, double dragY) {
+        if (expanded && !isHidden()) {
+            for (ConfigItem<?> item : configs) {
+                if (item.isHidden()) continue;
+                item.mouseDragged(click, dragX, dragY);
+            }
+        }
+    }
+    //
+    @Override
+    public void mouseReleased(MouseButtonEvent click) {
+        if (expanded && !isHidden()) {
+            for (ConfigItem<?> item : configs) {
+                if (item.isHidden()) continue;
+                item.mouseReleased(click);
+            }
+        }
+    }
+    //
+    @Override
     public boolean charTyped(CharacterEvent input) {
         if (expanded && !isHidden()) {
             for (ConfigItem<?> item : configs) {
@@ -131,6 +151,26 @@ public class SubItem<E> extends ConfigItem<E> {
     //$$         for (ConfigItem<?> item : configs) {
     //$$             if (item.isHidden()) continue;
     //$$             item.mouseClicked(mouseX, mouseY, button);
+    //$$         }
+    //$$     }
+    //$$ }
+    //$$
+    //$$ @Override
+    //$$ public void mouseDragged(double mouseX, double mouseY, int button, double dragX, double dragY) {
+    //$$     if (expanded && !isHidden()) {
+    //$$         for (ConfigItem<?> item : configs) {
+    //$$             if (item.isHidden()) continue;
+    //$$             item.mouseDragged(mouseX, mouseY, button, dragX, dragY);
+    //$$         }
+    //$$     }
+    //$$ }
+    //$$
+    //$$ @Override
+    //$$ public void mouseReleased(double mouseX, double mouseY, int button) {
+    //$$     if (expanded && !isHidden()) {
+    //$$         for (ConfigItem<?> item : configs) {
+    //$$             if (item.isHidden()) continue;
+    //$$             item.mouseReleased(mouseX, mouseY, button);
     //$$         }
     //$$     }
     //$$ }

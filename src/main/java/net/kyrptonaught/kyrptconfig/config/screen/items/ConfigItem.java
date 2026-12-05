@@ -173,6 +173,12 @@ public abstract class ConfigItem<T> {
             resetButton.mouseClicked(click, doubled);
     }
     //
+    public void mouseDragged(MouseButtonEvent click, double dragX, double dragY) {
+    }
+    //
+    public void mouseReleased(MouseButtonEvent click) {
+    }
+    //
     public boolean charTyped(CharacterEvent input) {
         return false;
     }
@@ -185,6 +191,12 @@ public abstract class ConfigItem<T> {
     //$$     if (isHidden) return;
     //$$     if (resetButton != null)
     //$$         resetButton.mouseClicked(mouseX, mouseY, button);
+    //$$ }
+    //$$
+    //$$ public void mouseDragged(double mouseX, double mouseY, int button, double dragX, double dragY) {
+    //$$ }
+    //$$
+    //$$ public void mouseReleased(double mouseX, double mouseY, int button) {
     //$$ }
     //$$
     //$$ public boolean charTyped(char chr, int modifiers) {

@@ -71,6 +71,8 @@ public class ConfigOptions implements AbstractConfigFile {
 
     @Comment("Move the cursor onto the slot the new container came from when quick-switching")
     public boolean cursorFollow = true;
+    @Comment("How long a remembered pointer position stays valid, in game ticks (20 ticks = 1 second)")
+    public int cursorHoldTicks = 2;
     @Comment("Key for quick-opening containers held inside another container. Hold it while using the keybind on a nested container")
     public String nestedKey = "key.keyboard.left.shift";
     @Comment("Allow quick-opening containers held inside another container (needs the nested key)")

@@ -146,6 +146,29 @@ public final class ServerRules {
         save();
     }
 
+    /**
+     * Applies one state to every registered id the filter accepts, and persists once.
+     * <p>
+     * Used by the group forms of {@code /uqs}: the three anvils and the seventeen shulker boxes are separate items,
+     * so "all_shulker_box false" would otherwise be seventeen {@link #set} calls and seventeen file writes.
+     *
+     * @return how many ids matched, so the command can report the size of the group (or fail on an empty one)
+     */
+    public static int setMatching(java.util.function.Predicate<String> filter, boolean allowed) {
+        int matched = 0;
+        for (String id : REGISTERED.keySet()) {
+            if (!filter.test(id)) continue;
+            matched++;
+            if (allowed) {
+                DISABLED.remove(id);
+            } else {
+                DISABLED.put(id, true);
+            }
+        }
+        if (matched > 0) save();
+        return matched;
+    }
+
     private static Path configPath() {
         return FabricLoader.getInstance().getConfigDir().resolve(FILE_NAME);
     }

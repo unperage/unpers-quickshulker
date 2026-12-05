@@ -93,15 +93,21 @@ public class QuickShulkerModClient implements ClientModInitializer {
     private static long pendingCursorAt = 0L;
 
     /**
-     * How long a captured position stays usable.
+     * How long a captured position stays usable, in milliseconds.
      * <p>
      * The restore exists for exactly one transition: closing a nested container makes the server reopen the level
-     * underneath within the same network round trip, so the next screen is up almost immediately. 100 ms covers that
-     * round trip, and is short enough that any other case - closing a container and going back to the world, then
-     * opening something unrelated later - has long expired. A stale capture would otherwise drag the cursor back to
+     * underneath within the same network round trip, so the next screen is up almost immediately. That round trip is
+     * what the setting covers - anything longer is dead weight, because a stale capture would drag the cursor back to
      * wherever it sat minutes ago instead of letting the new screen centre it.
+     * <p>
+     * Exposed as "static pointer" -> hold duration in game ticks (1 tick = 50 ms), 1..20 ticks = 50..1000 ms.
      */
-    private static final long PENDING_CURSOR_TTL_MS = 100L;
+    private static long pendingCursorTtlMs() {
+        int ticks = QuickShulkerMod.getConfig().cursorHoldTicks;
+        if (ticks < 1) ticks = 1;
+        if (ticks > 20) ticks = 20;
+        return ticks * 50L;
+    }
 
     /** TEMPORARY: cursor tracing is on by default while the restore position is being chased. */
     private static final boolean DEBUG_CURSOR = false;
@@ -131,7 +137,7 @@ public class QuickShulkerModClient implements ClientModInitializer {
      */
     public static void restoreCursor(Minecraft client) {
         boolean usable = !(Double.isNaN(pendingCursorX) || Double.isNaN(pendingCursorY))
-                && (System.currentTimeMillis() - pendingCursorAt) <= PENDING_CURSOR_TTL_MS;
+                && (System.currentTimeMillis() - pendingCursorAt) <= pendingCursorTtlMs();
         if (DEBUG_CURSOR) {
             System.out.println("[QS-CURSOR] restore attempt pending=" + usable
                     + " ageMs=" + (pendingCursorAt == 0L ? -1 : System.currentTimeMillis() - pendingCursorAt)
