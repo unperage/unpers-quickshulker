@@ -75,25 +75,26 @@ license {
     // use "gradle licenseFormat" to apply license headers
     header = rootProject.file("HEADER.txt")
     include("**/*.java")
+	exclude("**/lib/**") // vendored jankson keeps its own notice
     skipExistingHeaders = true
 
+    // Two-line SPDX header instead of the 24-line MIT block; the full text lives in LICENSE and is copied into the
+    // jar. Detection patterns match those two lines so an existing header is recognised, not duplicated.
     headerDefinitions {
-        register("SLASHSTAR_STYLE_NEWLINE") {
-            // ref: https://github.com/mathieucarbou/license-maven-plugin/blob/4c42374bb737378f5022a3a36849d5e23ac326ea/license-maven-plugin/src/main/java/com/mycila/maven/plugin/license/header/HeaderType.java#L48
-            // modification: add a newline at the end
-            firstLine = "/*"
-            beforeEachLine = " * "
-            endLine = " */" + System.lineSeparator()
+        register("DOUBLESLASH_STYLE") {
+            firstLine = ""
+            beforeEachLine = "// "
+            endLine = System.lineSeparator()
             afterEachLine = ""
             skipLinePattern = null
-            firstLineDetectionPattern = "(\\s|\\t)*/\\*.*\$"
-            lastLineDetectionPattern = ".*\\*/(\\s|\\t)*\$"
+            firstLineDetectionPattern = "\\s*// SPDX-License-Identifier:.*$"
+            lastLineDetectionPattern = "\\s*// Copyright .*$"
             allowBlankLines = false
-            isMultiline = true
+            isMultiline = false
             padLines = false
         }
     }
-    mapping(mapOf("java" to "SLASHSTAR_STYLE_NEWLINE"))
+    mapping(mapOf("java" to "DOUBLESLASH_STYLE"))
 }
 tasks.named("classes") {
     dependsOn(tasks.named("licenseFormatMain"))

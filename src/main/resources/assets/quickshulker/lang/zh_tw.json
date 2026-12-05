@@ -53,6 +53,8 @@
   "modmenu.d": "MoRanpcy分支源碼",
   "key.quickshulker.command.all": "全服快捷開啟已設為 %s",
   "key.quickshulker.command.group": "「%s」已設為 %s（%s 項）",
+  "key.quickshulker.command.anvilBroken": "鐵砧損壞機率：%s",
+  "key.quickshulker.command.anvilBroken.default": "預設（12%）",
   "key.quickshulker.command.one": "%s 現在是 %s",
   "key.quickshulker.command.unknown": "%s 不是可快捷開啟的容器",
   "key.quickshulker.command.empty": "沒有註冊任何容器",

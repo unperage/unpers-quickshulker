@@ -53,6 +53,8 @@
   "modmenu.d": "Исходный код форка MoRanpcy",
   "key.quickshulker.command.all": "Быстрое открытие на сервере: %s",
   "key.quickshulker.command.group": "%s — %s (%s шт.)",
+  "key.quickshulker.command.anvilBroken": "Шанс поломки наковальни: %s",
+  "key.quickshulker.command.anvilBroken.default": "по умолчанию (12%)",
   "key.quickshulker.command.one": "%s теперь %s",
   "key.quickshulker.command.unknown": "%s не является контейнером",
   "key.quickshulker.command.empty": "Нет зарегистрированных контейнеров",

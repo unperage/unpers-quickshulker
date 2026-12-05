@@ -1,38 +1,18 @@
-/*
- * MIT License
- *
- * Copyright (c) 2019 kyrptonaught
- * Copyright (c) 2024 Haocen2004
- * Copyright (c) 2025 MoRanpcy
- * Copyright (c) 2025 EnderPhantomWing
- *
- * Permission is hereby granted, free of charge, to any person obtaining a copy
- * of this software and associated documentation files (the "Software"), to deal
- * in the Software without restriction, including without limitation the rights
- * to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
- * copies of the Software, and to permit persons to whom the Software is
- * furnished to do so, subject to the following conditions:
- *
- * The above copyright notice and this permission notice shall be included in all
- * copies or substantial portions of the Software.
- *
- * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
- * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
- * FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
- * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
- * LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
- * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
- * SOFTWARE.
- */
+// SPDX-License-Identifier: MIT
+// Copyright (c) 2019 kyrptonaught, 2024 Haocen2004, 2025 MoRanpcy, 2025 EnderPhantomWing
 
 package net.kyrptonaught.quickshulker.command;
 
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.arguments.BoolArgumentType;
+import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.arguments.StringArgumentType;
+import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.suggestion.Suggestions;
 import com.mojang.brigadier.suggestion.SuggestionsBuilder;
+import net.kyrptonaught.quickshulker.api.DebugKnob;
+import net.kyrptonaught.quickshulker.api.DebugKnobs;
 import net.kyrptonaught.quickshulker.api.ServerRules;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
@@ -102,7 +82,30 @@ public final class QuickShulkerCommand {
                                 .then(Commands.argument("item", StringArgumentType.word())
                                         .suggests(QuickShulkerCommand::suggestItems)
                                         .then(Commands.argument("enabled", BoolArgumentType.bool())
-                                                .executes(QuickShulkerCommand::setOne))))));
+                                                .executes(QuickShulkerCommand::setOne)))))
+                // Testing knobs. "/uqs info" on its own does nothing: every knob supplies its own sub-command, range,
+                // completion and reply, so adding a knob never touches this class.
+                .then(buildInfo()));
+    }
+
+    /** Builds {@code /uqs info <knob> [value]} out of {@link DebugKnobs}. */
+    private static LiteralArgumentBuilder<CommandSourceStack> buildInfo() {
+        LiteralArgumentBuilder<CommandSourceStack> info = Commands.literal("info");
+        for (DebugKnob knob : DebugKnobs.knobs()) {
+            info.then(Commands.literal(knob.name())
+                    // No argument resets the knob to its default.
+                    .executes(ctx -> applyKnob(ctx, knob, knob.defaultValue()))
+                    .then(Commands.argument("value", IntegerArgumentType.integer(knob.min(), knob.max()))
+                            .suggests((ctx, builder) -> SharedSuggestionProvider.suggest(knob.suggestions(), builder))
+                            .executes(ctx -> applyKnob(ctx, knob, IntegerArgumentType.getInteger(ctx, "value")))));
+        }
+        return info;
+    }
+
+    private static int applyKnob(CommandContext<CommandSourceStack> ctx, DebugKnob knob, int value) {
+        int applied = knob.apply(ctx.getSource().getServer(), value);
+        ctx.getSource().sendSuccess(knob::describe, true);
+        return applied;
     }
 
     /** Item ids without the namespace: everyone types {@code stonecutter}, nobody types {@code minecraft:stonecutter}. */

@@ -53,6 +53,8 @@
   "modmenu.d": "MoRanpcy's fork sources",
   "key.quickshulker.command.all": "Server-wide quick-open set to %s",
   "key.quickshulker.command.group": "%s set to %s (%s items)",
+  "key.quickshulker.command.anvilBroken": "Anvil break chance: %s",
+  "key.quickshulker.command.anvilBroken.default": "default (12%)",
   "key.quickshulker.command.one": "%s is now %s",
   "key.quickshulker.command.unknown": "%s is not a quick-openable container",
   "key.quickshulker.command.empty": "No containers registered",

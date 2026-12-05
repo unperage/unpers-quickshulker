@@ -1,36 +1,17 @@
-/*
- * MIT License
- *
- * Copyright (c) 2019 kyrptonaught
- * Copyright (c) 2024 Haocen2004
- * Copyright (c) 2025 MoRanpcy
- * Copyright (c) 2025 EnderPhantomWing
- *
- * Permission is hereby granted, free of charge, to any person obtaining a copy
- * of this software and associated documentation files (the "Software"), to deal
- * in the Software without restriction, including without limitation the rights
- * to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
- * copies of the Software, and to permit persons to whom the Software is
- * furnished to do so, subject to the following conditions:
- *
- * The above copyright notice and this permission notice shall be included in all
- * copies or substantial portions of the Software.
- *
- * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
- * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
- * FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
- * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
- * LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
- * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
- * SOFTWARE.
- */
+// SPDX-License-Identifier: MIT
+// Copyright (c) 2019 kyrptonaught, 2024 Haocen2004, 2025 MoRanpcy, 2025 EnderPhantomWing
 
 package net.kyrptonaught.quickshulker.api;
 
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+
+import java.util.Iterator;
+import java.util.Map;
+import java.util.WeakHashMap;
 
 /**
  * Server half of the item-form anvil damage: the client rolls the break chance (it is the side that plays the anvil
@@ -38,8 +19,15 @@ import net.minecraft.world.item.Items;
  * <p>
  * Stages mirror {@code AnvilBlock.damage}: anvil -&gt; chipped -&gt; damaged -&gt; gone. The last stage loses a single
  * anvil instead of the whole stack, which is what "one anvil broke" means when the player holds several.
+ * <p>
+ * The write is deferred by one tick on purpose. The client sends its break report from {@code onTake}, which runs
+ * <em>before</em> it sends the click that actually takes the result, so applying immediately made the menu close
+ * (the item in the inventory changed, the "item vanished" guard fires) while the take was still in flight - the
+ * player got the inputs back and never received the crafted item. Waiting one tick lets the take finish first.
  */
 public final class AnvilDamage {
+
+    private static final Map<ServerPlayer, Integer> PENDING = new WeakHashMap<>();
 
     private AnvilDamage() {
     }
@@ -54,6 +42,25 @@ public final class AnvilDamage {
         if (stack.is(Items.ANVIL)) return Items.CHIPPED_ANVIL;
         if (stack.is(Items.CHIPPED_ANVIL)) return Items.DAMAGED_ANVIL;
         return null;
+    }
+
+    /** Queues the break for the end of the next tick; the take that caused it gets processed first. */
+    public static void schedule(ServerPlayer player, int invIndex) {
+        if (player == null) return;
+        PENDING.put(player, invIndex);
+    }
+
+    /** Called at the end of every server tick. */
+    public static void tick(MinecraftServer server) {
+        if (PENDING.isEmpty()) return;
+        Iterator<Map.Entry<ServerPlayer, Integer>> it = PENDING.entrySet().iterator();
+        while (it.hasNext()) {
+            Map.Entry<ServerPlayer, Integer> entry = it.next();
+            ServerPlayer player = entry.getKey();
+            it.remove();
+            if (player == null || player.hasDisconnected()) continue;
+            apply(player, entry.getValue());
+        }
     }
 
     /**

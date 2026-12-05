@@ -1,29 +1,5 @@
-/*
- * MIT License
- *
- * Copyright (c) 2019 kyrptonaught
- * Copyright (c) 2024 Haocen2004
- * Copyright (c) 2025 MoRanpcy
- * Copyright (c) 2025 EnderPhantomWing
- *
- * Permission is hereby granted, free of charge, to any person obtaining a copy
- * of this software and associated documentation files (the "Software"), to deal
- * in the Software without restriction, including without limitation the rights
- * to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
- * copies of the Software, and to permit persons to whom the Software is
- * furnished to do so, subject to the following conditions:
- *
- * The above copyright notice and this permission notice shall be included in all
- * copies or substantial portions of the Software.
- *
- * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
- * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
- * FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
- * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
- * LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
- * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
- * SOFTWARE.
- */
+// SPDX-License-Identifier: MIT
+// Copyright (c) 2019 kyrptonaught, 2024 Haocen2004, 2025 MoRanpcy, 2025 EnderPhantomWing
 
 package net.kyrptonaught.quickshulker.client;
 
@@ -49,8 +25,11 @@ import net.minecraft.world.item.ItemStack;
 @Environment(EnvType.CLIENT)
 public final class AnvilDamageClient {
 
-    /** Same chance vanilla uses in {@code AnvilMenu#onTake}. */
+    /** Same chance vanilla uses in {@code AnvilMenu#onTake}; kept as the fallback when no override is set. */
     private static final float BREAK_CHANCE = 0.12F;
+
+    /** -1 = vanilla chance, otherwise the percent the operator set with {@code /uqs info AnvilBroken}. */
+    private static int breakPercentOverride = -1;
 
     /** How long to keep watching for the screen to close after a break, so a slow close still reopens it. */
     private static final int REOPEN_WAIT_TICKS = 10;
@@ -59,6 +38,8 @@ public final class AnvilDamageClient {
     private static int trackedInvIndex = -1;
     private static int reopenAtTick = -1;
     private static int damageAtTick = -100;
+    /** When the current anvil was recorded; the "screen gone" cleanup must not fire before this. */
+    private static int trackedAtTick = -100;
     private static int ticks;
 
     private AnvilDamageClient() {
@@ -75,7 +56,11 @@ public final class AnvilDamageClient {
         }
         trackedMenuSlot = menuSlot;
         trackedInvIndex = invIndex;
+        trackedAtTick = ticks;
         reopenAtTick = -1;
+        // TEMPORARY: confirms the open path recorded the anvil at all.
+        System.out.println("[QS-ANVIL] track menuSlot=" + menuSlot + " invIndex=" + invIndex
+                + " item=" + stack.getItem());
     }
 
     private static void clear() {
@@ -84,13 +69,34 @@ public final class AnvilDamageClient {
         reopenAtTick = -1;
     }
 
+    /** Called from the sync packet: -1 restores vanilla's chance, 0..100 overrides it for testing. */
+    public static void setBreakPercent(int percent) {
+        breakPercentOverride = percent < 0 ? -1 : Math.min(100, percent);
+        // TEMPORARY: proves the override actually reached this client.
+        System.out.println("[QS-ANVIL] sync percent=" + percent + " -> override=" + breakPercentOverride);
+    }
+
+    private static float breakChance() {
+        return breakPercentOverride < 0 ? BREAK_CHANCE : breakPercentOverride / 100.0F;
+    }
+
     /** Applies vanilla's break roll; called from the client side of {@code AnvilMenu#onTake}. */
     public static void onTake(Player player) {
-        if (trackedInvIndex < 0) return;
-        if (player.getAbilities().instabuild) return;           // creative cannot break anvils either
-        if (!AnvilDamage.isAnvil(player.getInventory().getItem(trackedInvIndex))) return;
+        float chance = breakChance();
+        float roll = player.getRandom().nextFloat();
+        // TEMPORARY: every take, so a test run shows exactly which guard stopped it.
+        System.out.println("[QS-ANVIL] take tracked=" + trackedInvIndex
+                + " override=" + breakPercentOverride
+                + " instabuild=" + player.getAbilities().instabuild
+                + " isAnvil=" + (trackedInvIndex >= 0 && AnvilDamage.isAnvil(player.getInventory().getItem(trackedInvIndex)))
+                + " chance=" + chance + " roll=" + roll + " breaks=" + (roll < chance));
 
-        if (player.getRandom().nextFloat() >= BREAK_CHANCE) return;
+        if (trackedInvIndex < 0) return;
+        // Creative cannot break anvils in vanilla, but the debug override exists to exercise the break path, so it
+        // wins over that rule - otherwise "/uqs info AnvilBroken 100" looks like it does nothing in creative.
+        if (breakPercentOverride < 0 && player.getAbilities().instabuild) return;
+        if (!AnvilDamage.isAnvil(player.getInventory().getItem(trackedInvIndex))) return;
+        if (roll >= chance) return;
 
         damageAtTick = ticks;
         AnvilDamagePacket.send(trackedInvIndex);
@@ -113,8 +119,11 @@ public final class AnvilDamageClient {
             return;
         }
 
-        // Screen gone for good means the player left the anvil; the next anvil open re-arms this.
-        if (trackedMenuSlot >= 0 && !isAnvilScreenOpen(client) && ticks - damageAtTick > REOPEN_WAIT_TICKS) {
+        // Screen gone for good means the player left the anvil; the next anvil open re-arms this. The reference tick
+        // is the later of "just recorded" and "just broke" - using only the break tick made the cleanup fire the
+        // moment the anvil was recorded, because that tick could be long before the previous break.
+        if (trackedMenuSlot >= 0 && !isAnvilScreenOpen(client)
+                && ticks - Math.max(damageAtTick, trackedAtTick) > REOPEN_WAIT_TICKS) {
             clear();
         }
     }

@@ -1,29 +1,5 @@
-/*
- * MIT License
- *
- * Copyright (c) 2019 kyrptonaught
- * Copyright (c) 2024 Haocen2004
- * Copyright (c) 2025 MoRanpcy
- * Copyright (c) 2025 EnderPhantomWing
- *
- * Permission is hereby granted, free of charge, to any person obtaining a copy
- * of this software and associated documentation files (the "Software"), to deal
- * in the Software without restriction, including without limitation the rights
- * to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
- * copies of the Software, and to permit persons to whom the Software is
- * furnished to do so, subject to the following conditions:
- *
- * The above copyright notice and this permission notice shall be included in all
- * copies or substantial portions of the Software.
- *
- * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
- * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
- * FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
- * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
- * LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
- * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
- * SOFTWARE.
- */
+// SPDX-License-Identifier: MIT
+// Copyright (c) 2019 kyrptonaught, 2024 Haocen2004, 2025 MoRanpcy, 2025 EnderPhantomWing
 
 package net.kyrptonaught.quickshulker;
 
@@ -59,11 +35,22 @@ final class QuickShulkerBootstrap {
         // The anvil break is reported by the client (the anvil is an item, so there is no block state to damage) and
         // only applied here.
         net.kyrptonaught.quickshulker.network.AnvilDamagePacket.registerReceivePacket();
+        // ... and the break chance override for testing travels the other way. Loaded from disk first, so a test
+        // server restart does not silently drop back to the vanilla chance.
+        net.kyrptonaught.quickshulker.api.AnvilDebug.load();
+        net.kyrptonaught.quickshulker.network.AnvilDebugSyncPacket.register();
+        ServerPlayConnectionEvents.JOIN.register(
+                (handler, sender, server) -> net.kyrptonaught.quickshulker.api.AnvilDebug.send(handler.player));
+        // Anvil breaks are applied one tick after the report, so the take that caused them finishes first.
+        net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents.END_SERVER_TICK.register(
+                net.kyrptonaught.quickshulker.api.AnvilDamage::tick);
         ServerPlayConnectionEvents.DISCONNECT.register(
                 (handler, server) -> ClientSwitches.clear(handler.player));
     }
 
     static void registerCommands() {
+        // Knobs have to exist before the command tree is built - /uqs info is generated from the registry.
+        net.kyrptonaught.quickshulker.api.DebugKnobs.registerBuiltins();
         CommandRegistrationCallback.EVENT.register(
                 (dispatcher, registryAccess, environment) -> QuickShulkerCommand.register(dispatcher));
     }

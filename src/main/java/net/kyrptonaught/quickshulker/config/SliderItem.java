@@ -1,35 +1,12 @@
-/*
- * MIT License
- *
- * Copyright (c) 2019 kyrptonaught
- * Copyright (c) 2024 Haocen2004
- * Copyright (c) 2025 MoRanpcy
- * Copyright (c) 2025 EnderPhantomWing
- *
- * Permission is hereby granted, free of charge, to any person obtaining a copy
- * of this software and associated documentation files (the "Software"), to deal
- * in the Software without restriction, including without limitation the rights
- * to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
- * copies of the Software, and to permit persons to whom the Software is
- * furnished to do so, subject to the following conditions:
- *
- * The above copyright notice and this permission notice shall be included in all
- * copies or substantial portions of the Software.
- *
- * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
- * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
- * FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
- * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
- * LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
- * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
- * SOFTWARE.
- */
+// SPDX-License-Identifier: MIT
+// Copyright (c) 2019 kyrptonaught, 2024 Haocen2004, 2025 MoRanpcy, 2025 EnderPhantomWing
 
 package net.kyrptonaught.quickshulker.config;
 
 import net.kyrptonaught.kyrptconfig.config.screen.items.ConfigItem;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.components.AbstractSliderButton;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.Mth;
 //#if MC >= 1.21.10
@@ -38,39 +15,32 @@ import net.minecraft.client.input.MouseButtonEvent;
 //#endif
 
 /**
- * An integer slider: the value is picked by pressing or dragging anywhere on the bar, and every change is written out
- * immediately, the same way the boolean and keybind rows behave.
+ * An integer slider built on the vanilla {@link AbstractSliderButton}: dragging, the handle, the tooltip and the
+ * keyboard behaviour all come from the game instead of being drawn here.
  * <p>
- * The bar sits right aligned on the item's own row, just left of the reset button, so it lines up with the other
- * values in the list. The framework only forwards clicks by itself, which is why {@code ConfigItem} also carries the
- * drag and release hooks and the section/screen pass them down.
+ * The widget is not added to the screen's child list - config rows are laid out by hand - so the item positions it on
+ * every frame and forwards the three mouse events to it. Its value is kept in sync both ways: dragging calls
+ * {@link #setValue} (which fires the live-save hook), and anything else changing the value calls {@code syncItem}.
  */
 public class SliderItem extends ConfigItem<Integer> {
+
     private static final int BAR_WIDTH = 120;
     private static final int BAR_HEIGHT = 20;
 
     private final int min;
     private final int max;
     private final String unit;
-
-    private int barX;
-    private int barY;
-    private int barWidth = BAR_WIDTH;
-    private boolean dragging;
+    private final VanillaSlider slider;
 
     public SliderItem(Component name, Integer value, Integer defaultValue, int min, int max, String unit) {
         super(name, value, defaultValue);
         this.min = min;
         this.max = max;
         this.unit = unit;
-        setValue(value);
+        this.slider = new VanillaSlider(0, 0, BAR_WIDTH, BAR_HEIGHT, Component.empty(),
+                toSlider(Mth.clamp(value == null ? min : value, min, max)));
+        this.slider.refreshMessage();
         useDefaultResetBTN();
-    }
-
-    @Override
-    public void setValue(Integer value) {
-        int clamped = Mth.clamp(value == null ? this.min : value, this.min, this.max);
-        super.setValue(clamped);
     }
 
     public int min() {
@@ -81,94 +51,118 @@ public class SliderItem extends ConfigItem<Integer> {
         return this.max;
     }
 
-    /** Turns a mouse X inside the bar into the value that position represents. */
-    private void setFromMouse(double mouseX) {
-        double fraction = (mouseX - (this.barX + 1)) / (double) Math.max(1, this.barWidth - 2);
-        fraction = Mth.clamp(fraction, 0.0, 1.0);
-        int next = (int) Math.round(this.min + fraction * (this.max - this.min));
-        if (!this.value.equals(next)) setValue(next);
+    private double toSlider(int itemValue) {
+        return this.max == this.min ? 0.0 : (itemValue - this.min) / (double) (this.max - this.min);
     }
 
-    private boolean overBar(double mouseX, double mouseY) {
-        return mouseX >= this.barX && mouseX < this.barX + this.barWidth
-                && mouseY >= this.barY && mouseY < this.barY + BAR_HEIGHT;
+    private int fromSlider(double sliderValue) {
+        return Mth.clamp((int) Math.round(this.min + sliderValue * (this.max - this.min)), this.min, this.max);
     }
 
     @Override
-    //#if MC >= 1.21.10
-    public void mouseClicked(MouseButtonEvent click, boolean doubled) {
-        super.mouseClicked(click, doubled);
-        if (overBar(click.x(), click.y())) {
-            this.dragging = true;
-            setFromMouse(click.x());
-        } else {
-            this.dragging = false;
-        }
+    public void setValue(Integer value) {
+        int clamped = Mth.clamp(value == null ? this.min : value, this.min, this.max);
+        // TEMPORARY: shows every write, so a broken round trip is visible in the log.
+        System.out.println("[QS-SLIDER] setValue in=" + value + " clamped=" + clamped + " cfg=" + this.value);
+        super.setValue(clamped);
+        if (this.slider != null) this.slider.syncItem(clamped);
     }
-    //
-    @Override
-    public void mouseDragged(MouseButtonEvent click, double dragX, double dragY) {
-        super.mouseDragged(click, dragX, dragY);
-        if (this.dragging) setFromMouse(click.x());
-    }
-    //
-    @Override
-    public void mouseReleased(MouseButtonEvent click) {
-        super.mouseReleased(click);
-        this.dragging = false;
-    }
-    //#else
-    //$$ public void mouseClicked(double mouseX, double mouseY, int button) {
-    //$$     super.mouseClicked(mouseX, mouseY, button);
-    //$$     if (overBar(mouseX, mouseY)) {
-    //$$         this.dragging = true;
-    //$$         setFromMouse(mouseX);
-    //$$     } else {
-    //$$         this.dragging = false;
-    //$$     }
-    //$$ }
-    //$$
-    //$$ @Override
-    //$$ public void mouseDragged(double mouseX, double mouseY, int button, double dragX, double dragY) {
-    //$$     super.mouseDragged(mouseX, mouseY, button, dragX, dragY);
-    //$$     if (this.dragging) setFromMouse(mouseX);
-    //$$ }
-    //$$
-    //$$ @Override
-    //$$ public void mouseReleased(double mouseX, double mouseY, int button) {
-    //$$     super.mouseReleased(mouseX, mouseY, button);
-    //$$     this.dragging = false;
-    //$$ }
-    //#endif
 
     @Override
     public void render(GuiGraphics context, int x, int y, int mouseX, int mouseY, float delta) {
         super.render(context, x, y, mouseX, mouseY, delta);
         if (isHidden()) return;
 
+        // Right aligned in front of the reset button, on the item's own row.
         int screenWidth = Minecraft.getInstance().getWindow().getGuiScaledWidth();
-        int rightEdge = this.resetButton != null
-                ? this.resetButton.getX() - 8
-                : screenWidth - 20;
-        this.barWidth = BAR_WIDTH;
-        this.barX = rightEdge - this.barWidth;
-        this.barY = y;
+        int rightEdge = this.resetButton != null ? this.resetButton.getX() - 8 : screenWidth - 20;
+        this.slider.setX(rightEdge - BAR_WIDTH);
+        this.slider.setY(y);
+        this.slider.active = true;
+        this.slider.visible = true;
 
-        // track, then the filled part, then a 2px white handle
-        context.fill(this.barX, this.barY, this.barX + this.barWidth, this.barY + BAR_HEIGHT, 0xFF000000);
-        context.fill(this.barX + 1, this.barY + 1, this.barX + this.barWidth - 1, this.barY + BAR_HEIGHT - 1, 0xFF2B2B2B);
+        //#if MC >= 26.1
+        //$$ this.slider.extractRenderState(context, mouseX, mouseY, delta);
+        //#else
+        this.slider.render(context, mouseX, mouseY, delta);
+        //#endif
+    }
 
-        double fraction = (this.max == this.min) ? 0.0
-                : (this.value - this.min) / (double) (this.max - this.min);
-        int filled = (int) Math.round((this.barWidth - 2) * fraction);
-        context.fill(this.barX + 1, this.barY + 1, this.barX + 1 + filled, this.barY + BAR_HEIGHT - 1, 0xFF3F7A3F);
+    @Override
+    //#if MC >= 1.21.10
+    public void mouseClicked(MouseButtonEvent click, boolean doubled) {
+        super.mouseClicked(click, doubled);
+        if (isHidden()) return;
+        this.slider.mouseClicked(click, doubled);
+    }
+    //
+    @Override
+    public void mouseDragged(MouseButtonEvent click, double dragX, double dragY) {
+        super.mouseDragged(click, dragX, dragY);
+        if (isHidden()) return;
+        this.slider.mouseDragged(click, dragX, dragY);
+    }
+    //
+    @Override
+    public void mouseReleased(MouseButtonEvent click) {
+        super.mouseReleased(click);
+        this.slider.mouseReleased(click);
+    }
+    //#else
+    //$$ public void mouseClicked(double mouseX, double mouseY, int button) {
+    //$$     super.mouseClicked(mouseX, mouseY, button);
+    //$$     if (isHidden()) return;
+    //$$     this.slider.mouseClicked(mouseX, mouseY, button);
+    //$$ }
+    //$$
+    //$$ @Override
+    //$$ public void mouseDragged(double mouseX, double mouseY, int button, double dragX, double dragY) {
+    //$$     super.mouseDragged(mouseX, mouseY, button, dragX, dragY);
+    //$$     if (isHidden()) return;
+    //$$     this.slider.mouseDragged(mouseX, mouseY, button, dragX, dragY);
+    //$$ }
+    //$$
+    //$$ @Override
+    //$$ public void mouseReleased(double mouseX, double mouseY, int button) {
+    //$$     super.mouseReleased(mouseX, mouseY, button);
+    //$$     this.slider.mouseReleased(mouseX, mouseY, button);
+    //$$ }
+    //#endif
 
-        int handleX = this.barX + 1 + filled;
-        context.fill(handleX - 1, this.barY, handleX + 1, this.barY + BAR_HEIGHT, 0xFFFFFFFF);
+    /** The vanilla widget, narrowed to "one integer between min and max". */
+    private final class VanillaSlider extends AbstractSliderButton {
 
-        Component label = Component.literal(this.value + " " + this.unit);
-        int labelWidth = Minecraft.getInstance().font.width(label);
-        context.drawString(Minecraft.getInstance().font, label,
-                this.barX + (this.barWidth - labelWidth) / 2, this.barY + 6, 0xFFFFFFFF, true);
+        VanillaSlider(int x, int y, int width, int height, Component message, double value) {
+            super(x, y, width, height, message, value);
+        }
+
+        @Override
+        protected void updateMessage() {
+            setMessage(Component.literal(SliderItem.this.value + " " + SliderItem.this.unit));
+        }
+
+        /** Dragging moves the value; every integer step goes through the live-save hook. */
+        @Override
+        protected void applyValue() {
+            int next = fromSlider(this.value);
+            // TEMPORARY: the raw slider position and what it maps to, per drag event.
+            System.out.println("[QS-SLIDER] apply slider=" + this.value + " next=" + next + " cfg=" + SliderItem.this.value);
+            // Must be qualified: inside this class setValue(int) would widen to AbstractSliderButton.setValue(double)
+            // and call applyValue() again, which is an endless loop that never reaches the config value.
+            if (next != SliderItem.this.value) SliderItem.this.setValue(next);
+        }
+
+        /** Someone else changed the value (reset button, config reload): move the handle without recursing. */
+        void syncItem(int itemValue) {
+            double target = toSlider(itemValue);
+            if (Math.abs(this.value - target) > 1e-9) {
+                this.value = target;
+            }
+            refreshMessage();
+        }
+
+        void refreshMessage() {
+            updateMessage();
+        }
     }
 }

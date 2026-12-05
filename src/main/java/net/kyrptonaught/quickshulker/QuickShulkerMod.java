@@ -1,29 +1,5 @@
-/*
- * MIT License
- *
- * Copyright (c) 2019 kyrptonaught
- * Copyright (c) 2024 Haocen2004
- * Copyright (c) 2025 MoRanpcy
- * Copyright (c) 2025 EnderPhantomWing
- *
- * Permission is hereby granted, free of charge, to any person obtaining a copy
- * of this software and associated documentation files (the "Software"), to deal
- * in the Software without restriction, including without limitation the rights
- * to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
- * copies of the Software, and to permit persons to whom the Software is
- * furnished to do so, subject to the following conditions:
- *
- * The above copyright notice and this permission notice shall be included in all
- * copies or substantial portions of the Software.
- *
- * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
- * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
- * FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
- * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
- * LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
- * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
- * SOFTWARE.
- */
+// SPDX-License-Identifier: MIT
+// Copyright (c) 2019 kyrptonaught, 2024 Haocen2004, 2025 MoRanpcy, 2025 EnderPhantomWing
 
 package net.kyrptonaught.quickshulker;
 
@@ -168,16 +144,15 @@ public class QuickShulkerMod implements ModInitializer, RegisterQuickShulker {
      * is only filled once.
      */
     private void registerMenuBlock(java.util.function.BooleanSupplier enabled, Block block, Component title, MenuFactory factory) {
-        registerMenuBlock(enabled, block, title, factory, true);
+        registerMenuBlock(enabled, block, title, factory, QuickShulkerMod::createAccess);
     }
 
     /**
-     * @param playerAccess when false the menu gets {@link ContainerLevelAccess#NULL}, so vanilla never looks at a block
-     *                     for it. The anvil uses that: its break roll is client-side (there is no block, the anvil is an
-     *                     item), and pointing the access at the player's feet let vanilla damage whatever anvil block the
-     *                     player happened to be standing on.
+     * @param access where the menu points for block lookups. The anvil passes {@link #createItemFormAccess} because its
+     *               break roll is client-side - there is no block, the anvil is an item.
      */
-    private void registerMenuBlock(java.util.function.BooleanSupplier enabled, Block block, Component title, MenuFactory factory, boolean playerAccess) {
+    private void registerMenuBlock(java.util.function.BooleanSupplier enabled, Block block, Component title, MenuFactory factory,
+                                   java.util.function.Function<Player, ContainerLevelAccess> access) {
         ServerRules.register(block, block.asItem());
         new QuickOpenableRegistry.Builder()
                 .setItem(block.getClass())
@@ -185,9 +160,35 @@ public class QuickShulkerMod implements ModInitializer, RegisterQuickShulker {
                 .canOpen(enabled)
                 .setOpenAction((player, stack) ->
                         player.openMenu(new SimpleMenuProvider((i, playerInventory, playerEntity) ->
-                                factory.create(i, playerInventory, playerAccess ? createAccess(playerEntity) : ContainerLevelAccess.NULL), title)))
+                                factory.create(i, playerInventory, access.apply(playerEntity)), title)))
                 .register();
     }
+
+    /**
+     * A position no block can ever occupy, used by the item-form anvil menu.
+     * <p>
+     * The menu needs a level access that runs its consumers but never matches a block:
+     * <ul>
+     *   <li>{@code stillValid()} asks {@code !isValidBlock(state)}, which is true for the void air this position reads;</li>
+     *   <li>the break check inside {@code onTake()} asks {@code state.is(ANVIL)}, which is false here, so vanilla never
+     *       damages whatever the player is standing on;</li>
+     *   <li>{@code removed()} runs {@code clearContainer(inputSlots)}, which is what returns the items left in the input
+     *       slots - a null access skips it and the items are destroyed, which is exactly what happened when the menu
+     *       used {@code ContainerLevelAccess.NULL}.</li>
+     * </ul>
+     * Pointing at the player's feet instead made both checks depend on the block under them: standing on an anvil
+     * closed the menu immediately and damaged that block on a take.
+     */
+    private static ContainerLevelAccess createItemFormAccess(Player player) {
+        //#if MC >= 1.21.6
+        return ContainerLevelAccess.create(player.level(), ITEM_FORM_PROBE);
+        //#else
+        //$$ return ContainerLevelAccess.create(player.getCommandSenderWorld(), ITEM_FORM_PROBE);
+        //#endif
+    }
+
+    private static final net.minecraft.core.BlockPos ITEM_FORM_PROBE =
+            new net.minecraft.core.BlockPos(0, Integer.MIN_VALUE, 0);
 
     @Override
     public void registerProviders() {
@@ -221,10 +222,10 @@ public class QuickShulkerMod implements ModInitializer, RegisterQuickShulker {
                 Component.translatable("container.crafting"),           CraftingMenu::new);
         registerMenuBlock(() -> getConfig().quickStonecutter,     Blocks.STONECUTTER,
                 Component.translatable("container.stonecutter"),        StonecutterMenu::new);
-        // No player access: the item-form anvil breaks client-side and the server only applies the result, so vanilla
-        // must not go looking for an anvil block under the player (it would damage that block on a take).
+        // Item-form anvil: breaks client-side, server only applies the result. The access still has to run its
+        // consumers (see createItemFormAccess) or the input slots are destroyed when the menu closes.
         registerMenuBlock(() -> getConfig().quickAnvil,       Blocks.ANVIL,
-                Component.translatable("container.repair"),             AnvilMenu::new, false);
+                Component.translatable("container.repair"),             AnvilMenu::new, QuickShulkerMod::createItemFormAccess);
         // Chipped and damaged anvils are separate items (not block states), so /uqs has to know all three or
         // "all" silently misses two of them. They share AnvilBlock, so item lookup already resolves them to the
         // same openable entry; this only adds their ids to the server's allow list.
