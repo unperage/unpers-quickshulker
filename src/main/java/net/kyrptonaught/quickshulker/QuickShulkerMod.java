@@ -168,6 +168,16 @@ public class QuickShulkerMod implements ModInitializer, RegisterQuickShulker {
      * is only filled once.
      */
     private void registerMenuBlock(java.util.function.BooleanSupplier enabled, Block block, Component title, MenuFactory factory) {
+        registerMenuBlock(enabled, block, title, factory, true);
+    }
+
+    /**
+     * @param playerAccess when false the menu gets {@link ContainerLevelAccess#NULL}, so vanilla never looks at a block
+     *                     for it. The anvil uses that: its break roll is client-side (there is no block, the anvil is an
+     *                     item), and pointing the access at the player's feet let vanilla damage whatever anvil block the
+     *                     player happened to be standing on.
+     */
+    private void registerMenuBlock(java.util.function.BooleanSupplier enabled, Block block, Component title, MenuFactory factory, boolean playerAccess) {
         ServerRules.register(block, block.asItem());
         new QuickOpenableRegistry.Builder()
                 .setItem(block.getClass())
@@ -175,7 +185,7 @@ public class QuickShulkerMod implements ModInitializer, RegisterQuickShulker {
                 .canOpen(enabled)
                 .setOpenAction((player, stack) ->
                         player.openMenu(new SimpleMenuProvider((i, playerInventory, playerEntity) ->
-                                factory.create(i, playerInventory, createAccess(playerEntity)), title)))
+                                factory.create(i, playerInventory, playerAccess ? createAccess(playerEntity) : ContainerLevelAccess.NULL), title)))
                 .register();
     }
 
@@ -211,8 +221,10 @@ public class QuickShulkerMod implements ModInitializer, RegisterQuickShulker {
                 Component.translatable("container.crafting"),           CraftingMenu::new);
         registerMenuBlock(() -> getConfig().quickStonecutter,     Blocks.STONECUTTER,
                 Component.translatable("container.stonecutter"),        StonecutterMenu::new);
-        registerMenuBlock(() -> getConfig().quickAnvil,           Blocks.ANVIL,
-                Component.translatable("container.repair"),             AnvilMenu::new);
+        // No player access: the item-form anvil breaks client-side and the server only applies the result, so vanilla
+        // must not go looking for an anvil block under the player (it would damage that block on a take).
+        registerMenuBlock(() -> getConfig().quickAnvil,       Blocks.ANVIL,
+                Component.translatable("container.repair"),             AnvilMenu::new, false);
         // Chipped and damaged anvils are separate items (not block states), so /uqs has to know all three or
         // "all" silently misses two of them. They share AnvilBlock, so item lookup already resolves them to the
         // same openable entry; this only adds their ids to the server's allow list.

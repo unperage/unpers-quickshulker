@@ -182,6 +182,8 @@ public class QuickShulkerModClient implements ClientModInitializer {
         // compares first and does nothing when they already agree, so this costs no writes.
         ClientTickEvents.START_CLIENT_TICK.register(client -> {
             if (client.options != null) KeyBindingRegister.reapplyConfiguredKeys();
+            // Drives the "reopen the anvil after the server swapped it" delay.
+            AnvilDamageClient.tick(client);
         });
 
         PayloadTypeRegistry.playC2S().register(OpenInventoryPacket.OPEN_INV_ID, OpenInventoryPacket.CODEC);

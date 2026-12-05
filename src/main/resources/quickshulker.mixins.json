@@ -11,6 +11,7 @@
   "client": [
     "minecraft.AbstractContainerScreenInvoker",
     "minecraft.AbstractContainerScreenMixin",
+    "minecraft.AnvilMenuMixin",
     "minecraft.CreativeSlotMixin",
     "minecraft.MouseHandlerAccessor",
     "minecraft.ScreenMixin"

@@ -50,20 +50,19 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 public class BundleHelper {
 
     /**
-     * Slots the current drag has already put a stack into. Lives here rather than in the drag handler because this
-     * class is reached from item clicks on a dedicated server too, and the drag handler is client-side flavoured -
-     * referencing it from here is what crashed servers with NoClassDefFoundError.
+     * Slots a drag has just put a stack into. Lives here rather than in the drag handler because this class is reached
+     * from item clicks on a dedicated server too, and the drag handler is client-side flavoured - referencing it from
+     * here is what crashed servers with NoClassDefFoundError.
      * <p>
-     * Stored with a timestamp and expired on read. The old form was a bare Set that only the client ever cleared, so
-     * on a dedicated server every slot that had ever received a bundle stayed marked for the lifetime of the process:
-     * putting a stack into a slot once made that slot refuse every later unbundle, which looked exactly like
-     * "the item gets put back". A short TTL keeps the intended behaviour (ignore the duplicate click that follows an
-     * insert within the same interaction) without leaking state across separate actions.
+     * The mark exists for exactly one thing: the duplicate click that follows an insert arrives in the same
+     * interaction, so it is single use (removed when read) and only lives for one client tick. It used to be a 500 ms
+     * per-slot window, which silently swallowed any deliberate extract into that slot for half a second - the printer
+     * and fast clicking both lost clicks to it, and the window looked like "it takes two tries".
      */
     private static final java.util.Map<Slot, Long> JUST_BUNDLED = new java.util.concurrent.ConcurrentHashMap<>();
 
-    /** How long a bundle mark stays valid. Covers the duplicate click that follows an insert; nothing longer. */
-    public static final long JUST_BUNDLED_TTL_MS = 500L;
+    /** How long a bundle mark stays valid: one client tick, which is as long as a duplicate click can take. */
+    public static final long JUST_BUNDLED_TTL_MS = 50L;
 
     /** TEMPORARY: tracing while the "put back" behaviour is being chased. */
     public static final boolean DEBUG = false;
@@ -74,30 +73,35 @@ public class BundleHelper {
 
     public static void markBundled(Slot slot) {
         long now = System.currentTimeMillis();
+        if (JUST_BUNDLED.size() > 32) {
+            // Nothing sweeps this map when the client never drags again (the server never calls the drag cleanup),
+            // so stale entries are dropped on the way in instead of accumulating for the process lifetime.
+            JUST_BUNDLED.entrySet().removeIf(entry -> now - entry.getValue() > JUST_BUNDLED_TTL_MS);
+        }
         JUST_BUNDLED.put(slot, now);
         if (DEBUG) {
-        dbg("markBundled slot=" + slot.index + " t=" + now + " size=" + JUST_BUNDLED.size());
+            dbg("markBundled slot=" + slot.index + " t=" + now + " size=" + JUST_BUNDLED.size());
         }
     }
 
     public static boolean wasJustBundled(Slot slot) {
-        Long markedAt = JUST_BUNDLED.get(slot);
+        // Single use: one insert may swallow at most one duplicate click, never a later deliberate one.
+        Long markedAt = JUST_BUNDLED.remove(slot);
         if (markedAt == null) {
             if (DEBUG) {
-            dbg("wasJustBundled slot=" + slot.index + " -> false (never marked)");
+                dbg("wasJustBundled slot=" + slot.index + " -> false (never marked)");
             }
             return false;
         }
         long age = System.currentTimeMillis() - markedAt;
         if (age > JUST_BUNDLED_TTL_MS) {
-            JUST_BUNDLED.remove(slot);
             if (DEBUG) {
-            dbg("wasJustBundled slot=" + slot.index + " -> false (expired age=" + age + "ms)");
+                dbg("wasJustBundled slot=" + slot.index + " -> false (expired age=" + age + "ms)");
             }
             return false;
         }
         if (DEBUG) {
-        dbg("wasJustBundled slot=" + slot.index + " -> TRUE (age=" + age + "ms)");
+            dbg("wasJustBundled slot=" + slot.index + " -> TRUE (age=" + age + "ms)");
         }
         return true;
     }
@@ -105,7 +109,7 @@ public class BundleHelper {
     public static void clearJustBundled() {
         if (!JUST_BUNDLED.isEmpty()) {
             if (DEBUG) {
-            dbg("clearJustBundled size=" + JUST_BUNDLED.size());
+                dbg("clearJustBundled size=" + JUST_BUNDLED.size());
             }
         }
         JUST_BUNDLED.clear();
@@ -135,12 +139,19 @@ public class BundleHelper {
     }
 
     public static void bundleItemIntoStack(Player player, ItemStack hostStack, ItemStack insertStack, CallbackInfoReturnable<Boolean> cir) {
-        if (bundleItem(player, hostStack, insertStack) != null && cir != null)
+        Container bundlingInv = Util.getQuickItemInventory(player, hostStack);
+        if (bundlingInv == null) return;
+        if (bundleItem(player, hostStack, insertStack, bundlingInv) != null && cir != null)
             cir.setReturnValue(true);
     }
 
     public static void bundleItemIntoStack(Player player, ItemStack hostStack, ItemStack insertStack, Slot slot, CallbackInfoReturnable<Boolean> cir) {
-        if (bundleItem(player, hostStack, insertStack, slot) != null && cir != null) {
+        // The container view is built once per click and handed down: shouldAttemptBundle() already built one to make
+        // its decision, and bundleItem() used to build a third. At printer speeds that is dozens of throwaway objects
+        // per second for no reason.
+        Container bundlingInv = Util.getQuickItemInventory(player, hostStack);
+        if (bundlingInv == null) return;
+        if (bundleItem(player, hostStack, insertStack, slot, bundlingInv) != null && cir != null) {
             cir.setReturnValue(true);
         }
     }
@@ -151,15 +162,20 @@ public class BundleHelper {
             // follows the insert. Cancel it outright - returning null here would fall through to vanilla, which
             // places the carried shulker into the slot instead of doing nothing.
             if (DEBUG) {
-            dbg("unbundle SKIP slot=" + unbundleSlot.index + " reason=wasJustBundled");
+                dbg("unbundle SKIP slot=" + unbundleSlot.index + " reason=wasJustBundled");
             }
             if (cir != null) cir.setReturnValue(true);
             return;
         }
-        ItemStack output = unbundleItem(player, hostStack, unbundleSlot);
+        Container inv = Util.getQuickItemInventory(player, hostStack);
+        if (inv == null) {
+            // No container view at all: this click is not ours, so vanilla keeps it.
+            return;
+        }
+        ItemStack output = unbundleItem(inv, unbundleSlot, player);
         if (output != null) {
             if (DEBUG) {
-            dbg("unbundle EXEC slot=" + unbundleSlot.index + " item=" + output.getCount() + "x" + output.getItem());
+                dbg("unbundle EXEC slot=" + unbundleSlot.index + " item=" + output.getCount() + "x" + output.getItem());
             }
             unbundleSlot.setByPlayer(output);
             cir.setReturnValue(true);
@@ -168,7 +184,7 @@ public class BundleHelper {
             // Nothing came out: the shulker is empty or the slot refused it. This click was ours, so
             // mark it handled - otherwise vanilla runs and drops the carried box into the slot.
             if (DEBUG) {
-            dbg("unbundle REFUSED slot=" + unbundleSlot.index + " (container dry or slot rejected)");
+                dbg("unbundle REFUSED slot=" + unbundleSlot.index + " (container dry or slot rejected)");
             }
             if (cir != null) {
                 cir.setReturnValue(true);
@@ -198,12 +214,13 @@ public class BundleHelper {
     }
 
     public static ItemStack unbundleItem(Player player, ItemStack hostStack, Slot unbundleSlot) {
+        return unbundleItem(Util.getQuickItemInventory(player, hostStack), unbundleSlot, player);
+    }
 
-        Container inv = Util.getQuickItemInventory(player, hostStack);
-        ItemStack output = null;
-        assert inv != null;
+    private static ItemStack unbundleItem(Container inv, Slot unbundleSlot, Player player) {
+        if (inv == null) return null;
         for (int i = inv.getContainerSize() - 1; i >= 0; i--) {
-            output = inv.getItem(i);
+            ItemStack output = inv.getItem(i);
             if (!output.isEmpty() && unbundleSlot.mayPlace(output)) {
                 output = inv.removeItemNoUpdate(i);
                 inv.stopOpen(player);
@@ -229,8 +246,7 @@ public class BundleHelper {
 //        return null;
 //    }
 
-    private static ItemStack bundleItem(Player player, ItemStack hostStack, ItemStack insertStack) {
-        Container bundlingInv = Util.getQuickItemInventory(player, hostStack);
+    private static ItemStack bundleItem(Player player, ItemStack hostStack, ItemStack insertStack, Container bundlingInv) {
         int amount = insertIntoInv(bundlingInv, player, hostStack, insertStack);
         if (amount != 0) {
             insertStack.shrink(amount);
@@ -239,9 +255,8 @@ public class BundleHelper {
         return null;
     }
 
-    private static ItemStack bundleItem(Player player, ItemStack hostStack, ItemStack insertStack, Slot slot) {
+    private static ItemStack bundleItem(Player player, ItemStack hostStack, ItemStack insertStack, Slot slot, Container bundlingInv) {
         if (!slot.mayPickup(player)) return null;
-        Container bundlingInv = Util.getQuickItemInventory(player, hostStack);
         int amount = insertIntoInv(bundlingInv, player, hostStack, insertStack);
         if (amount != 0) {
             insertStack = slot.safeTake(amount, insertStack.getCount(), player);

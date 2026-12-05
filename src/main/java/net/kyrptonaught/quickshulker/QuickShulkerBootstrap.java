@@ -56,6 +56,9 @@ final class QuickShulkerBootstrap {
                 ClientSwitchesPacket.TYPE,
                 (payload, context) -> context.server().execute(() ->
                         ClientSwitches.update(context.player(), payload.switches())));
+        // The anvil break is reported by the client (the anvil is an item, so there is no block state to damage) and
+        // only applied here.
+        net.kyrptonaught.quickshulker.network.AnvilDamagePacket.registerReceivePacket();
         ServerPlayConnectionEvents.DISCONNECT.register(
                 (handler, server) -> ClientSwitches.clear(handler.player));
     }

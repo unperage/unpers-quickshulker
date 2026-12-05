@@ -190,6 +190,10 @@ public abstract class ScreenMixin {
     private boolean isValid(ItemStack stack, int id) {
         if (this.hoveredSlot.container instanceof Inventory) {
             if (ClientUtil.CheckAndSend(stack, id)) {
+                // Item-form anvils break like the block does; the client needs to know which slot this anvil was
+                // opened from to report the break and to reopen the screen after the server swaps the item.
+                net.kyrptonaught.quickshulker.client.AnvilDamageClient.track(
+                        stack, id, this.hoveredSlot.getContainerSlot());
                 CursorFollower.remember((AbstractContainerScreen<?>) (Object) this, this.hoveredSlot);
                 return true;
             }
