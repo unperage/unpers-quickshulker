@@ -44,11 +44,7 @@ public record AnvilDamagePacket(int invIndex) implements CustomPacketPayload {
         PayloadTypeRegistry.playC2S().register(AnvilDamagePacket.ANVIL_DAMAGE_PACKET_ID, AnvilDamagePacket.CODEC);
         // Queued, not applied here: the take this report belongs to is still on its way and must be processed first.
         ServerPlayNetworking.registerGlobalReceiver(AnvilDamagePacket.ANVIL_DAMAGE_PACKET_ID, (payload, context) ->
-                context.server().execute(() -> {
-                    // TEMPORARY: proves the client's report reached the server.
-                    System.out.println("[QS-ANVIL] server recv invIndex=" + payload.invIndex());
-                    AnvilDamage.schedule(context.player(), payload.invIndex());
-                }));
+                context.server().execute(() -> AnvilDamage.schedule(context.player(), payload.invIndex())));
     }
 
     @Environment(EnvType.CLIENT)

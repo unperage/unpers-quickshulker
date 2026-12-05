@@ -32,9 +32,7 @@ public abstract class AnvilMenuMixin {
 
     @Inject(method = "onTake", at = @At("HEAD"))
     private void QS$anvilBreak(Player player, ItemStack stack, CallbackInfo ci) {
-        // TEMPORARY: one line per take, to see whether this hook fires on the client at all.
-        System.out.println("[QS-ANVIL] onTake client=" + player.level().isClientSide()
-                + " instabuild=" + player.getAbilities().instabuild);
+
         if (!player.level().isClientSide()) return;
         AnvilDamageClient.onTake(player);
         player.level().playLocalSound(player.getX(), player.getY(), player.getZ(),

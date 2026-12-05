@@ -32,6 +32,13 @@ public class SliderItem extends ConfigItem<Integer> {
     private final String unit;
     private final VanillaSlider slider;
 
+    /**
+     * True between a press on the bar and the matching release. Release events are otherwise broadcast to every row
+     * in the list, and {@code AbstractSliderButton#onRelease} always plays the button click sound - which is why
+     * clicking anything else (a section tab, another switch) used to produce a second click sound.
+     */
+    private boolean dragging;
+
     public SliderItem(Component name, Integer value, Integer defaultValue, int min, int max, String unit) {
         super(name, value, defaultValue);
         this.min = min;
@@ -62,8 +69,7 @@ public class SliderItem extends ConfigItem<Integer> {
     @Override
     public void setValue(Integer value) {
         int clamped = Mth.clamp(value == null ? this.min : value, this.min, this.max);
-        // TEMPORARY: shows every write, so a broken round trip is visible in the log.
-        System.out.println("[QS-SLIDER] setValue in=" + value + " clamped=" + clamped + " cfg=" + this.value);
+
         super.setValue(clamped);
         if (this.slider != null) this.slider.syncItem(clamped);
     }
@@ -88,43 +94,60 @@ public class SliderItem extends ConfigItem<Integer> {
         //#endif
     }
 
+    private boolean overBar(double mouseX, double mouseY) {
+        return mouseX >= this.slider.getX() && mouseX < this.slider.getX() + this.slider.getWidth()
+                && mouseY >= this.slider.getY() && mouseY < this.slider.getY() + this.slider.getHeight();
+    }
+
     @Override
     //#if MC >= 1.21.10
     public void mouseClicked(MouseButtonEvent click, boolean doubled) {
         super.mouseClicked(click, doubled);
-        if (isHidden()) return;
-        this.slider.mouseClicked(click, doubled);
+        if (isHidden()) {
+            this.dragging = false;
+            return;
+        }
+        this.dragging = overBar(click.x(), click.y());
+        if (this.dragging) this.slider.mouseClicked(click, doubled);
     }
     //
     @Override
     public void mouseDragged(MouseButtonEvent click, double dragX, double dragY) {
         super.mouseDragged(click, dragX, dragY);
-        if (isHidden()) return;
+        if (!this.dragging || isHidden()) return;
         this.slider.mouseDragged(click, dragX, dragY);
     }
     //
     @Override
     public void mouseReleased(MouseButtonEvent click) {
         super.mouseReleased(click);
+        if (!this.dragging) return;
+        this.dragging = false;
         this.slider.mouseReleased(click);
     }
     //#else
     //$$ public void mouseClicked(double mouseX, double mouseY, int button) {
     //$$     super.mouseClicked(mouseX, mouseY, button);
-    //$$     if (isHidden()) return;
-    //$$     this.slider.mouseClicked(mouseX, mouseY, button);
+    //$$     if (isHidden()) {
+    //$$         this.dragging = false;
+    //$$         return;
+    //$$     }
+    //$$     this.dragging = overBar(mouseX, mouseY);
+    //$$     if (this.dragging) this.slider.mouseClicked(mouseX, mouseY, button);
     //$$ }
     //$$
     //$$ @Override
     //$$ public void mouseDragged(double mouseX, double mouseY, int button, double dragX, double dragY) {
     //$$     super.mouseDragged(mouseX, mouseY, button, dragX, dragY);
-    //$$     if (isHidden()) return;
+    //$$     if (!this.dragging || isHidden()) return;
     //$$     this.slider.mouseDragged(mouseX, mouseY, button, dragX, dragY);
     //$$ }
     //$$
     //$$ @Override
     //$$ public void mouseReleased(double mouseX, double mouseY, int button) {
     //$$     super.mouseReleased(mouseX, mouseY, button);
+    //$$     if (!this.dragging) return;
+    //$$     this.dragging = false;
     //$$     this.slider.mouseReleased(mouseX, mouseY, button);
     //$$ }
     //#endif
@@ -145,8 +168,7 @@ public class SliderItem extends ConfigItem<Integer> {
         @Override
         protected void applyValue() {
             int next = fromSlider(this.value);
-            // TEMPORARY: the raw slider position and what it maps to, per drag event.
-            System.out.println("[QS-SLIDER] apply slider=" + this.value + " next=" + next + " cfg=" + SliderItem.this.value);
+
             // Must be qualified: inside this class setValue(int) would widen to AbstractSliderButton.setValue(double)
             // and call applyValue() again, which is an endless loop that never reaches the config value.
             if (next != SliderItem.this.value) SliderItem.this.setValue(next);

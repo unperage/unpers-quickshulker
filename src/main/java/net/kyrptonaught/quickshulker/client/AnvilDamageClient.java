@@ -11,6 +11,7 @@ import net.kyrptonaught.quickshulker.network.AnvilDamagePacket;
 import net.kyrptonaught.quickshulker.network.OpenShulkerPacket;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
+import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AnvilMenu;
 import net.minecraft.world.item.ItemStack;
@@ -58,9 +59,7 @@ public final class AnvilDamageClient {
         trackedInvIndex = invIndex;
         trackedAtTick = ticks;
         reopenAtTick = -1;
-        // TEMPORARY: confirms the open path recorded the anvil at all.
-        System.out.println("[QS-ANVIL] track menuSlot=" + menuSlot + " invIndex=" + invIndex
-                + " item=" + stack.getItem());
+
     }
 
     private static void clear() {
@@ -72,8 +71,7 @@ public final class AnvilDamageClient {
     /** Called from the sync packet: -1 restores vanilla's chance, 0..100 overrides it for testing. */
     public static void setBreakPercent(int percent) {
         breakPercentOverride = percent < 0 ? -1 : Math.min(100, percent);
-        // TEMPORARY: proves the override actually reached this client.
-        System.out.println("[QS-ANVIL] sync percent=" + percent + " -> override=" + breakPercentOverride);
+
     }
 
     private static float breakChance() {
@@ -82,26 +80,35 @@ public final class AnvilDamageClient {
 
     /** Applies vanilla's break roll; called from the client side of {@code AnvilMenu#onTake}. */
     public static void onTake(Player player) {
+        // Handheld opens (right click, or the open key with the anvil held) never go through the inventory-slot
+        // recording path, so fall back to the hand slot for this roll instead of dropping the report.
+        int invIndex = trackedInvIndex >= 0 ? trackedInvIndex : resolveHandSlot(player);
         float chance = breakChance();
         float roll = player.getRandom().nextFloat();
-        // TEMPORARY: every take, so a test run shows exactly which guard stopped it.
-        System.out.println("[QS-ANVIL] take tracked=" + trackedInvIndex
-                + " override=" + breakPercentOverride
-                + " instabuild=" + player.getAbilities().instabuild
-                + " isAnvil=" + (trackedInvIndex >= 0 && AnvilDamage.isAnvil(player.getInventory().getItem(trackedInvIndex)))
-                + " chance=" + chance + " roll=" + roll + " breaks=" + (roll < chance));
 
-        if (trackedInvIndex < 0) return;
+
+        if (invIndex < 0) return;
         // Creative cannot break anvils in vanilla, but the debug override exists to exercise the break path, so it
         // wins over that rule - otherwise "/uqs info AnvilBroken 100" looks like it does nothing in creative.
         if (breakPercentOverride < 0 && player.getAbilities().instabuild) return;
-        if (!AnvilDamage.isAnvil(player.getInventory().getItem(trackedInvIndex))) return;
+        if (!AnvilDamage.isAnvil(player.getInventory().getItem(invIndex))) return;
         if (roll >= chance) return;
 
         damageAtTick = ticks;
-        AnvilDamagePacket.send(trackedInvIndex);
+        AnvilDamagePacket.send(invIndex);
         // One game tick: enough for the server to swap the item, short enough that the screen comes straight back.
         reopenAtTick = ticks + 1;
+    }
+
+    /**
+     * Which inventory slot a handheld anvil came from: the selected hotbar slot, or the offhand. Returns -1 when
+     * neither holds an anvil, which keeps the report from being sent for any other container.
+     */
+    private static int resolveHandSlot(Player player) {
+        int selected = player.getInventory().getSelectedSlot();
+        if (AnvilDamage.isAnvil(player.getInventory().getItem(selected))) return selected;
+        if (AnvilDamage.isAnvil(player.getOffhandItem())) return Inventory.SLOT_OFFHAND;
+        return -1;
     }
 
     /** Drives the reopen (and drops tracking once the anvil screen has really been left). Ticked every client tick. */

@@ -3,6 +3,7 @@
   "package": "net.kyrptonaught.quickshulker.mixin",
   "compatibilityLevel": "${compatibility_level}",
   "mixins": [
+    "minecraft.AnvilMenuServerMixin",
     "minecraft.ContainerMixin",
     "minecraft.ContainerOpenMixin",
     "minecraft.CraftingScreenHandlerMixin",

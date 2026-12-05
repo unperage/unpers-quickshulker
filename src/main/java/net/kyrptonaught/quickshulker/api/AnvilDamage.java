@@ -39,9 +39,57 @@ public final class AnvilDamage {
 
     /** The item this anvil turns into when it breaks, or null when it is already the last stage. */
     private static Item nextStage(ItemStack stack) {
-        if (stack.is(Items.ANVIL)) return Items.CHIPPED_ANVIL;
-        if (stack.is(Items.CHIPPED_ANVIL)) return Items.DAMAGED_ANVIL;
+        return nextStageOf(stack.getItem());
+    }
+
+    /** Stage table on the item itself, so the server fallback can use it without holding a stack. */
+    public static Item nextStageOf(Item item) {
+        if (item == Items.ANVIL) return Items.CHIPPED_ANVIL;
+        if (item == Items.CHIPPED_ANVIL) return Items.DAMAGED_ANVIL;
         return null;
+    }
+
+    /**
+     * Break applied from the server for clients that do not roll it themselves (upstream / other branches).
+     * <p>
+     * Only one anvil is taken: a stack of 64 becomes 63 and the rest stays where it is, never a whole-stack downgrade.
+     * The next stage goes through the normal inventory path (merge into a matching stack, then the first free slot),
+     * and if the inventory is full it is dropped at the player's feet instead of vanishing. No sound, no menu work.
+     *
+     * @return true when the inventory was changed
+     */
+    public static boolean applyServerSide(ServerPlayer player, int invIndex) {
+        if (invIndex < 0 || invIndex >= player.getInventory().getContainerSize()) return false;
+
+        ItemStack stack = player.getInventory().getItem(invIndex);
+        if (!isAnvil(stack)) return false;
+        Item current = stack.getItem();
+
+        if (stack.getCount() > 1) {
+            stack.shrink(1);
+            player.getInventory().setItem(invIndex, stack);
+        } else {
+            player.getInventory().setItem(invIndex, ItemStack.EMPTY);
+        }
+
+        // The last stage breaks for good; every other stage hands back one of the next one.
+        Item next = nextStageOf(current);
+        if (next != null) {
+            ItemStack gift = new ItemStack(next);
+            if (!player.getInventory().add(gift)) {
+                // Inventory full: drop it at the player's feet instead of letting add() silently discard it.
+                // Spawning the item entity directly avoids ServerPlayer.drop entirely - its signature differs per
+                // version (26.3 takes a Prediction, 1.21.11/26.1.x take an extra boolean, older lines take none),
+                // and the rootNode project compiles this file without preprocessing, so a version branch would not
+                // protect it there.
+                player.level().addFreshEntity(new net.minecraft.world.entity.item.ItemEntity(
+                        player.level(), player.getX(), player.getY() + 0.5, player.getZ(), gift));
+            }
+        }
+
+        player.getInventory().setChanged();
+        player.containerMenu.broadcastChanges();
+        return true;
     }
 
     /** Queues the break for the end of the next tick; the take that caused it gets processed first. */

@@ -30,11 +30,7 @@ public class ConfigSection extends Screen {
     public ConfigSection(ConfigScreen configScreen, Component title) {
         super(title);
         this.title = title;
-        this.sectionSelectionBTN = new NotSuckyButton(0, 32, 10, 20, title, widget -> {
-            // TEMPORARY: shows how often the section tab's action actually runs.
-            System.out.println("[QS-CFG] press section idx=" + selectionIndex + " title=" + title.getString());
-            configScreen.setSelectedSection(selectionIndex);
-        });
+        this.sectionSelectionBTN = new NotSuckyButton(0, 32, 10, 20, title, widget -> configScreen.setSelectedSection(selectionIndex));
         configScreen.addConfigSection(this);
     }
 

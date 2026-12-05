@@ -44,12 +44,6 @@ public class NotSuckyButton extends Button {
         super(x, y, width, height, message, onPress, DEFAULT_NARRATION);
     }
 
-    @Override
-    public void playDownSound(net.minecraft.client.sounds.SoundManager manager) {
-        // TEMPORARY: one line per click sound, so a double sound can be attributed to a specific button.
-        System.out.println("[QS-CFG] playDownSound " + this.getMessage().getString());
-        super.playDownSound(manager);
-    }
     public void setButtonColor(int color) {
         //#if MC >= 1.21.11
         this.setMessage(ComponentUtils.mergeStyles(this.getMessage(), Style.EMPTY.withColor(color)));

@@ -7,7 +7,9 @@ import net.kyrptonaught.quickshulker.config.ConfigOptions;
 import net.minecraft.server.level.ServerPlayer;
 
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.WeakHashMap;
 
 /**
@@ -35,15 +37,29 @@ public final class ClientSwitches {
 
     private static final Map<ServerPlayer, boolean[]> SWITCHES = new WeakHashMap<>();
 
+    /**
+     * Players whose client is this branch - known because only this branch's client sends the switches packet on
+     * join. Used to decide who owns the anvil break roll: our client rolls it locally, everyone else is handled by
+     * the server fallback.
+     */
+    private static final Set<UUID> BRANCH_CLIENTS = ConcurrentHashMap.newKeySet();
+
     private ClientSwitches() {
     }
 
     public static void update(ServerPlayer player, boolean[] values) {
         SWITCHES.put(player, values.clone());
+        BRANCH_CLIENTS.add(player.getUUID());
     }
 
     public static void clear(ServerPlayer player) {
         SWITCHES.remove(player);
+        BRANCH_CLIENTS.remove(player.getUUID());
+    }
+
+    /** True when this player runs a client build of this branch (it reported its switches on join). */
+    public static boolean isOurClient(ServerPlayer player) {
+        return player != null && BRANCH_CLIENTS.contains(player.getUUID());
     }
 
     /** True when this player's client has the given switch on, or when the client never reported. */

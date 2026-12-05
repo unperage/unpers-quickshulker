@@ -176,8 +176,7 @@ public class ConfigScreen extends Screen {
     //
     @Override
     public boolean mouseClicked(@NotNull MouseButtonEvent click, boolean doubled) {
-        // TEMPORARY: one line per click that reaches this screen.
-        System.out.println("[QS-CFG] click at (" + click.x() + "," + click.y() + ") screen=" + this.getClass().getSimpleName());
+
         // A widget that already took the click must not also reach the hand-drawn rows below, otherwise the same
         // press is handled twice (two button sounds, two section switches).
         if (super.mouseClicked(click, doubled)) return true;
@@ -185,14 +184,8 @@ public class ConfigScreen extends Screen {
         if (scrollLeftBTN.mouseClicked(click, doubled) || scrollRightBTN.mouseClicked(click, doubled))
             return true;
     //
-        for (ConfigSection section : sections) {
-            if (section.sectionSelectionBTN.mouseClicked(click, doubled)) {
-                // TEMPORARY: one line per section-tab hit, to count how often it actually fires.
-                System.out.println("[QS-CFG] section tab hit idx=" + section.selectionIndex
-                        + " click=(" + click.x() + "," + click.y() + ")");
-                return true;
-            }
-        }
+        for (ConfigSection section : sections)
+            if (section.sectionSelectionBTN.mouseClicked(click, doubled)) return true;
     //
         return sections.get(selectedSection).mouseClicked(click, doubled);
     }

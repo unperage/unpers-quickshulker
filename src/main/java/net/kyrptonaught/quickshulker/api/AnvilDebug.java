@@ -75,9 +75,7 @@ public final class AnvilDebug {
     public static void set(MinecraftServer server, int percent) {
         anvilBreakPercent = Math.max(VANILLA, Math.min(100, percent));
         save();
-        // TEMPORARY: shows the command reached the server and how many clients it was pushed to.
-        System.out.println("[QS-ANVIL] server set percent=" + anvilBreakPercent
-                + " players=" + (server == null ? "null" : server.getPlayerList().getPlayers().size()));
+
         broadcast(server);
     }
 
