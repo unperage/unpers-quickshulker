@@ -39,7 +39,7 @@
 
 - **允许嵌套容器** — 非背包内容器可被打开
 - **允许记忆容器** — 记忆打开过的多层嵌套容器 按住快捷键不执行
-- **静态指针** — 指针位置摆正；下方「静止时长」滑块可调指针静止多久后记住位置（1–20 刻，默认 2 刻）
+- **静态指针** — 指针位置摆正；滑块可调指针静止位置记忆时长（默认 2 刻）
 
 ps:静态指针无法在手机启动器上生效，因为指针是被画出来的
 
@@ -49,9 +49,9 @@ OP 可以按控制物品是否允许快捷打开：
 
 ```
 /uqs list                          列出所有容器及当前状态
-/uqs set all <true|false>          全部一次开关
-/uqs set all_anvil <true|false>    三种铁砧（普通 / 开裂 / 损坏）统一开关
-/uqs set all_shulker_box <true|false>  所有潜影盒统一开关
+/uqs set all <true|false>          全部
+/uqs set all_anvil <true|false>    铁砧统一开关
+/uqs set all_shulker_box <true|false>  潜影盒统一开关
 /uqs set item <物品> <true|false>  单个物品开关
 ```
 
