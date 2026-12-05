@@ -39,7 +39,7 @@ Each one can be switched off individually
 
 - **Nested containers** — containers outside the inventory can be opened
 - **Container memory** — remembers the layers of nested containers you opened. Hold the key to not execute
-- **Static cursor** — puts the cursor back where it was; the "Hold time" slider below sets how long the cursor must stay still first (1–20 ticks, default 2)
+- **Static cursor** — puts the cursor back where it was; the slider sets how long the cursor position memory lasts (default 2 ticks)
 
 ps: Static cursor won't be effective in mobile launcher, because its cursor is drawn.
 
@@ -49,10 +49,10 @@ Operators can allow or block each container:
 
 ```
 /uqs list                              list every container and its state
-/uqs set all <true|false>              switch everything at once
-/uqs set all_anvil <true|false>        the three anvils (normal / chipped / damaged) as one group
-/uqs set all_shulker_box <true|false>  every shulker box as one group
-/uqs set item <item> <true|false>      switch a single item
+/uqs set all <true|false>              everything
+/uqs set all_anvil <true|false>        anvils as one group
+/uqs set all_shulker_box <true|false>  shulker boxes as one group
+/uqs set item <item> <true|false>      a single item
 ```
 
 Tab completion suggests subcommands, item ids and `true`/`false`. The list is saved to `config/quickshulker-server.properties`.
