@@ -38,7 +38,7 @@ Each one can be switched off individually
 ### Optional (off by default)
 
 - **Nested containers** — containers outside the inventory can be opened
-- **Container memory** — remembers the layers of nested containers you opened
+- **Container memory** — remembers the layers of nested containers you opened. Hold the key to not execute
 - **Static cursor** — puts the cursor back where it was; the "Hold time" slider below sets how long the cursor must stay still first (1–20 ticks, default 2)
 
 ps: Static cursor won't be effective in mobile launcher, because its cursor is drawn.
