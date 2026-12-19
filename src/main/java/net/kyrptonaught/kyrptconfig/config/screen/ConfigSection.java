@@ -34,6 +34,14 @@ public class ConfigSection extends Screen {
         configScreen.addConfigSection(this);
     }
 
+    /** Puts every option of this section back to its default; groups recurse into their children. */
+    public void resetAll() {
+        for (ConfigItem<?> item : configs) {
+            if (item instanceof SubItem<?> sub) sub.resetAll();
+            else item.resetToDefault();
+        }
+    }
+
     public void save() {
         for (ConfigItem<?> configItem : configs) {
             configItem.save();

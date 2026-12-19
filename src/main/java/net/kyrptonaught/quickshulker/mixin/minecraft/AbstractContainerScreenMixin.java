@@ -123,7 +123,24 @@ public abstract class AbstractContainerScreenMixin {
         // The cursor follow is driven from here: on a rendered frame the panel is laid out, and passing the
         // hovered slot lets it check whether the move it made actually landed on the item.
         CursorFollower.pump(screen, this.hoveredSlot);
-        QS$drawMemoryState(screen, context);
+    }
+
+    /**
+     * Memory state readout, drawn after the whole container screen content is done so nothing it lays out later can
+     * cover it. It used to be drawn right after the labels, which sat underneath what the screen draws afterwards.
+     */
+    @Inject(
+            //#if MC >= 26.1
+            //$$ method = "extractContents(Lnet/minecraft/client/gui/GuiGraphicsExtractor;IIF)V",
+            //#elseif MC >= 1.21.6
+            method = "renderContents(Lnet/minecraft/client/gui/GuiGraphics;IIF)V",
+            //#else
+            //$$ method = "render(Lnet/minecraft/client/gui/GuiGraphics;IIF)V",
+            //#endif
+            at = @At("TAIL")
+    )
+    private void QS$drawMemoryAfterContents(GuiGraphics context, int mouseX, int mouseY, float deltaTicks, CallbackInfo ci) {
+        QS$drawMemoryState((AbstractContainerScreen<?>) (Object) this, context);
     }
 
     /**

@@ -38,6 +38,13 @@ public class SubItem<E> extends ConfigItem<E> {
         return super.requiresRestart();
     }
 
+    /** Puts every child option back to its default. */
+    public void resetAll() {
+        for (ConfigItem<?> item : configs) {
+            item.resetToDefault();
+        }
+    }
+
     public void save() {
         for (ConfigItem<?> item : configs)
             item.save();

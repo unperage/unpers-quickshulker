@@ -115,14 +115,14 @@ public class ModConfigMenu {
 
         // ---- 物品 ----
         ConfigSection enabledSection = new ConfigSection(configScreen, Component.translatable("key.quickshulker.config.category.enabled"));
-        enabledSection.addConfigItem(live(new BooleanItem(Component.translatable("key.quickshulker.config.quickShulkerBox"), options.quickShulkerBox, true), (Boolean value) -> options.quickShulkerBox = value).setRequiresRestart());
-        enabledSection.addConfigItem(live(new BooleanItem(Component.translatable("key.quickshulker.config.quickCraftingTable"), options.quickCraftingTables, true), (Boolean value) -> options.quickCraftingTables = value).setRequiresRestart());
-        enabledSection.addConfigItem(live(new BooleanItem(Component.translatable("key.quickshulker.config.quickStonecutter"), options.quickStonecutter, true), (Boolean value) -> options.quickStonecutter = value).setRequiresRestart());
-        enabledSection.addConfigItem(live(new BooleanItem(Component.translatable("key.quickshulker.config.quickEChest"), options.quickEChest, true), (Boolean value) -> options.quickEChest = value).setRequiresRestart());
-        enabledSection.addConfigItem(live(new BooleanItem(Component.translatable("key.quickshulker.config.quickSmithingTable"), options.quickSmithingTable, true), (Boolean value) -> options.quickSmithingTable = value).setRequiresRestart());
-        enabledSection.addConfigItem(live(new BooleanItem(Component.translatable("key.quickshulker.config.quickLoom"), options.quickLoom, true), (Boolean value) -> options.quickLoom = value).setRequiresRestart());
-        enabledSection.addConfigItem(live(new BooleanItem(Component.translatable("key.quickshulker.config.quickAnvil"), options.quickAnvil, true), (Boolean value) -> options.quickAnvil = value).setRequiresRestart());
-        enabledSection.addConfigItem(live(new BooleanItem(Component.translatable("key.quickshulker.config.quickGrindstone"), options.quickGrindstone, true), (Boolean value) -> options.quickGrindstone = value).setRequiresRestart());
+        enabledSection.addConfigItem(live(new BooleanItem(Component.translatable("key.quickshulker.config.quickShulkerBox"), options.quickShulkerBox, true), (Boolean value) -> options.quickShulkerBox = value));
+        enabledSection.addConfigItem(live(new BooleanItem(Component.translatable("key.quickshulker.config.quickCraftingTable"), options.quickCraftingTables, true), (Boolean value) -> options.quickCraftingTables = value));
+        enabledSection.addConfigItem(live(new BooleanItem(Component.translatable("key.quickshulker.config.quickStonecutter"), options.quickStonecutter, true), (Boolean value) -> options.quickStonecutter = value));
+        enabledSection.addConfigItem(live(new BooleanItem(Component.translatable("key.quickshulker.config.quickEChest"), options.quickEChest, true), (Boolean value) -> options.quickEChest = value));
+        enabledSection.addConfigItem(live(new BooleanItem(Component.translatable("key.quickshulker.config.quickSmithingTable"), options.quickSmithingTable, true), (Boolean value) -> options.quickSmithingTable = value));
+        enabledSection.addConfigItem(live(new BooleanItem(Component.translatable("key.quickshulker.config.quickLoom"), options.quickLoom, true), (Boolean value) -> options.quickLoom = value));
+        enabledSection.addConfigItem(live(new BooleanItem(Component.translatable("key.quickshulker.config.quickAnvil"), options.quickAnvil, true), (Boolean value) -> options.quickAnvil = value));
+        enabledSection.addConfigItem(live(new BooleanItem(Component.translatable("key.quickshulker.config.quickGrindstone"), options.quickGrindstone, true), (Boolean value) -> options.quickGrindstone = value));
 
         return configScreen;
     }

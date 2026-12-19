@@ -54,7 +54,7 @@ public class ConfigScreen extends Screen {
 
     protected void init() {
         int center = this.width / 2;
-        this.addRenderableWidget(new NotSuckyButton(center - 153, height - 25, 150, 20, Component.translatable("key.kyrptconfig.config.exit"), widget -> this.minecraft.setScreen(previousScreen)));
+        this.addRenderableWidget(new NotSuckyButton(center - 153, height - 25, 150, 20, Component.translatable("key.kyrptconfig.config.reset"), widget -> this.resetAll()));
 
         this.addRenderableWidget(new NotSuckyButton(center + 3, height - 25, 150, 20, Component.translatable("key.kyrptconfig.config.saveExit"), widget -> {
             save();
@@ -71,6 +71,14 @@ public class ConfigScreen extends Screen {
         }
 
         adjustForHorizontalScroll(this.width);
+    }
+
+    /** Bottom-left button: puts every option back to its default and saves. */
+    private void resetAll() {
+        for (ConfigSection section : sections) {
+            section.resetAll();
+        }
+        save();
     }
 
     public void setSavingEvent(Runnable save) {

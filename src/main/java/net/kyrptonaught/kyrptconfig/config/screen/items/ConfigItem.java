@@ -209,9 +209,9 @@ public abstract class ConfigItem<T> {
 
     public void render2(GuiGraphics context, int x, int y, int mouseX, int mouseY, float delta) {
         if (isHidden) return;
-        // The whole row reacts to the pointer, not just the title text: the row is what the eye treats as "this
-        // option", and its tooltip should appear wherever on the row the pointer happens to be.
-        int rowHeight = getHeaderSize() + getContentSize();
+        // The whole row reacts to the pointer, not just the title text - but only its own header line: a group row
+        // also owns the area of its children, and counting that made the group's tooltip fight the child's one.
+        int rowHeight = getHeaderSize();
         int width = Minecraft.getInstance().getWindow().getGuiScaledWidth();
         if (mouseX >= x - 10 && mouseX < width && mouseY >= y && mouseY < y + rowHeight)
             renderToolTip(context, mouseX, mouseY);
