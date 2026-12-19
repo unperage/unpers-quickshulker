@@ -55,7 +55,7 @@ public class Util {
         // index. A menu slot marker is negative; comparing two of them made every click on the same index look
         // like "right click to close", which closed the container and dropped the player into their inventory.
         int usedSlot = ((ItemInventoryContainer) player.containerMenu).QS$getUsedSlotInPlayerInv();
-        if (QuickShulkerMod.getConfig().rightClickClose && usedSlot >= 0 && marker == usedSlot) {
+        if (usedSlot >= 0 && marker == usedSlot) {
             ((ServerPlayer) player).closeContainer();
             OpenInventoryPacket.send((ServerPlayer) player);
             return;
@@ -84,7 +84,6 @@ public class Util {
         } finally {
             if (player instanceof ServerPlayer sp) NestedMenus.endOpening(sp);
         }
-        if (QuickShulkerMod.getConfig().playSound) playSound(player, qsData.getSound(stack, true));
         // A container opened from another container has no player-inventory slot, so the "right click the
         // opened shulker to close it" gesture must stay off for this menu.
         ((ItemInventoryContainer) player.containerMenu).QS$setUsedSlot(-1);
@@ -111,7 +110,6 @@ public class Util {
         } finally {
             NestedMenus.endOpening(player);
         }
-        if (QuickShulkerMod.getConfig().playSound) playSound(player, qsData.getSound(stack, true));
     }
 
     public static void openItem(Player player, int invSlot, int playerInvIndex, boolean nest, boolean fromScreen) {
@@ -120,7 +118,7 @@ public class Util {
                     + " playerInvIndex=" + playerInvIndex + " nest=" + nest + " fromScreen=" + fromScreen
                     + " menu=" + player.containerMenu.getClass().getSimpleName());
         }
-        if (QuickShulkerMod.getConfig().rightClickClose && playerInvIndex == ((ItemInventoryContainer) player.containerMenu).QS$getUsedSlotInPlayerInv()) {
+        if (playerInvIndex == ((ItemInventoryContainer) player.containerMenu).QS$getUsedSlotInPlayerInv()) {
             ((ServerPlayer) player).closeContainer();
             OpenInventoryPacket.send((ServerPlayer) player);
             return;
@@ -162,7 +160,6 @@ public class Util {
             } finally {
                 if (player instanceof ServerPlayer sp) NestedMenus.endOpening(sp);
             }
-            if(QuickShulkerMod.getConfig().playSound) playSound(player, qsData.getSound(stack, true));
             ((ItemInventoryContainer) player.containerMenu).QS$setUsedSlot(playerInvIndex);
             ((ItemInventoryContainer) player.containerMenu).QS$setQuickOpened(true);
             player.containerMenu.addSlotListener(forceCloseScreenIfNotPresent(player, playerInvIndex, stack));
@@ -178,11 +175,9 @@ public class Util {
             }
             return false;
         }
-        // Only a lone item can be opened in place. A stack of workbenches or ender chests is not one container -
-        // opening it would have to pick one of the copies out of the stack and leave the rest untouched, which is
-        // never what the player meant. "Ignore single stack check" used to bypass this for the stackable container
-        // items; that is deliberately no longer honoured.
-        boolean result = stack.getCount() == 1;
+        // Default: only a lone item can be opened in place. /uqs info AllowMaxNum changes that: 0 = any stack,
+        // 1..max = stacks up to that size, -1 = the single-item rule (see AllowMaxNum#allows).
+        boolean result = AllowMaxNum.allows(stack.getCount());
         if (DEBUG_GUARD) {
             System.out.println("[QS-GUARD] isOpenableItem " + stack.getItem()
                     + " count=" + stack.getCount() + " -> " + result);
@@ -211,7 +206,6 @@ public class Util {
         ItemStack stack = player.getInventory().getItem(selectedInvIndex);
         QuickShulkerData qsData = QuickOpenableRegistry.getQuickie(stack.getItem());
         if (qsData != null) {
-            playSound(player, qsData.getSound(stack, true));
         }
     }
 

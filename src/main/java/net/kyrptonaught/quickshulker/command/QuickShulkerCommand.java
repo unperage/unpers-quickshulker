@@ -9,6 +9,7 @@ import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
+import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.suggestion.Suggestions;
 import com.mojang.brigadier.suggestion.SuggestionsBuilder;
 import net.kyrptonaught.quickshulker.api.DebugKnob;
@@ -17,10 +18,13 @@ import net.kyrptonaught.quickshulker.api.ServerRules;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.SharedSuggestionProvider;
+import net.minecraft.commands.arguments.EntityArgument;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.Item;
 
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.CompletableFuture;
@@ -93,13 +97,46 @@ public final class QuickShulkerCommand {
         LiteralArgumentBuilder<CommandSourceStack> info = Commands.literal("info");
         for (DebugKnob knob : DebugKnobs.knobs()) {
             info.then(Commands.literal(knob.name())
-                    // No argument resets the knob to its default.
-                    .executes(ctx -> applyKnob(ctx, knob, knob.defaultValue()))
+                    // No argument only reports the current value - it never resets anything.
+                    .executes(ctx -> showKnob(ctx, knob))
                     .then(Commands.argument("value", IntegerArgumentType.integer(knob.min(), knob.max()))
                             .suggests((ctx, builder) -> SharedSuggestionProvider.suggest(knob.suggestions(), builder))
                             .executes(ctx -> applyKnob(ctx, knob, IntegerArgumentType.getInteger(ctx, "value")))));
         }
+        // Not a numeric knob: picks players and flips their sound-broadcast permission.
+        info.then(Commands.literal("UsingSound")
+                .then(Commands.argument("targets", EntityArgument.players())
+                        .then(Commands.argument("enabled", BoolArgumentType.bool())
+                                .executes(QuickShulkerCommand::setUsingSound))));
         return info;
+    }
+
+    private static int setUsingSound(CommandContext<CommandSourceStack> ctx) throws CommandSyntaxException {
+        Collection<ServerPlayer> players = EntityArgument.getPlayers(ctx, "targets");
+        boolean enabled = BoolArgumentType.getBool(ctx, "enabled");
+        if (players.isEmpty()) return 0;
+        for (ServerPlayer player : players) {
+            net.kyrptonaught.quickshulker.api.UsingSound.set(player, enabled);
+        }
+        // "@a" asks for everyone at once, so it gets a single collective reply instead of one line per player.
+        if (ctx.getInput().contains("@a")) {
+            ctx.getSource().sendSuccess(() -> Component.translatable(enabled
+                    ? "key.quickshulker.command.usingSound.all.enabled"
+                    : "key.quickshulker.command.usingSound.all.disabled"), true);
+        } else {
+            for (ServerPlayer player : players) {
+                ctx.getSource().sendSuccess(() -> Component.translatable(enabled
+                        ? "key.quickshulker.command.usingSound.enabled"
+                        : "key.quickshulker.command.usingSound.disabled", player.getDisplayName()), true);
+            }
+        }
+        return players.size();
+    }
+
+    /** No value typed: report the current state and change nothing. */
+    private static int showKnob(CommandContext<CommandSourceStack> ctx, DebugKnob knob) {
+        ctx.getSource().sendSuccess(knob::describe, false);
+        return 1;
     }
 
     private static int applyKnob(CommandContext<CommandSourceStack> ctx, DebugKnob knob, int value) {

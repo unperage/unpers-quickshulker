@@ -8,8 +8,10 @@ import net.kyrptonaught.quickshulker.client.ClientUtil;
 import net.kyrptonaught.quickshulker.config.ConfigOptions;
 import net.kyrptonaught.quickshulker.config.ModConfigMenu;
 import net.kyrptonaught.quickshulker.client.KeybindManager;
+import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Player;
 
 public class ModKeyCallback {
@@ -24,6 +26,21 @@ public class ModKeyCallback {
         if (configs.nestedScreens && configs.nestedMode && KeybindManager.memory().wasPressed()) {
             configs.closeAllToggled = !configs.closeAllToggled;
             QuickShulkerMod.config.save();
+            // In game (no screen open) report the new state right away: green when the memory is on, red when off.
+            //#if MC >= 26.2
+            //$$ boolean inGame = mc.gui.screen() == null;
+            //#else
+            boolean inGame = mc.screen == null;
+            //#endif
+            if (inGame && mc.player != null) {
+                boolean on = configs.closeAllToggled;
+                Component state = Component.translatable(on
+                                ? "key.quickshulker.memory.enabled"
+                                : "key.quickshulker.memory.disabled")
+                        .withStyle(on ? ChatFormatting.GREEN : ChatFormatting.RED);
+                mc.player.displayClientMessage(
+                        Component.translatable("key.quickshulker.memory.toggle", state), true);
+            }
         }
         if (KeybindManager.openSettings().wasPressed()) {
             //#if MC >= 26.2
@@ -32,22 +49,34 @@ public class ModKeyCallback {
             mc.setScreen(ModConfigMenu.getModConfigMenu(mc.screen));
             //#endif
         }
-        if (KeybindManager.openItem().wasPressed()) {
-            Player player = mc.player;
-            //#if MC >= 26.2
-            //$$ if (mc.gui.screen() == null && QuickShulkerMod.getConfig().keybind && player != null && !player.isSpectator()) {
+        // Handheld shortcuts: a binding set to the right mouse button is served by the vanilla use-item callback
+        // (see QuickShulkerMod), any other binding is polled here. Both shortcuts follow the same rule, so binding
+        // either of them to the right button never fires twice.
+        pollHandShortcut(mc, KeybindManager.openItem(), configs.keybinding, configs.keybind);
+        pollHandShortcut(mc, KeybindManager.shortcut2(), configs.keybinding2, true);
+    }
+
+    /**
+     * Opens the held container when the given binding was just pressed. A binding on the right mouse button is skipped
+     * here because the game delivers that press through the use-item callback instead.
+     */
+    private static void pollHandShortcut(Minecraft mc, net.kyrptonaught.kyrptconfig.keybinding.CustomKeyBinding binding,
+                                         String rawKey, boolean enabled) {
+        if (!enabled || "key.mouse.right".equals(rawKey)) return;
+        if (!binding.wasPressed()) return;
+        Player player = mc.player;
+        //#if MC >= 26.2
+        //$$ if (mc.gui.screen() != null || player == null || player.isSpectator()) return;
+        //#else
+        if (mc.screen != null || player == null || player.isSpectator()) return;
+        //#endif
+        if (player.getMainHandItem().isEmpty() && !player.getOffhandItem().isEmpty())
+            ClientUtil.CheckAndSend(player.getOffhandItem(), 45);
+        else
+            //#if MC >= 1.21.5
+            ClientUtil.CheckAndSend(player.getMainHandItem(), 36 + player.getInventory().getSelectedSlot());
             //#else
-            if (mc.screen == null && QuickShulkerMod.getConfig().keybind && player != null && !player.isSpectator()) {
+            //$$ ClientUtil.CheckAndSend(player.getMainHandItem(), 36 + player.getInventory().selected);
             //#endif
-                if (player.getMainHandItem().isEmpty() && !player.getOffhandItem().isEmpty())
-                    ClientUtil.CheckAndSend(player.getOffhandItem(), 45);
-                else
-                    //#if MC >= 1.21.5
-                    ClientUtil.CheckAndSend(player.getMainHandItem(), 36 + player.getInventory().getSelectedSlot());
-                    //#else
-                    //$$ ClientUtil.CheckAndSend(player.getMainHandItem(), 36 + player.getInventory().selected);
-                    //#endif
-            }
-        }
     }
 }

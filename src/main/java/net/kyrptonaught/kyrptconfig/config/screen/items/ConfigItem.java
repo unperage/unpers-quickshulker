@@ -209,8 +209,11 @@ public abstract class ConfigItem<T> {
 
     public void render2(GuiGraphics context, int x, int y, int mouseX, int mouseY, float delta) {
         if (isHidden) return;
-        if (mouseX > x && mouseX < x + Minecraft.getInstance().font.width(fieldTitle) &&
-                mouseY > y && mouseY < y + 12)
+        // The whole row reacts to the pointer, not just the title text: the row is what the eye treats as "this
+        // option", and its tooltip should appear wherever on the row the pointer happens to be.
+        int rowHeight = getHeaderSize() + getContentSize();
+        int width = Minecraft.getInstance().getWindow().getGuiScaledWidth();
+        if (mouseX >= x - 10 && mouseX < width && mouseY >= y && mouseY < y + rowHeight)
             renderToolTip(context, mouseX, mouseY);
     }
 

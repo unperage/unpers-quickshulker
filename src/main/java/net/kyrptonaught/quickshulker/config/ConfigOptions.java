@@ -19,21 +19,17 @@ public class ConfigOptions implements AbstractConfigFile {
      */
     @Comment("Activation key")
     public String keybinding = "key.keyboard.k";
+    @Comment("Second shortcut for using a held item - the right mouse button by default")
+    public String keybinding2 = "key.mouse.right";
     @Comment("Open setting gui key")
     public String openSettingGui = "key.keyboard.keypad.add";
-    @Comment("Right Clicking with shulker in hand opens it")
-    public boolean rightClickToOpen = true;
     @Comment("Hitting the keybind with shulker in hand opens it")
     public boolean keybind = true;
     @Comment("Hitting the keybind while hovering over shulker in inv opens it")
     public boolean keybingInInv = true;
-    @Comment("Right Clicking a shulker in your inv opens it")
-    public boolean rightClickInv = true;
 
     @Comment("Play sound when shulker is opened or closed")
     public boolean playSound = true;
-    @Comment("Right Clicking the opened shulker in your inv closes it")
-    public boolean rightClickClose = false;
     @Comment("Right Clicking a shulker with an item inserts it")
     public boolean supportsBundlingInsert = true;
     @Comment("Right Clicking an item with a shulker inserts it")

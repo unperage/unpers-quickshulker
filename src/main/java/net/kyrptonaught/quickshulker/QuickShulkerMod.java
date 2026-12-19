@@ -80,8 +80,13 @@ public class QuickShulkerMod implements ModInitializer, RegisterQuickShulker {
             ItemStack stack = player.getItemInHand(hand);
             boolean openable = Util.isOpenableItem(stack);
             boolean inHand = Util.canOpenInHand(stack);
-            if (QuickShulkerMod.getConfig().rightClickToOpen && openable && inHand) {
+            // Shortcut 2 is a real binding (right mouse button by default). This callback only ever fires for the
+            // right button, so right-click opening follows the binding; any other binding is polled on the client tick.
+            boolean shortcut2IsRightClick = "key.mouse.right".equals(QuickShulkerMod.getConfig().keybinding2)
+                    || "key.mouse.right".equals(QuickShulkerMod.getConfig().keybinding);
+            if (shortcut2IsRightClick && openable && inHand) {
                 if (world.isClientSide()) {
+                    ClientUtil.requestOpenSound(stack);
                     // The client has to agree with the server, otherwise it runs vanilla's "use item" for the same
                     // click and predicts placing the block while the server is opening a menu. Returning SUCCESS
                     // keeps the two sides on the same path; the menu itself still arrives from the server.
@@ -108,7 +113,7 @@ public class QuickShulkerMod implements ModInitializer, RegisterQuickShulker {
             // A container the player turned off in their own settings: swallow the click on the client so vanilla
             // never sends the use-item packet. Without this the server - reading its own config - would still open
             // the menu, which is exactly how a disabled item kept opening.
-            if (world.isClientSide() && !openable
+            if (world.isClientSide() && shortcut2IsRightClick && !openable
                     && QuickOpenableRegistry.getQuickieRaw(stack.getItem()) != null) {
                 //#if MC >= 1.21.2
                 return InteractionResult.SUCCESS;

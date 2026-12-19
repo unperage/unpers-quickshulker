@@ -85,6 +85,10 @@ public abstract class ScreenMixin {
             Minecraft client = Minecraft.getInstance();
             if (client != null) {
                 QuickShulkerModClient.rememberCursor(client.mouseHandler.xpos(), client.mouseHandler.ypos());
+                // Ask the server to broadcast the close sound: it no longer plays it on its own.
+                if (client.player != null && this.menu instanceof ItemInventoryContainer q && q.QS$isQuickOpened()) {
+                    ClientUtil.requestCloseSound(client.player, q.QS$getUsedSlotInPlayerInv());
+                }
             }
         }
         if (QuickShulkerMod.getConfig().nestedScreens) {
@@ -122,7 +126,6 @@ public abstract class ScreenMixin {
     @Inject(method = "mouseClicked", at = @At("HEAD"), cancellable = true)
     //#if MC >= 1.21.10
     private void QS$mousePressed(MouseButtonEvent click, boolean doubled, CallbackInfoReturnable<Boolean> cir) {
-        if (QuickShulkerMod.getConfig().rightClickInv) {
             //#if MC >= 26.3
             //$$ if (this.menu.getCarried().isEmpty() && click.button() == 3 && this.hoveredSlot != null && this.hoveredSlot.getItem().getCount() == 1) {
             //#else
@@ -130,7 +133,6 @@ public abstract class ScreenMixin {
             //#endif
     //#else
     //$$ private void QS$mousePressed(double mouseX, double mouseY, int button, CallbackInfoReturnable<Boolean> cir) {
-    //$$     if (QuickShulkerMod.getConfig().rightClickInv) {
     //$$         if (this.menu.getCarried().isEmpty() && button == 1 && this.hoveredSlot != null && this.hoveredSlot.getItem().getCount() == 1) {
     //#endif
                 if (handleTrigger()) {
@@ -139,7 +141,6 @@ public abstract class ScreenMixin {
                     return;
                 }
             }
-        }
         if (QuickShulkerMod.getConfig().keybingInInv) {
             //#if MC >= 1.21.10
             if (QuickShulkerModClient.getKeybinding().matches(click.button(), InputConstants.Type.MOUSE)) {

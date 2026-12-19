@@ -4,18 +4,10 @@
 package net.kyrptonaught.quickshulker.api;
 
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
-import net.fabricmc.loader.api.FabricLoader;
 import net.kyrptonaught.quickshulker.network.AnvilDebugSyncPacket;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 
-import java.io.IOException;
-import java.io.Reader;
-import java.io.Writer;
-import java.nio.charset.StandardCharsets;
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.util.Properties;
 
 /**
  * Test knob for the item-form anvil break: lets an operator override the break chance while testing.
@@ -42,40 +34,14 @@ public final class AnvilDebug {
         return anvilBreakPercent;
     }
 
-    private static Path file() {
-        return FabricLoader.getInstance().getConfigDir().resolve("quickshulker-debug.properties");
-    }
-
     /** Reads the persisted value; called once on server start. */
     public static void load() {
-        Path path = file();
-        if (!Files.isRegularFile(path)) return;
-        Properties props = new Properties();
-        try (Reader reader = Files.newBufferedReader(path, StandardCharsets.UTF_8)) {
-            props.load(reader);
-            String raw = props.getProperty(KEY);
-            if (raw != null) anvilBreakPercent = Math.max(VANILLA, Math.min(100, Integer.parseInt(raw.trim())));
-        } catch (IOException | NumberFormatException ignored) {
-        }
-    }
-
-    private static void save() {
-        Properties props = new Properties();
-        props.setProperty(KEY, String.valueOf(anvilBreakPercent));
-        Path path = file();
-        try {
-            Files.createDirectories(path.getParent());
-            try (Writer writer = Files.newBufferedWriter(path, StandardCharsets.UTF_8)) {
-                props.store(writer, "quickshulker test knobs - AnvilBroken is -1 (vanilla) or 0..100 percent");
-            }
-        } catch (IOException ignored) {
-        }
+        anvilBreakPercent = Math.max(VANILLA, Math.min(100, DebugStore.load(KEY, VANILLA)));
     }
 
     public static void set(MinecraftServer server, int percent) {
         anvilBreakPercent = Math.max(VANILLA, Math.min(100, percent));
-        save();
-
+        DebugStore.save(KEY, anvilBreakPercent);
         broadcast(server);
     }
 

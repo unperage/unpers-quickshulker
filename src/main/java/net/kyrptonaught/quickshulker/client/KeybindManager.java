@@ -27,6 +27,7 @@ public final class KeybindManager {
     private static CustomKeyBinding openSettings;
     private static CustomKeyBinding nested;
     private static CustomKeyBinding memory;
+    private static CustomKeyBinding shortcut2;
 
     private KeybindManager() {
     }
@@ -44,6 +45,7 @@ public final class KeybindManager {
         openSettings = apply(openSettings, options.openSettingGui);
         nested = apply(nested, options.nestedKey);
         memory = apply(memory, options.memoryKey);
+        shortcut2 = apply(shortcut2, options.keybinding2);
     }
 
     private static CustomKeyBinding apply(CustomKeyBinding existing, String rawKey) {
@@ -77,5 +79,11 @@ public final class KeybindManager {
     public static CustomKeyBinding memory() {
         if (memory == null) refresh();
         return memory;
+    }
+
+    /** Second click shortcut (default right mouse button); polled when it is bound to something other than the right button. */
+    public static CustomKeyBinding shortcut2() {
+        if (shortcut2 == null) refresh();
+        return shortcut2;
     }
 }

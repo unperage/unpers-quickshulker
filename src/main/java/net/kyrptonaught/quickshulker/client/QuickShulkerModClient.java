@@ -89,6 +89,9 @@ public class QuickShulkerModClient implements ClientModInitializer {
     private static final boolean DEBUG_CURSOR = false;
 
     public static void rememberCursor(double x, double y) {
+        // The static-pointer switch owns this whole feature: with it off, leaving a screen records nothing, so
+        // nothing is put back on the way in either.
+        if (!QuickShulkerMod.getConfig().cursorFollow) return;
         pendingCursorX = x;
         pendingCursorY = y;
         pendingCursorAt = System.currentTimeMillis();
@@ -112,6 +115,13 @@ public class QuickShulkerModClient implements ClientModInitializer {
      * client as a vanilla OpenScreen - there is no QuickShulker packet involved on that path.
      */
     public static void restoreCursor(Minecraft client) {
+        // Static pointer off: drop anything recorded earlier and leave the pointer where the game put it.
+        if (!QuickShulkerMod.getConfig().cursorFollow) {
+            pendingCursorX = Double.NaN;
+            pendingCursorY = Double.NaN;
+            pendingCursorAt = 0L;
+            return;
+        }
         boolean usable = !(Double.isNaN(pendingCursorX) || Double.isNaN(pendingCursorY))
                 && (System.currentTimeMillis() - pendingCursorAt) <= pendingCursorTtlMs();
         if (DEBUG_CURSOR) {
@@ -165,6 +175,7 @@ public class QuickShulkerModClient implements ClientModInitializer {
         PayloadTypeRegistry.playC2S().register(OpenInventoryPacket.OPEN_INV_ID, OpenInventoryPacket.CODEC);
         // Break-chance override pushed by /uqs info AnvilBroken; the roll itself is client-side.
         net.kyrptonaught.quickshulker.network.AnvilDebugSyncPacket.registerClientReceiver();
+        net.kyrptonaught.quickshulker.network.AllowMaxNumSyncPacket.registerClientReceiver();
         ClientPlayNetworking.registerGlobalReceiver(OpenInventoryPacket.OPEN_INV_ID, (payload, context) ->
                 context.client().execute(() -> {
                     Minecraft client = context.client();

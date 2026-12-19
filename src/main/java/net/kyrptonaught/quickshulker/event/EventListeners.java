@@ -47,12 +47,8 @@ public class EventListeners {
     }
 
     public static void containerClosedListener(ServerPlayer player){
-        // The "leave everything" gesture arrives as CloseAllPacket: the extra key is configurable, so only the
-        // client knows which physical key it is bound to.
-        if(QuickShulkerMod.getConfig().playSound) {
-            int selectedSlot = ((ItemInventoryContainer) player.containerMenu).QS$getUsedSlotInPlayerInv();
-            if (selectedSlot != -1) Util.playCloseSound(player, selectedSlot);
-        }
+        // The close sound used to be played here; it is now requested by the client (ClientUtil.requestCloseSound)
+        // so that the player's own sound option and the server's UsingSound permission both apply.
     }
 
 }

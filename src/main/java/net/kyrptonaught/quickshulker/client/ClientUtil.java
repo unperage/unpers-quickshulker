@@ -6,6 +6,9 @@ package net.kyrptonaught.quickshulker.client;
 import net.kyrptonaught.quickshulker.QuickShulkerMod;
 import net.kyrptonaught.quickshulker.api.ItemInventoryContainer;
 import net.kyrptonaught.quickshulker.api.Util;
+import net.kyrptonaught.quickshulker.api.QuickOpenableRegistry;
+import net.kyrptonaught.quickshulker.api.QuickShulkerData;
+import net.kyrptonaught.quickshulker.network.ItemSoundPacket;
 import net.kyrptonaught.quickshulker.mixin.minecraft.CreativeSlotMixin;
 import net.kyrptonaught.quickshulker.network.OpenShulkerPacket;
 import net.minecraft.client.Minecraft;
@@ -19,6 +22,7 @@ public class ClientUtil {
 
     public static boolean CheckAndSend(ItemStack stack, int slot) {
         if (Util.isOpenableItem(stack)) {
+            requestOpenSound(stack);
             SendOpenPacket(slot);
             return true;
         }
@@ -31,10 +35,32 @@ public class ClientUtil {
      */
     public static boolean CheckAndSendMenuSlot(ItemStack stack, int menuSlotIndex) {
         if (Util.isOpenableItem(stack)) {
+            requestOpenSound(stack);
             SendOpenPacket(ItemInventoryContainer.encodeMenuSlot(menuSlotIndex));
             return true;
         }
         return false;
+    }
+
+    /**
+     * Asks the server to broadcast the "opened" sound for this stack. Only when the item interaction sound option is
+     * on; the server checks whether this player may broadcast before playing it for everyone nearby.
+     */
+    public static void requestOpenSound(ItemStack stack) {
+        if (!QuickShulkerMod.getConfig().playSound) return;
+        QuickShulkerData data = QuickOpenableRegistry.getQuickie(stack.getItem());
+        if (data == null) return;
+        ItemSoundPacket.send(data.getSound(stack, true));
+    }
+
+    /** Same as {@link #requestOpenSound} for the sound of a container that is being closed. */
+    public static void requestCloseSound(Player player, int usedSlot) {
+        if (!QuickShulkerMod.getConfig().playSound) return;
+        ItemStack stack = Util.getItemInUsedSlot(player, usedSlot);
+        if (stack.isEmpty()) return;
+        QuickShulkerData data = QuickOpenableRegistry.getQuickieRaw(stack.getItem());
+        if (data == null) return;
+        ItemSoundPacket.send(data.getSound(stack, false));
     }
 
     private static void SendOpenPacket(int slot) {
