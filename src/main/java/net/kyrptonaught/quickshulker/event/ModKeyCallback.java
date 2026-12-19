@@ -38,8 +38,13 @@ public class ModKeyCallback {
                                 ? "key.quickshulker.memory.enabled"
                                 : "key.quickshulker.memory.disabled")
                         .withStyle(on ? ChatFormatting.GREEN : ChatFormatting.RED);
-                mc.player.displayClientMessage(
-                        Component.translatable("key.quickshulker.memory.toggle", state), true);
+                //#if MC >= 26.2
+                //$$ mc.gui.hud.setOverlayMessage(Component.translatable("key.quickshulker.memory.toggle", state), false);
+                //#elseif MC >= 26.1
+                //$$ mc.gui.setOverlayMessage(Component.translatable("key.quickshulker.memory.toggle", state), false);
+                //#else
+                mc.player.displayClientMessage(Component.translatable("key.quickshulker.memory.toggle", state), true);
+                //#endif
             }
         }
         if (KeybindManager.openSettings().wasPressed()) {
