@@ -34,6 +34,7 @@ public final class ClientSwitches {
     public static final int LOOM = 5;
     public static final int ANVIL = 6;
     public static final int GRINDSTONE = 7;
+    public static final int CARTOGRAPHY_TABLE = 8;
 
     private static final Map<ServerPlayer, boolean[]> SWITCHES = new WeakHashMap<>();
 
@@ -85,6 +86,7 @@ public final class ClientSwitches {
             case "minecraft:loom" -> LOOM;
             case "minecraft:anvil", "minecraft:chipped_anvil", "minecraft:damaged_anvil" -> ANVIL;
             case "minecraft:grindstone" -> GRINDSTONE;
+            case "minecraft:cartography_table" -> CARTOGRAPHY_TABLE;
             default -> -1;
         };
     }

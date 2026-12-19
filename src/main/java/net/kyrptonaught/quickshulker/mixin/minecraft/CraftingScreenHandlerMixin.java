@@ -8,6 +8,7 @@ import net.kyrptonaught.quickshulker.api.Util;
 
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
+import net.minecraft.world.inventory.CartographyTableMenu;
 import net.minecraft.world.inventory.CraftingMenu;
 import net.minecraft.world.inventory.GrindstoneMenu;
 import net.minecraft.world.inventory.MenuType;
@@ -22,7 +23,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
-@Mixin(value = {CraftingMenu.class, StonecutterMenu.class, ItemCombinerMenu.class, GrindstoneMenu.class, LoomMenu.class})
+@Mixin(value = {CraftingMenu.class, StonecutterMenu.class, ItemCombinerMenu.class, GrindstoneMenu.class, LoomMenu.class, CartographyTableMenu.class})
 public abstract class CraftingScreenHandlerMixin extends AbstractContainerMenu {
 
     protected CraftingScreenHandlerMixin(@Nullable MenuType<?> type, int syncId) {

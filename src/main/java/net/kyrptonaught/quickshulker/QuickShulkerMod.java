@@ -244,6 +244,8 @@ public class QuickShulkerMod implements ModInitializer, RegisterQuickShulker {
                 Component.translatable("container.upgrade"),            SmithingMenu::new);
         registerMenuBlock(() -> getConfig().quickLoom,            Blocks.LOOM,
                 Component.translatable("container.loom"),               LoomMenu::new);
+        registerMenuBlock(() -> getConfig().quickCartographyTable, Blocks.CARTOGRAPHY_TABLE,
+                Component.translatable("container.cartography_table"),  (i, inv, access) -> new CartographyTableMenu(i, inv));
         // Runs last so every provider is already registered: catches the dyed shulker boxes, the two extra anvil
         // items, and anything a compatible mod registered under an existing block class.
         ServerRules.scanRegistry();

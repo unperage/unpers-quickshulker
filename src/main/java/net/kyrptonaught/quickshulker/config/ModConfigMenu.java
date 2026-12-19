@@ -122,6 +122,7 @@ public class ModConfigMenu {
         enabledSection.addConfigItem(live(new BooleanItem(Component.translatable("key.quickshulker.config.quickLoom"), options.quickLoom, true), (Boolean value) -> options.quickLoom = value));
         enabledSection.addConfigItem(live(new BooleanItem(Component.translatable("key.quickshulker.config.quickAnvil"), options.quickAnvil, true), (Boolean value) -> options.quickAnvil = value));
         enabledSection.addConfigItem(live(new BooleanItem(Component.translatable("key.quickshulker.config.quickGrindstone"), options.quickGrindstone, true), (Boolean value) -> options.quickGrindstone = value));
+        enabledSection.addConfigItem(live(new BooleanItem(Component.translatable("key.quickshulker.config.quickCartographyTable"), options.quickCartographyTable, true), (Boolean value) -> options.quickCartographyTable = value));
 
         return configScreen;
     }

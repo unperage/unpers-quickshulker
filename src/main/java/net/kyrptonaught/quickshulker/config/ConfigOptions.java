@@ -74,6 +74,8 @@ public class ConfigOptions implements AbstractConfigFile {
     public boolean quickAnvil = true;
     @Comment("Enable opening Grindstone")
     public boolean quickGrindstone = true;
+    @Comment("Enable opening Cartography Table")
+    public boolean quickCartographyTable = true;
 
     /**
      * The per-item switches in the order {@code ClientSwitches} and the sync packet expect.
@@ -84,7 +86,7 @@ public class ConfigOptions implements AbstractConfigFile {
     public boolean[] switchArray() {
         return new boolean[]{
                 quickShulkerBox, quickCraftingTables, quickStonecutter, quickEChest,
-                quickSmithingTable, quickLoom, quickAnvil, quickGrindstone
+                quickSmithingTable, quickLoom, quickAnvil, quickGrindstone, quickCartographyTable
         };
     }
 }
