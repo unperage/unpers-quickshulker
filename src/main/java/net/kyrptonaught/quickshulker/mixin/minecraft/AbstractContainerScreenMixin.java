@@ -8,6 +8,7 @@ import net.kyrptonaught.quickshulker.util.MouseDraggedHandler;
 import net.kyrptonaught.quickshulker.QuickShulkerMod;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.client.gui.GuiGraphics;
@@ -148,7 +149,9 @@ public abstract class AbstractContainerScreenMixin {
      * screen: green "yes", red "no". Shown in every mode - it is a state readout, not a hint for the toggle key.
      */
     private static void QS$drawMemoryState(AbstractContainerScreen<?> screen, GuiGraphics context) {
-        if (!(screen instanceof InventoryScreen)) return;
+        // Both the survival inventory and the creative inventory: the latter is its own screen class, not an
+        // InventoryScreen subclass, which is why the readout only showed up in survival.
+        if (!(screen instanceof InventoryScreen) && !(screen instanceof CreativeModeInventoryScreen)) return;
         boolean remembered = QuickShulkerMod.getConfig().closeAllToggled;
         Component state = Component.translatable(remembered
                         ? "key.quickshulker.memory.yes"
