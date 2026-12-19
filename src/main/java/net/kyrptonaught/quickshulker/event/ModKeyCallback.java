@@ -33,7 +33,8 @@ public class ModKeyCallback {
             boolean inGame = mc.screen == null;
             //#endif
             if (inGame && mc.player != null) {
-                boolean on = configs.closeAllToggled;
+                // Toggle true = closing drops the whole chain = memory off; show the human meaning, not the raw flag.
+                boolean on = !configs.closeAllToggled;
                 Component state = Component.translatable(on
                                 ? "key.quickshulker.memory.enabled"
                                 : "key.quickshulker.memory.disabled")

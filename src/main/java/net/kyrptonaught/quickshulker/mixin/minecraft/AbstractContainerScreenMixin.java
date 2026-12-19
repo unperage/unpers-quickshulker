@@ -150,7 +150,9 @@ public abstract class AbstractContainerScreenMixin {
         // Every container screen gets the readout - player inventory (survival and creative), chests, shulker boxes,
         // the crafting table, the anvil and so on. Restricting it to the player inventory made it look absent in
         // every other container the player had open.
-        boolean remembered = QuickShulkerMod.getConfig().closeAllToggled;
+        // closeAllToggled == true means "closing leaves the whole chain", i.e. containers are NOT remembered, so the
+        // readout has to show the opposite of the raw flag.
+        boolean remembered = !QuickShulkerMod.getConfig().closeAllToggled;
         Component state = Component.translatable(remembered
                         ? "key.quickshulker.memory.yes"
                         : "key.quickshulker.memory.no")
