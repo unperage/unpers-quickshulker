@@ -48,27 +48,12 @@ public class ModConfigMenu {
         configScreen.setSavingEvent(() -> QuickShulkerMod.config.save());
 
         // ---- 功能 ----
-        // Also holds what used to be the separate "增强功能" tab: nesting, container memory and the static pointer.
+        // Also holds what used to be the separate "增强功能" tab: nesting and container memory.
         ConfigSection activationSection = new ConfigSection(configScreen, Component.translatable("key.quickshulker.config.category.activation"));
-
-        // "使用物品": two shortcuts on one group - shortcut 1 is rebindable (default K), shortcut 2 is the fixed
-        // right mouse button shown read-only.
-        @SuppressWarnings("unchecked")
-        SubItem<Boolean> useItemGroup = (SubItem<Boolean>) activationSection.addConfigItem(
-                new SubItem<>(Component.translatable("key.quickshulker.config.useItem"), true).setToolTip(tip("useItem")));
-        useItemGroup.addConfigItem(live(new KeybindItem(
-                Component.translatable("key.quickshulker.config.shortcut1"), options.keybinding, ConfigOptions.defualtKeybind),
-                (String value) -> { options.keybinding = value; KeybindManager.refresh(); }).setToolTip(tip("shortcut1")));
-        useItemGroup.addConfigItem(live(new KeybindItem(
-                Component.translatable("key.quickshulker.config.shortcut2"), options.keybinding2, "key.mouse.right"),
-                (String value) -> { options.keybinding2 = value; KeybindManager.refresh(); }).setToolTip(tip("shortcut2")));
-
-        activationSection.addConfigItem(live(new KeybindItem(Component.translatable("key.quickshulker.config.openSettingGui"), options.openSettingGui, "key.keyboard.keypad.add"), (String value) -> { options.openSettingGui = value; KeybindManager.refresh(); }).setToolTip(tip("openSettingGui")));
         activationSection.addConfigItem(live(new BooleanItem(Component.translatable("key.quickshulker.config.playSound"), options.playSound, true), (Boolean value) -> options.playSound = value).setToolTip(tip("playSound")));
         activationSection.addConfigItem(live(new BooleanItem(Component.translatable("key.quickshulker.config.keybind"), options.keybind, true), (Boolean value) -> options.keybind = value).setToolTip(tip("keybind")));
         activationSection.addConfigItem(live(new BooleanItem(Component.translatable("key.quickshulker.config.keybindInInv"), options.keybingInInv, true), (Boolean value) -> options.keybingInInv = value).setToolTip(tip("keybindInInv")));
 
-        // ---- 增强功能（并入功能）----
         // Two independent features, each self-contained: the outer row collapses a group that holds its own on/off
         // switch, its own key, and (for the memory chain only) the hold/toggle mode.
         @SuppressWarnings("unchecked")
@@ -91,8 +76,25 @@ public class ModConfigMenu {
                 Component.translatable("key.quickshulker.config.modeToggle")), (Boolean value) -> options.nestedMode = value).setToolTip(tip("nestedMode")));
         nestedGroup.addConfigItem(live(new KeybindItem(Component.translatable("key.quickshulker.config.memoryKey"), options.memoryKey, "key.keyboard.left.control"), (String value) -> { options.memoryKey = value; KeybindManager.refresh(); }).setToolTip(tip("memoryKey")));
 
+        // ---- 选项 ----
+        // Right-click to close is always on now and has no switch here any more.
+        ConfigSection optionsSection = new ConfigSection(configScreen, Component.translatable("key.quickshulker.config.category.options"));
+
+        // "使用物品": two shortcuts on one group - both rebindable, default K and right mouse button.
         @SuppressWarnings("unchecked")
-        SubItem<Boolean> cursorGroup = (SubItem<Boolean>) activationSection.addConfigItem(new SubItem<>(Component.translatable("key.quickshulker.config.cursorFollow"), options.cursorFollow).setToolTip(tip("cursorFollow")));
+        SubItem<Boolean> useItemGroup = (SubItem<Boolean>) optionsSection.addConfigItem(
+                new SubItem<>(Component.translatable("key.quickshulker.config.useItem"), true).setToolTip(tip("useItem")));
+        useItemGroup.addConfigItem(live(new KeybindItem(
+                Component.translatable("key.quickshulker.config.shortcut1"), options.keybinding, ConfigOptions.defualtKeybind),
+                (String value) -> { options.keybinding = value; KeybindManager.refresh(); }).setToolTip(tip("shortcut1")));
+        useItemGroup.addConfigItem(live(new KeybindItem(
+                Component.translatable("key.quickshulker.config.shortcut2"), options.keybinding2, "key.mouse.right"),
+                (String value) -> { options.keybinding2 = value; KeybindManager.refresh(); }).setToolTip(tip("shortcut2")));
+
+        optionsSection.addConfigItem(live(new KeybindItem(Component.translatable("key.quickshulker.config.openSettingGui"), options.openSettingGui, "key.keyboard.keypad.add"), (String value) -> { options.openSettingGui = value; KeybindManager.refresh(); }).setToolTip(tip("openSettingGui")));
+
+        @SuppressWarnings("unchecked")
+        SubItem<Boolean> cursorGroup = (SubItem<Boolean>) optionsSection.addConfigItem(new SubItem<>(Component.translatable("key.quickshulker.config.cursorFollow"), options.cursorFollow).setToolTip(tip("cursorFollow")));
         cursorGroup.addConfigItem(live(new BooleanItem(Component.translatable("key.quickshulker.config.nestedEnabled"), options.cursorFollow, true), (Boolean value) -> options.cursorFollow = value));
         cursorGroup.addConfigItem(live(new SliderItem(
                 Component.translatable("key.quickshulker.config.cursorHoldTicks"),
@@ -102,9 +104,6 @@ public class ModConfigMenu {
                 20,
                 "gt"), (Integer value) -> options.cursorHoldTicks = value).setToolTip(tip("cursorHoldTicks")));
 
-        // ---- 选项 ----
-        // Right-click to close is always on now and has no switch here any more.
-        ConfigSection optionsSection = new ConfigSection(configScreen, Component.translatable("key.quickshulker.config.category.options"));
         @SuppressWarnings("unchecked")
         SubItem<Boolean> subItem = (SubItem<Boolean>) optionsSection.addConfigItem(new SubItem<>(Component.translatable("key.quickshulker.config.category.bundleing"), true).setToolTip(tip("bundleing")));
         subItem.addConfigItem(live(new BooleanItem(Component.translatable("key.quickshulker.config.supportsBundlingInsert"), options.supportsBundlingInsert, true), (Boolean value) -> options.supportsBundlingInsert = value).setToolTip(tip("supportsBundlingInsert")));
