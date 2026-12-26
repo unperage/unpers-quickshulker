@@ -41,6 +41,8 @@ final class QuickShulkerBootstrap {
         // server restart does not silently drop back to the vanilla chance.
         net.kyrptonaught.quickshulker.api.AnvilDebug.load();
         net.kyrptonaught.quickshulker.network.AnvilDebugSyncPacket.register();
+        // 物品交互音效按接收者逐个下发，由各客户端自行按 /uqs client UseSound 过滤
+        net.kyrptonaught.quickshulker.network.PlayItemSoundPacket.register();
         // Same for the hand-open stack limit: also decided on the client, also persisted.
         net.kyrptonaught.quickshulker.api.AllowMaxNum.load();
         net.kyrptonaught.quickshulker.network.AllowMaxNumSyncPacket.register();

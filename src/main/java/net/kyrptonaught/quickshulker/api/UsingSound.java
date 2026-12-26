@@ -13,7 +13,7 @@ import java.util.concurrent.ConcurrentHashMap;
  * Server-side switch for the item interaction sound broadcast, one flag per player.
  * <p>
  * The sound is requested by the client (only when its own "item interaction sound" option is on) and the server
- * decides whether to broadcast it. Default is allowed; {@code /uqs info UsingSound <targets> <true|false>} flips it.
+ * decides whether to broadcast it. Default is allowed; {@code /uqs info UseSound <targets> <true|false>} flips it.
  */
 public final class UsingSound {
 

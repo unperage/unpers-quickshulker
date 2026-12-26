@@ -7,7 +7,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
 
 /**
- * {@code /uqs info AllowMaxNum [-1 | 0..Integer.MAX_VALUE]} - how large a stack may still be opened in hand.
+ * {@code /uqs info AllowInGameMaxNum [-1 | 0..Integer.MAX_VALUE]} - how large a stack may still be opened in hand.
  * <p>
  * -1 keeps the default rule (only a single item), 0..max allows a stack of at most that many items. Applying a value
  * pushes it to every connected client (see {@link AllowMaxNum}), because the check runs on the client.
@@ -15,7 +15,7 @@ import net.minecraft.server.MinecraftServer;
 public final class AllowMaxNumKnob extends DebugKnob {
 
     public AllowMaxNumKnob() {
-        super("AllowMaxNum", AllowMaxNum.DEFAULT, Integer.MAX_VALUE, AllowMaxNum.DEFAULT);
+        super("AllowInGameMaxNum", AllowMaxNum.DEFAULT, Integer.MAX_VALUE, AllowMaxNum.DEFAULT);
     }
 
     @Override

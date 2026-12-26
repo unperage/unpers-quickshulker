@@ -104,7 +104,7 @@ public final class QuickShulkerCommand {
                             .executes(ctx -> applyKnob(ctx, knob, IntegerArgumentType.getInteger(ctx, "value")))));
         }
         // Not a numeric knob: picks players and flips their sound-broadcast permission.
-        info.then(Commands.literal("UsingSound")
+        info.then(Commands.literal("UseSound")
                 .then(Commands.argument("targets", EntityArgument.players())
                         .then(Commands.argument("enabled", BoolArgumentType.bool())
                                 .executes(QuickShulkerCommand::setUsingSound))));

@@ -158,6 +158,8 @@ public class QuickShulkerModClient implements ClientModInitializer {
         KeybindManager.refresh();
         // Client-side easter egg command: /uqs UnperGG (never sent to the server).
         UnperGGCommand.register();
+        // 客户端命令 /uqs client ...（本地执行，不发给服务端）
+        UqsClientCommand.register();
         // Publish the per-item switches as soon as we are in a world: the server is the only side able to keep an
         // item shut (vanilla sends the use-item packet before any client callback can refuse it).
         net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents.JOIN.register(
@@ -178,6 +180,7 @@ public class QuickShulkerModClient implements ClientModInitializer {
         // Break-chance override pushed by /uqs info AnvilBroken; the roll itself is client-side.
         net.kyrptonaught.quickshulker.network.AnvilDebugSyncPacket.registerClientReceiver();
         net.kyrptonaught.quickshulker.network.AllowMaxNumSyncPacket.registerClientReceiver();
+        net.kyrptonaught.quickshulker.network.PlayItemSoundPacket.registerClientReceiver();
         ClientPlayNetworking.registerGlobalReceiver(OpenInventoryPacket.OPEN_INV_ID, (payload, context) ->
                 context.client().execute(() -> {
                     Minecraft client = context.client();

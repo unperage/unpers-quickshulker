@@ -100,5 +100,9 @@
   "key.quickshulker.command.usingSound.enabled": "已开启%s的物品音效广播",
   "key.quickshulker.command.usingSound.disabled": "已关闭%s的物品音效广播",
   "key.quickshulker.command.usingSound.all.enabled": "已开启全部玩家的物品音效广播",
-  "key.quickshulker.command.usingSound.all.disabled": "已关闭全部玩家的物品音效广播"
+  "key.quickshulker.command.usingSound.all.disabled": "已关闭全部玩家的物品音效广播",
+  "key.quickshulker.command.client.unknownPlayer": "找不到在线玩家: %s",
+  "key.quickshulker.command.client.notConnected": "未连接到服务器",
+  "key.quickshulker.command.client.useSound.accept": "已接受 %s 的物品交互音效",
+  "key.quickshulker.command.client.useSound.deny": "已拒绝 %s 的物品交互音效"
 }

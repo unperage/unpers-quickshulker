@@ -15,6 +15,7 @@ import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.Identifier;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
@@ -52,7 +53,14 @@ public record ItemSoundPacket(int soundId) implements CustomPacketPayload {
                     if (!UsingSound.allowed(player)) return;
                     SoundEvent sound = soundById(payload.soundId());
                     if (sound == null) return;
-                    player.level().playSound(null, player.getX(), player.getY(), player.getZ(), sound, SoundSource.BLOCKS);
+                    // 不再让 Level.playSound 直接广播：逐个发给附近玩家（含自己），由每个客户端按自己的
+                    // /uqs client UseSound <玩家> true|false 设置决定是否播放（见 PlayItemSoundPacket / ClientSoundPrefs）
+                    ServerLevel level = (ServerLevel) player.level();
+                    for (ServerPlayer target : level.players()) {
+                        if (target == player || target.distanceToSqr(player) <= 64.0D * 64.0D) {
+                            PlayItemSoundPacket.sendTo(target, payload.soundId(), player.getUUID(), player.getX(), player.getY(), player.getZ());
+                        }
+                    }
                 }));
     }
 

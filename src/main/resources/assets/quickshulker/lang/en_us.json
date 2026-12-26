@@ -100,5 +100,9 @@
   "key.quickshulker.command.usingSound.enabled": "Enabled item sound broadcast for %s",
   "key.quickshulker.command.usingSound.disabled": "Disabled item sound broadcast for %s",
   "key.quickshulker.command.usingSound.all.enabled": "Enabled item sound broadcast for all players",
-  "key.quickshulker.command.usingSound.all.disabled": "Disabled item sound broadcast for all players"
+  "key.quickshulker.command.usingSound.all.disabled": "Disabled item sound broadcast for all players",
+  "key.quickshulker.command.client.unknownPlayer": "Player not online: %s",
+  "key.quickshulker.command.client.notConnected": "Not connected to a server",
+  "key.quickshulker.command.client.useSound.accept": "Now accepting item interaction sounds from %s",
+  "key.quickshulker.command.client.useSound.deny": "No longer accepting item interaction sounds from %s"
 }
