@@ -140,18 +140,18 @@ public final class ContainerSorter {
     private static Map<Item, Integer> customOrder(String text) {
         Map<Item, Integer> map = new HashMap<>();
         if (text == null || text.isBlank()) return map;
+        // Match by registry id string: building an Identifier / ResourceLocation here would need a version branch and
+        // the 1.21.11 root source is compiled without preprocessing, so no id class is referenced at all.
+        Map<String, Item> byId = new HashMap<>();
+        for (Item item : BuiltInRegistries.ITEM) {
+            byId.put(BuiltInRegistries.ITEM.getKey(item).toString(), item);
+        }
         int index = 0;
         for (String token : text.split("[\\s,;]+")) {
             if (token.isEmpty()) continue;
             String id = token.trim().toLowerCase(Locale.ROOT);
             if (id.startsWith("@") || id.startsWith("::") || id.startsWith("#")) continue;
-            //#if MC >= 1.21.11
-            //$$ net.minecraft.resources.Identifier key = net.minecraft.resources.Identifier.tryParse(id);
-            //#else
-            net.minecraft.resources.ResourceLocation key = net.minecraft.resources.ResourceLocation.tryParse(id);
-            //#endif
-            if (key == null) continue;
-            Item item = BuiltInRegistries.ITEM.getValue(key);
+            Item item = byId.get(id);
             if (item != null && !map.containsKey(item)) map.put(item, index++);
         }
         return map;
