@@ -77,6 +77,15 @@ public class ConfigOptions implements AbstractConfigFile {
     @Comment("Enable opening Cartography Table")
     public boolean quickCartographyTable = true;
 
+    // Easter egg: set to true by /uqs UnperGG when it fires. Put it back to false by hand in this file to allow
+    // the command to trigger again - there is no menu switch for it.
+    public boolean unperGG = false;
+
+    @Comment("Key that sorts: hover a container item and press it to sort that container, or press it in an open container screen to sort what is shown")
+    public String sortKey = "key.keyboard.l";
+    @Comment("Sort a container automatically after items were stored into it")
+    public boolean sortOnInsert = true;
+
     /**
      * The per-item switches in the order {@code ClientSwitches} and the sync packet expect.
      * <p>

@@ -105,6 +105,11 @@ public class ModConfigMenu {
                 "gt"), (Integer value) -> options.cursorHoldTicks = value).setToolTip(tip("cursorHoldTicks")));
 
         @SuppressWarnings("unchecked")
+        SubItem<Boolean> sortGroup = (SubItem<Boolean>) optionsSection.addConfigItem(new SubItem<>(Component.translatable("key.quickshulker.config.sorting")).setToolTip(tip("sorting")));
+        sortGroup.addConfigItem(live(new KeybindItem(Component.translatable("key.quickshulker.config.sortKey"), options.sortKey, "key.keyboard.l"), (String value) -> { options.sortKey = value; KeybindManager.refresh(); }).setToolTip(tip("sortKey")));
+        sortGroup.addConfigItem(live(new BooleanItem(Component.translatable("key.quickshulker.config.sortOnInsert"), options.sortOnInsert, true), (Boolean value) -> options.sortOnInsert = value).setToolTip(tip("sortOnInsert")));
+
+        @SuppressWarnings("unchecked")
         SubItem<Boolean> subItem = (SubItem<Boolean>) optionsSection.addConfigItem(new SubItem<>(Component.translatable("key.quickshulker.config.category.bundleing")).setToolTip(tip("bundleing")));
         subItem.addConfigItem(live(new BooleanItem(Component.translatable("key.quickshulker.config.supportsBundlingInsert"), options.supportsBundlingInsert, true), (Boolean value) -> options.supportsBundlingInsert = value).setToolTip(tip("supportsBundlingInsert")));
         subItem.addConfigItem(live(new BooleanItem(Component.translatable("key.quickshulker.config.supportsBundlingPickup"), options.supportsBundlingPickup, true), (Boolean value) -> options.supportsBundlingPickup = value).setToolTip(tip("supportsBundlingPickup")));
@@ -123,6 +128,16 @@ public class ModConfigMenu {
         enabledSection.addConfigItem(live(new BooleanItem(Component.translatable("key.quickshulker.config.quickAnvil"), options.quickAnvil, true), (Boolean value) -> options.quickAnvil = value));
         enabledSection.addConfigItem(live(new BooleanItem(Component.translatable("key.quickshulker.config.quickGrindstone"), options.quickGrindstone, true), (Boolean value) -> options.quickGrindstone = value));
         enabledSection.addConfigItem(live(new BooleanItem(Component.translatable("key.quickshulker.config.quickCartographyTable"), options.quickCartographyTable, true), (Boolean value) -> options.quickCartographyTable = value));
+
+
+        // ---- 物品：额外（彩蛋解锁后才出现）----
+        // Only once /uqs UnperGG has fired: the extra containers it unlocks get their switches here. Items, their
+        // config fields and their registrations are added to the list in ExtraContainers and wired up here.
+        if (options.unperGG) {
+            @SuppressWarnings("unchecked")
+            SubItem<Boolean> extraGroup = (SubItem<Boolean>) enabledSection.addConfigItem(new SubItem<>(Component.translatable("key.quickshulker.config.category.extra")));
+            ExtraContainers.addMenuItems(extraGroup, options);
+        }
 
         return configScreen;
     }

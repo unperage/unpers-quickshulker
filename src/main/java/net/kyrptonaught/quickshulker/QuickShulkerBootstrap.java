@@ -37,6 +37,8 @@ final class QuickShulkerBootstrap {
         net.kyrptonaught.quickshulker.network.AnvilDamagePacket.registerReceivePacket();
         // Item interaction sounds are requested by the client and broadcast by the server (UsingSound gates it).
         net.kyrptonaught.quickshulker.network.ItemSoundPacket.registerReceivePacket();
+        // Container sorting requests (hover pre-sort and one-key sort) are performed on the server.
+        net.kyrptonaught.quickshulker.network.SortContainerPacket.registerReceivePacket();
         // ... and the break chance override for testing travels the other way. Loaded from disk first, so a test
         // server restart does not silently drop back to the vanilla chance.
         net.kyrptonaught.quickshulker.api.AnvilDebug.load();

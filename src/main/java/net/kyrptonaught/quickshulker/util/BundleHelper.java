@@ -253,6 +253,10 @@ public class BundleHelper {
                 amount = (int) InventoryStorage.of(bundlingInv, null).insert(ItemVariant.of(insertStack), insertStack.getCount(), transaction);
                 //#endif
                 transaction.commit();
+                // Sort-on-insert: tidy the container right after something was stored into it.
+                if (amount > 0 && net.kyrptonaught.quickshulker.QuickShulkerMod.getConfig().sortOnInsert) {
+                    net.kyrptonaught.quickshulker.api.ContainerSorter.sort(bundlingInv);
+                }
                 bundlingInv.stopOpen(player);
                 return amount;
             }

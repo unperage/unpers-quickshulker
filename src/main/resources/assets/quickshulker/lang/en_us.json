@@ -6,6 +6,9 @@
   "key.quickshulker.config.memoryKey": "Shortcut",
   "key.quickshulker.config.cursorFollow": "Static pointer",
   "key.quickshulker.config.cursorHoldTicks": "Hold duration",
+  "key.quickshulker.config.sorting": "Sorting",
+  "key.quickshulker.config.sortKey": "Sort key",
+  "key.quickshulker.config.sortOnInsert": "Sort on insert",
   "key.quickshulker.config.crossContainerOpen": "Allow nested containers",
   "key.quickshulker.config.nestedScreens": "Remember containers",
   "key.quickshulker.config.nestedEnabled": "Enabled",
@@ -35,6 +38,7 @@
   "key.quickshulker.config.supportsBundlingExtract": "Hover container + right click to take",
   "key.quickshulker.config.supportsMouseDragged": "Hold right click + drag to take/store",
   "key.quickshulker.config.category.enabled": "Items",
+  "key.quickshulker.config.category.extra": "Extra",
   "key.quickshulker.config.quickShulkerBox": "Shulker Box",
   "key.quickshulker.config.quickCraftingTable": "Crafting Table",
   "key.quickshulker.config.quickStonecutter": "Stonecutter",
@@ -99,5 +103,8 @@
   "key.quickshulker.command.usingSound.enabled": "Enabled item sound broadcast for %s",
   "key.quickshulker.command.usingSound.disabled": "Disabled item sound broadcast for %s",
   "key.quickshulker.command.usingSound.all.enabled": "Enabled item sound broadcast for all players",
-  "key.quickshulker.command.usingSound.all.disabled": "Disabled item sound broadcast for all players"
+  "key.quickshulker.command.usingSound.all.disabled": "Disabled item sound broadcast for all players",
+  "key.quickshulker.config.tooltip.sorting": "Sort the items inside a container",
+  "key.quickshulker.config.tooltip.sortKey": "Press on a hovered container item to sort it press in an open container screen to sort what it shows default L",
+  "key.quickshulker.config.tooltip.sortOnInsert": "Sort the container automatically after items are stored into it"
 }

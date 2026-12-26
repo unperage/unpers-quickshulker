@@ -6,6 +6,9 @@
   "key.quickshulker.config.memoryKey": "快捷键",
   "key.quickshulker.config.cursorFollow": "静态指针",
   "key.quickshulker.config.cursorHoldTicks": "静止时长",
+  "key.quickshulker.config.sorting": "整理",
+  "key.quickshulker.config.sortKey": "整理快捷键",
+  "key.quickshulker.config.sortOnInsert": "存入预整理",
   "key.quickshulker.config.crossContainerOpen": "允许嵌套容器",
   "key.quickshulker.config.nestedScreens": "允许记忆容器",
   "key.quickshulker.config.nestedEnabled": "启用",
@@ -35,6 +38,7 @@
   "key.quickshulker.config.supportsBundlingExtract": "容器悬停右键取出",
   "key.quickshulker.config.supportsMouseDragged": "按住右键拖拽存取",
   "key.quickshulker.config.category.enabled": "物品",
+  "key.quickshulker.config.category.extra": "额外",
   "key.quickshulker.config.quickShulkerBox": "潜影盒",
   "key.quickshulker.config.quickCraftingTable": "工作台",
   "key.quickshulker.config.quickStonecutter": "切石机",
@@ -99,5 +103,8 @@
   "key.quickshulker.command.usingSound.enabled": "已开启%s的物品音效广播",
   "key.quickshulker.command.usingSound.disabled": "已关闭%s的物品音效广播",
   "key.quickshulker.command.usingSound.all.enabled": "已开启全部玩家的物品音效广播",
-  "key.quickshulker.command.usingSound.all.disabled": "已关闭全部玩家的物品音效广播"
+  "key.quickshulker.command.usingSound.all.disabled": "已关闭全部玩家的物品音效广播",
+  "key.quickshulker.config.tooltip.sorting": "整理容器内的物品",
+  "key.quickshulker.config.tooltip.sortKey": "悬停容器物品时按下整理该容器 打开界面时按下整理当前容器 默认 L",
+  "key.quickshulker.config.tooltip.sortOnInsert": "存入物品后自动整理该容器"
 }

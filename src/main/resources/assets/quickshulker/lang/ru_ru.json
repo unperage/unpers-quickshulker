@@ -6,6 +6,9 @@
   "key.quickshulker.config.memoryKey": "Горячая клавиша",
   "key.quickshulker.config.cursorFollow": "Статичный указатель",
   "key.quickshulker.config.cursorHoldTicks": "Время удержания",
+  "key.quickshulker.config.sorting": "Сортировка",
+  "key.quickshulker.config.sortKey": "Клавиша сортировки",
+  "key.quickshulker.config.sortOnInsert": "Сортировать при помещении",
   "key.quickshulker.config.crossContainerOpen": "Разрешить вложенные контейнеры",
   "key.quickshulker.config.nestedScreens": "Запоминать контейнеры",
   "key.quickshulker.config.nestedEnabled": "Включено",
@@ -35,6 +38,7 @@
   "key.quickshulker.config.supportsBundlingExtract": "Наведите на контейнер и нажмите ПКМ, чтобы взять",
   "key.quickshulker.config.supportsMouseDragged": "Зажмите ПКМ и тяните для перемещения",
   "key.quickshulker.config.category.enabled": "Предметы",
+  "key.quickshulker.config.category.extra": "Дополнительно",
   "key.quickshulker.config.quickShulkerBox": "Шалкеровый ящик",
   "key.quickshulker.config.quickCraftingTable": "Верстак",
   "key.quickshulker.config.quickStonecutter": "Камнерез",
@@ -99,5 +103,8 @@
   "key.quickshulker.command.usingSound.enabled": "Трансляция звука предметов включена для %s",
   "key.quickshulker.command.usingSound.disabled": "Трансляция звука предметов выключена для %s",
   "key.quickshulker.command.usingSound.all.enabled": "Трансляция звука предметов включена для всех игроков",
-  "key.quickshulker.command.usingSound.all.disabled": "Трансляция звука предметов выключена для всех игроков"
+  "key.quickshulker.command.usingSound.all.disabled": "Трансляция звука предметов выключена для всех игроков",
+  "key.quickshulker.config.tooltip.sorting": "Сортировать предметы в контейнере",
+  "key.quickshulker.config.tooltip.sortKey": "Нажмите на контейнер под курсором чтобы отсортировать его нажмите в открытом окне контейнера чтобы отсортировать показанное по умолчанию L",
+  "key.quickshulker.config.tooltip.sortOnInsert": "Автоматически сортировать контейнер после помещения предметов"
 }

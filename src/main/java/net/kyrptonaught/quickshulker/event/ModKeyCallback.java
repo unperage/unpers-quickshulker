@@ -60,6 +60,11 @@ public class ModKeyCallback {
         // either of them to the right button never fires twice.
         pollHandShortcut(mc, KeybindManager.openItem(), configs.keybinding, configs.keybind);
         pollHandShortcut(mc, KeybindManager.shortcut2(), configs.keybinding2, true);
+        // Sorting: hovering a container item and pressing the sort key sorts that container (hover pre-sort);
+        // pressing it in an open container screen without a container under the pointer sorts what is shown.
+        if (KeybindManager.sort().wasPressed()) {
+            handleSort(mc);
+        }
     }
 
     /**
@@ -84,5 +89,33 @@ public class ModKeyCallback {
             //#else
             //$$ ClientUtil.CheckAndSend(player.getMainHandItem(), 36 + player.getInventory().selected);
             //#endif
+    }
+    /** Sends the sort request for what the pointer is on: a hovered container item, or the open container / inventory. */
+    private static void handleSort(Minecraft mc) {
+        //#if MC >= 26.2
+        //$$ net.minecraft.client.gui.screens.Screen screen = mc.gui.screen();
+        //#else
+        net.minecraft.client.gui.screens.Screen screen = mc.screen;
+        //#endif
+        if (!(screen instanceof net.minecraft.client.gui.screens.inventory.AbstractContainerScreen<?> containerScreen)) return;
+        net.minecraft.world.inventory.Slot hovered = ((net.kyrptonaught.quickshulker.mixin.minecraft.AbstractContainerScreenInvoker) containerScreen).QS$getHoveredSlot();
+        if (hovered != null && mc.player != null) {
+            net.minecraft.world.item.ItemStack stack = hovered.getItem();
+            if (!stack.isEmpty()) {
+                net.kyrptonaught.quickshulker.api.QuickShulkerData data = net.kyrptonaught.quickshulker.api.QuickOpenableRegistry.getQuickie(stack.getItem());
+                if (data != null) {
+                    net.minecraft.world.Container inv = null;
+                    try {
+                        inv = data.getInventory(mc.player, stack);
+                    } catch (RuntimeException ignored) {
+                    }
+                    if (inv != null) {
+                        net.kyrptonaught.quickshulker.network.SortContainerPacket.send(hovered.index);
+                        return;
+                    }
+                }
+            }
+        }
+        net.kyrptonaught.quickshulker.network.SortContainerPacket.send(-1);
     }
 }
