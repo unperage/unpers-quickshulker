@@ -259,10 +259,35 @@ public class MouseDraggedHandler {
                 context.fill(slot.x, slot.y, slot.x + 16, slot.y + 16, 0x80FFFFFF);
             }
         }
+        beforeKeyDragged(screen);
     }
 
     private enum DragMode {
         PUT,
         TAKE
+    }
+
+    /** 键盘绑定的快捷键按住并移过槽位时，对每个槽位执行一次存取（鼠标键绑定的仍由右键拖拽路径处理） */
+    private static final java.util.Set<Slot> KEY_DRAGGED_SLOTS = new java.util.HashSet<>();
+
+    public static void beforeKeyDragged(AbstractContainerScreen<?> screen) {
+        if (!QuickShulkerMod.getConfig().supportsMouseDragged) return;
+        Minecraft client = Minecraft.getInstance();
+        if (client == null || client.player == null) return;
+        net.kyrptonaught.quickshulker.config.ConfigOptions config = QuickShulkerMod.getConfig();
+        boolean held = false;
+        if (config.keybinding != null && !config.keybinding.startsWith("key.mouse")) {
+            held = net.kyrptonaught.quickshulker.client.KeybindManager.openItem().isKeybindPressed();
+        }
+        if (!held && config.keybinding2 != null && !config.keybinding2.startsWith("key.mouse")) {
+            held = net.kyrptonaught.quickshulker.client.KeybindManager.shortcut2().isKeybindPressed();
+        }
+        if (!held) {
+            KEY_DRAGGED_SLOTS.clear();
+            return;
+        }
+        Slot slot = ((AbstractContainerScreenInvoker) screen).QS$getHoveredSlot();
+        if (slot == null || KEY_DRAGGED_SLOTS.contains(slot)) return;
+        if (KeyBundleActions.tryBundleClick(screen, slot)) KEY_DRAGGED_SLOTS.add(slot);
     }
 }

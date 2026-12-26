@@ -121,6 +121,19 @@ public abstract class ScreenMixin {
                     cir.setReturnValue(true);
             }
         }
+        // 键盘快捷键（快捷键1 / 快捷键2 绑定为键盘键时）也触发存取：发与右键相同的 secondary 点击
+        //#if MC >= 26.3
+        //$$ boolean shortcutKeyDown = net.kyrptonaught.quickshulker.client.KeybindManager.openItem().matches(input.input(), InputConstants.Type.KEYBOARD) || net.kyrptonaught.quickshulker.client.KeybindManager.shortcut2().matches(input.input(), InputConstants.Type.KEYBOARD);
+        //#elseif MC >= 1.21.10
+        boolean shortcutKeyDown = net.kyrptonaught.quickshulker.client.KeybindManager.openItem().matches(input.input(), InputConstants.Type.KEYSYM) || net.kyrptonaught.quickshulker.client.KeybindManager.shortcut2().matches(input.input(), InputConstants.Type.KEYSYM);
+        //#else
+        //$$ boolean shortcutKeyDown = false;
+        //#endif
+        //#if MC >= 1.21.10
+        if (shortcutKeyDown && net.kyrptonaught.quickshulker.util.KeyBundleActions.tryBundleClick((AbstractContainerScreen<?>) (Object) this, this.hoveredSlot)) {
+            cir.setReturnValue(true);
+        }
+        //#endif
     }
 
     @Inject(method = "mouseClicked", at = @At("HEAD"), cancellable = true)
