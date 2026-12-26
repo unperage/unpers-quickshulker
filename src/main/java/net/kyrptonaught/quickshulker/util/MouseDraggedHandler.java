@@ -225,9 +225,6 @@ public class MouseDraggedHandler {
     //$$ public static boolean beforeMouseReleased(AbstractContainerScreen<?> screen, double mouseX, double mouseY, int button) {
     //#endif
         if (!QuickShulkerMod.getConfig().supportsMouseDragged) return false;
-        // Marker cleanup lives here because this is the only place that knows a drag has ended; the flag set is
-        // owned by BundleHelper, which is also reached from the server side.
-        BundleHelper.clearJustBundled();
         //#if MC >= 1.21.10
         int releasedButton = click.button();
         //#else

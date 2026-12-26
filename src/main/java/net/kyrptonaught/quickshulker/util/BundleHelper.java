@@ -25,21 +25,6 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 public class BundleHelper {
 
-    /**
-     * Slots a drag has just put a stack into. Lives here rather than in the drag handler because this class is reached
-     * from item clicks on a dedicated server too, and the drag handler is client-side flavoured - referencing it from
-     * here is what crashed servers with NoClassDefFoundError.
-     * <p>
-     * The mark exists for exactly one thing: the duplicate click that follows an insert arrives in the same
-     * interaction, so it is single use (removed when read) and only lives for one client tick. It used to be a 500 ms
-     * per-slot window, which silently swallowed any deliberate extract into that slot for half a second - the printer
-     * and fast clicking both lost clicks to it, and the window looked like "it takes two tries".
-     */
-    private static final java.util.Map<Slot, Long> JUST_BUNDLED = new java.util.concurrent.ConcurrentHashMap<>();
-
-    /** How long a bundle mark stays valid: one client tick, which is as long as a duplicate click can take. */
-    public static final long JUST_BUNDLED_TTL_MS = 50L;
-
     /** TEMPORARY: tracing while the "put back" behaviour is being chased. */
     public static final boolean DEBUG = false;
 
@@ -47,49 +32,6 @@ public class BundleHelper {
         if (DEBUG) System.out.println("[QS-DRAG] t=" + System.currentTimeMillis() + " " + message);
     }
 
-    public static void markBundled(Slot slot) {
-        long now = System.currentTimeMillis();
-        if (JUST_BUNDLED.size() > 32) {
-            // Nothing sweeps this map when the client never drags again (the server never calls the drag cleanup),
-            // so stale entries are dropped on the way in instead of accumulating for the process lifetime.
-            JUST_BUNDLED.entrySet().removeIf(entry -> now - entry.getValue() > JUST_BUNDLED_TTL_MS);
-        }
-        JUST_BUNDLED.put(slot, now);
-        if (DEBUG) {
-            dbg("markBundled slot=" + slot.index + " t=" + now + " size=" + JUST_BUNDLED.size());
-        }
-    }
-
-    public static boolean wasJustBundled(Slot slot) {
-        // Single use: one insert may swallow at most one duplicate click, never a later deliberate one.
-        Long markedAt = JUST_BUNDLED.remove(slot);
-        if (markedAt == null) {
-            if (DEBUG) {
-                dbg("wasJustBundled slot=" + slot.index + " -> false (never marked)");
-            }
-            return false;
-        }
-        long age = System.currentTimeMillis() - markedAt;
-        if (age > JUST_BUNDLED_TTL_MS) {
-            if (DEBUG) {
-                dbg("wasJustBundled slot=" + slot.index + " -> false (expired age=" + age + "ms)");
-            }
-            return false;
-        }
-        if (DEBUG) {
-            dbg("wasJustBundled slot=" + slot.index + " -> TRUE (age=" + age + "ms)");
-        }
-        return true;
-    }
-
-    public static void clearJustBundled() {
-        if (!JUST_BUNDLED.isEmpty()) {
-            if (DEBUG) {
-                dbg("clearJustBundled size=" + JUST_BUNDLED.size());
-            }
-        }
-        JUST_BUNDLED.clear();
-    }
     public static boolean shouldAttemptBundle(Player player, ClickAction clickType, ItemStack hostStack, ItemStack insertStack, boolean enabledInConfig) {
         return (enabledInConfig && clickType == ClickAction.SECONDARY && Util.isOpenableItem(hostStack) && isAcceptedInsertItem(insertStack) && Util.getQuickItemInventory(player, hostStack) != null);
     }
@@ -133,16 +75,6 @@ public class BundleHelper {
     }
 
     public static void unbundleStackIntoSlot(Player player, ItemStack hostStack, Slot unbundleSlot, CallbackInfoReturnable<Boolean> cir) {
-        if (wasJustBundled(unbundleSlot)) {
-            // This drag already put a stack into this slot; the click arriving now is the duplicate one that
-            // follows the insert. Cancel it outright - returning null here would fall through to vanilla, which
-            // places the carried shulker into the slot instead of doing nothing.
-            if (DEBUG) {
-                dbg("unbundle SKIP slot=" + unbundleSlot.index + " reason=wasJustBundled");
-            }
-            if (cir != null) cir.setReturnValue(true);
-            return;
-        }
         Container inv = Util.getQuickItemInventory(player, hostStack);
         if (inv == null) {
             // No container view at all: this click is not ours, so vanilla keeps it.
@@ -236,7 +168,6 @@ public class BundleHelper {
         int amount = insertIntoInv(bundlingInv, player, hostStack, insertStack);
         if (amount != 0) {
             insertStack = slot.safeTake(amount, insertStack.getCount(), player);
-            markBundled(slot);
             return insertStack;
         }
         return null;
