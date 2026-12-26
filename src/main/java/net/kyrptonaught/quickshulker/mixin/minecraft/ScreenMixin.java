@@ -117,15 +117,25 @@ public abstract class ScreenMixin {
         //#if MC >= 1.21.10
         if (shortcutKeyDown) {
             int shortcutKeyCode = input.input();
-            if (net.kyrptonaught.quickshulker.util.KeyBundleActions.isHeldRepeat(shortcutKeyCode)) {
+            boolean repeat = net.kyrptonaught.quickshulker.util.KeyBundleActions.isHeldRepeat(shortcutKeyCode);
+            if (net.kyrptonaught.quickshulker.util.KeyBundleActions.KEY_DEBUG) {
+                net.minecraft.world.inventory.Slot dbgSlot = this.hoveredSlot;
+                System.out.println("[QS-KEY] keyPressed key=" + shortcutKeyCode + " repeat=" + repeat
+                        + " slot=" + (dbgSlot == null ? -1 : dbgSlot.index)
+                        + " carried=" + this.menu.getCarried().getItem() + "x" + this.menu.getCarried().getCount()
+                        + " hovered=" + (dbgSlot == null ? "-" : dbgSlot.getItem().getItem() + "x" + dbgSlot.getItem().getCount()));
+            }
+            if (repeat) {
                 // 键盘长按期间系统会反复发 keyPressed：这次按住已经处理过，直接吞掉，不再触发存取，也不落入下面的打开逻辑
                 cir.setReturnValue(true);
                 return;
             }
             net.kyrptonaught.quickshulker.util.KeyBundleActions.markShortcutHeld(shortcutKeyCode);
-            if (net.kyrptonaught.quickshulker.util.KeyBundleActions.tryBundleClick((AbstractContainerScreen<?>) (Object) this, this.hoveredSlot)) {
-                // 本次按键已处理这个槽位：按住轮询（beforeKeyDragged）不要对同一槽再点一次
-                net.kyrptonaught.quickshulker.util.MouseDraggedHandler.markKeyHandled(this.hoveredSlot);
+            net.minecraft.world.inventory.Slot sortSlot = this.hoveredSlot;
+            boolean sortSlotHadItem = sortSlot != null && sortSlot.hasItem();
+            if (net.kyrptonaught.quickshulker.util.KeyBundleActions.tryBundleClick((AbstractContainerScreen<?>) (Object) this, sortSlot)) {
+                // 本次按键已处理这个槽位：按住轮询（beforeKeyDragged）不要对同一槽再点一次，并按起点槽位锁定拖拽方向
+                net.kyrptonaught.quickshulker.util.MouseDraggedHandler.markKeyHandled(sortSlot, sortSlotHadItem);
                 cir.setReturnValue(true);
                 return;
             }

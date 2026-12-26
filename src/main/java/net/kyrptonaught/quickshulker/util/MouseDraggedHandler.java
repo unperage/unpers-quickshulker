@@ -268,23 +268,21 @@ public class MouseDraggedHandler {
         PUT,
         TAKE
     }
+    /** 键盘拖拽方向：与鼠标拖拽一致，由起点槽位决定并整次拖拽保持（PUT = 往光标容器存入，TAKE = 从光标容器取出到空槽）。 */
+    private static DragMode keyDragMode = null;
 
     /** 键盘绑定的快捷键按住并移过槽位时，对每个槽位执行一次存取（鼠标键绑定的仍由右键拖拽路径处理） */
     private static final java.util.Set<Slot> KEY_DRAGGED_SLOTS = new java.util.HashSet<>();
 
-    /** 快捷键在 keyPressed 里已触发过存取的槽位：记下来，按住轮询（beforeKeyDragged）本次按键不要再对同一槽点第二次。 */
-    public static void markKeyHandled(Slot slot) {
-        if (slot != null) KEY_DRAGGED_SLOTS.add(slot);
+    /** 快捷键在 keyPressed 里已触发过存取的槽位：记下来，按住轮询（beforeKeyDragged）本次按键不要再对同一槽点第二次，并按起点槽位锁定拖拽方向。 */
+    public static void markKeyHandled(Slot slot, boolean slotHadItem) {
+        if (slot == null) return;
+        KEY_DRAGGED_SLOTS.add(slot);
+        keyDragMode = slotHadItem ? DragMode.PUT : DragMode.TAKE;
     }
 
     public static void beforeKeyDragged(AbstractContainerScreen<?> screen) {
         if (!QuickShulkerMod.getConfig().supportsMouseDragged) return;
-        // 先看悬停槽位：指针不在槽位上时连快捷键状态都不用查（省掉每帧的原生键盘查询）
-        Slot slot = ((AbstractContainerScreenInvoker) screen).QS$getHoveredSlot();
-        if (slot == null) {
-            KEY_DRAGGED_SLOTS.clear();
-            return;
-        }
         Minecraft client = Minecraft.getInstance();
         if (client == null || client.player == null) return;
         net.kyrptonaught.quickshulker.config.ConfigOptions config = QuickShulkerMod.getConfig();
@@ -297,9 +295,32 @@ public class MouseDraggedHandler {
         }
         if (!held) {
             KEY_DRAGGED_SLOTS.clear();
+            keyDragMode = null;
             return;
         }
+        Slot slot = ((AbstractContainerScreenInvoker) screen).QS$getHoveredSlot();
+        if (slot == null) return;
         if (KEY_DRAGGED_SLOTS.contains(slot)) return;
-        if (KeyBundleActions.tryBundleClick(screen, slot)) KEY_DRAGGED_SLOTS.add(slot);
+        if (keyDragMode == null) {
+            // 拖拽从这一帧开始：与鼠标右键按下时相同的规则——槽里有物品 → 存入方向；空槽 → 取出方向
+            keyDragMode = slot.hasItem() ? DragMode.PUT : DragMode.TAKE;
+        }
+        ItemStack carried = screen.getMenu().getCarried();
+        boolean actionable;
+        if (keyDragMode == DragMode.PUT) {
+            // 存入方向：只有「有物品、不是潜影盒、且能放进光标容器」的槽才处理。空格子/潜影盒槽直接跳过，不会翻转成取出或转移
+            actionable = slot.hasItem() && !ShulkerUtils.isShulkerItem(slot.getItem()) && !carried.isEmpty()
+                    && canInsertIntoContainer(client.player, carried, slot.getItem());
+        } else {
+            // 取出方向：只有空槽才处理（与鼠标拖拽的 TAKE 判定一致）
+            actionable = !slot.hasItem();
+        }
+        if (!actionable) return;
+        if (KeyBundleActions.tryBundleClick(screen, slot)) {
+            KEY_DRAGGED_SLOTS.add(slot);
+            if (KeyBundleActions.KEY_DEBUG) {
+                System.out.println("[QS-KEY] keyDrag mode=" + keyDragMode + " handled slot=" + slot.index);
+            }
+        }
     }
 }

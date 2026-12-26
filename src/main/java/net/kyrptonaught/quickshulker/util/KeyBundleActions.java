@@ -27,6 +27,9 @@ import net.minecraft.world.item.ItemStack;
 @Environment(EnvType.CLIENT)
 public final class KeyBundleActions {
 
+    /** TEMPORARY：把快捷键的判定过程打到 latest.log 的 [QS-KEY] 行，排查「按 K 存入后又打开」用；查完改回 false。 */
+    public static final boolean KEY_DEBUG = true;
+
     /** 正在按住的快捷键 keyCode，-1 表示没有：用来区分「新按下」与「按住期间系统重复发送的 keyPressed」。 */
     private static int heldShortcutKey = -1;
 
@@ -66,10 +69,17 @@ public final class KeyBundleActions {
         //   槽内物品.overrideOtherStackedOnMe(carried) → ItemMixin.QS$onClicked：host=槽内物品, insert=carried
         //       shouldAttemptBundle(槽内, carried, supportsBundlingInsert) / shouldAttemptTransfer(槽内, carried, supportsBundlingTransfer)
         // 顺序也与 vanilla 一致：先问 carried 的 overrideStackedOnOther，再问槽内物品的 overrideOtherStackedOnMe。
-        boolean applicable = BundleHelper.shouldAttemptBundle(client.player, ClickAction.SECONDARY, carried, hovered, config.supportsBundlingPickup)
-                || BundleHelper.shouldAttemptUnBundle(client.player, ClickAction.SECONDARY, carried, hovered, config.supportsBundlingExtract)
-                || BundleHelper.shouldAttemptBundle(client.player, ClickAction.SECONDARY, hovered, carried, config.supportsBundlingInsert)
-                || BundleHelper.shouldAttemptTransfer(client.player, ClickAction.SECONDARY, hovered, carried, config.supportsBundlingTransfer);
+        boolean pickupBundle = BundleHelper.shouldAttemptBundle(client.player, ClickAction.SECONDARY, carried, hovered, config.supportsBundlingPickup);
+        boolean extract = BundleHelper.shouldAttemptUnBundle(client.player, ClickAction.SECONDARY, carried, hovered, config.supportsBundlingExtract);
+        boolean insert = BundleHelper.shouldAttemptBundle(client.player, ClickAction.SECONDARY, hovered, carried, config.supportsBundlingInsert);
+        boolean transfer = BundleHelper.shouldAttemptTransfer(client.player, ClickAction.SECONDARY, hovered, carried, config.supportsBundlingTransfer);
+        boolean applicable = pickupBundle || extract || insert || transfer;
+        if (KEY_DEBUG) {
+            System.out.println("[QS-KEY] tryBundle slot=" + slot.index + " applicable=" + applicable
+                    + " [pickupBundle=" + pickupBundle + " extract=" + extract + " insert=" + insert + " transfer=" + transfer + "]"
+                    + " carries=" + carried.getItem() + "x" + carried.getCount()
+                    + " hovered=" + hovered.getItem() + "x" + hovered.getCount());
+        }
         if (!applicable) return false;
         // The same secondary PICKUP (button 1) a right click produces; the ItemStack override hooks take it from here.
         //#if MC >= 26.1
