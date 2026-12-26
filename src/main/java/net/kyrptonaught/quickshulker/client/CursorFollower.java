@@ -68,8 +68,13 @@ public final class CursorFollower {
         double scaleY = (double) window.getScreenHeight() / window.getGuiScaledHeight();
         AbstractContainerScreenInvoker invoker = (AbstractContainerScreenInvoker) screen;
 
+        //#if MC >= 26.4
+        //$$ QuickShulkerMod.lastMouseX = minecraft.mouseHandler.getScaledXPos(window);
+        //$$ QuickShulkerMod.lastMouseY = minecraft.mouseHandler.getScaledYPos(window);
+        //#else
         QuickShulkerMod.lastMouseX = minecraft.mouseHandler.xpos();
         QuickShulkerMod.lastMouseY = minecraft.mouseHandler.ypos();
+        //#endif
         QuickShulkerMod.lastCursorSlot = ClientUtil.getPlayerInvSlot(invoker.QS$getMenu(), slot);
         QuickShulkerMod.lastCursorOffsetX = QuickShulkerMod.lastMouseX / scaleX - (invoker.QS$getLeftPos() + slot.x);
         QuickShulkerMod.lastCursorOffsetY = QuickShulkerMod.lastMouseY / scaleY - (invoker.QS$getTopPos() + slot.y);
@@ -85,8 +90,13 @@ public final class CursorFollower {
     public static void rememberPosition() {
         if (!QuickShulkerMod.getConfig().cursorFollow) return;
         Minecraft minecraft = Minecraft.getInstance();
+        //#if MC >= 26.4
+        //$$ QuickShulkerMod.lastMouseX = minecraft.mouseHandler.getScaledXPos(minecraft.getWindow());
+        //$$ QuickShulkerMod.lastMouseY = minecraft.mouseHandler.getScaledYPos(minecraft.getWindow());
+        //#else
         QuickShulkerMod.lastMouseX = minecraft.mouseHandler.xpos();
         QuickShulkerMod.lastMouseY = minecraft.mouseHandler.ypos();
+        //#endif
         QuickShulkerMod.lastCursorSlot = -1;
         QuickShulkerMod.lastCursorOffsetX = 0;
         QuickShulkerMod.lastCursorOffsetY = 0;

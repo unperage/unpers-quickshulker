@@ -17,7 +17,9 @@ import net.kyrptonaught.quickshulker.api.DebugKnobs;
 import net.kyrptonaught.quickshulker.api.ServerRules;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
-import net.minecraft.commands.SharedSuggestionProvider;
+//#if MC >= 26.4
+//$$ import net.minecraft.server.permissions.Permissions;
+//#endif
 import net.minecraft.commands.arguments.EntityArgument;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.network.chat.Component;
@@ -64,7 +66,9 @@ public final class QuickShulkerCommand {
 
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
         dispatcher.register(Commands.literal("uqs")
-                //#if MC >= 1.21.11
+                //#if MC >= 26.4
+                //$$ .requires(source -> source.permissions().hasPermission(Permissions.COMMANDS_GAMEMASTER))
+                //#elseif MC >= 1.21.11
                 .requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
                 //#else
                 //$$ .requires(source -> source.hasPermission(2))
@@ -100,7 +104,10 @@ public final class QuickShulkerCommand {
                     // No argument only reports the current value - it never resets anything.
                     .executes(ctx -> showKnob(ctx, knob))
                     .then(Commands.argument("value", IntegerArgumentType.integer(knob.min(), knob.max()))
-                            .suggests((ctx, builder) -> SharedSuggestionProvider.suggest(knob.suggestions(), builder))
+                            .suggests((ctx, builder) -> {
+                                for (String suggestion : knob.suggestions()) builder.suggest(suggestion);
+                                return builder.buildFuture();
+                            })
                             .executes(ctx -> applyKnob(ctx, knob, IntegerArgumentType.getInteger(ctx, "value")))));
         }
         // Not a numeric knob: picks players and flips their sound-broadcast permission.
@@ -153,7 +160,8 @@ public final class QuickShulkerCommand {
                 .map(id -> id.replace("minecraft:", ""))
                 .sorted()
                 .forEach(options::add);
-        return SharedSuggestionProvider.suggest(options, builder);
+        for (String option : options) builder.suggest(option);
+        return builder.buildFuture();
     }
 
     private static int setAll(CommandContext<CommandSourceStack> ctx) {

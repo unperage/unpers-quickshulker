@@ -8,6 +8,9 @@ import net.kyrptonaught.kyrptconfig.config.screen.items.ConfigItem;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.DyeColor;
+//#if MC >= 26.4
+//$$ import net.minecraft.world.item.component.FireworkExplosion;
+//#endif
 //#if MC >= 1.21.10
 import net.minecraft.client.input.MouseButtonEvent;
 //#else
@@ -38,7 +41,11 @@ public class ModeItem extends ConfigItem<Boolean> {
         super.setValue(value);
         // Both states render in plain white: the label already says Hold or Toggle, so tinting the button only made
         // the two states look like different kinds of control.
+        //#if MC >= 26.4
+        //$$ widget.setButtonColor(FireworkExplosion.defaultFireworkTint(DyeColor.WHITE));
+        //#else
         widget.setButtonColor(DyeColor.WHITE.getFireworkColor());
+        //#endif
         widget.setMessage(value ? toggleLabel : holdLabel);
     }
 

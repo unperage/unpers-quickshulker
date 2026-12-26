@@ -84,7 +84,11 @@ public abstract class ScreenMixin {
         if (this.menu instanceof ItemInventoryContainer) {
             Minecraft client = Minecraft.getInstance();
             if (client != null) {
+                //#if MC >= 26.4
+                //$$ QuickShulkerModClient.rememberCursor(client.mouseHandler.getScaledXPos(client.getWindow()), client.mouseHandler.getScaledYPos(client.getWindow()));
+                //#else
                 QuickShulkerModClient.rememberCursor(client.mouseHandler.xpos(), client.mouseHandler.ypos());
+                //#endif
                 // Ask the server to broadcast the close sound: it no longer plays it on its own.
                 if (client.player != null && this.menu instanceof ItemInventoryContainer q && q.QS$isQuickOpened()) {
                     ClientUtil.requestCloseSound(client.player, q.QS$getUsedSlotInPlayerInv());
