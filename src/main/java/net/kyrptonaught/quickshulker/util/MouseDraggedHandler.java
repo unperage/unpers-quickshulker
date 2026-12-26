@@ -319,7 +319,7 @@ public class MouseDraggedHandler {
         if (KeyBundleActions.tryBundleClick(screen, slot)) {
             KEY_DRAGGED_SLOTS.add(slot);
             if (KeyBundleActions.KEY_DEBUG) {
-                System.out.println("[QS-KEY] keyDrag mode=" + keyDragMode + " handled slot=" + slot.index);
+                net.kyrptonaught.quickshulker.QuickShulkerMod.LOGGER.info("[QS-KEY] keyDrag mode=" + keyDragMode + " handled slot=" + slot.index);
             }
         }
     }

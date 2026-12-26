@@ -120,7 +120,7 @@ public abstract class ScreenMixin {
             boolean repeat = net.kyrptonaught.quickshulker.util.KeyBundleActions.isHeldRepeat(shortcutKeyCode);
             if (net.kyrptonaught.quickshulker.util.KeyBundleActions.KEY_DEBUG) {
                 net.minecraft.world.inventory.Slot dbgSlot = this.hoveredSlot;
-                System.out.println("[QS-KEY] keyPressed key=" + shortcutKeyCode + " repeat=" + repeat
+                net.kyrptonaught.quickshulker.QuickShulkerMod.LOGGER.info("[QS-KEY] keyPressed key=" + shortcutKeyCode + " repeat=" + repeat
                         + " slot=" + (dbgSlot == null ? -1 : dbgSlot.index)
                         + " carried=" + this.menu.getCarried().getItem() + "x" + this.menu.getCarried().getCount()
                         + " hovered=" + (dbgSlot == null ? "-" : dbgSlot.getItem().getItem() + "x" + dbgSlot.getItem().getCount()));

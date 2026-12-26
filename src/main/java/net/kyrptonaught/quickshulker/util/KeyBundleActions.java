@@ -75,7 +75,7 @@ public final class KeyBundleActions {
         boolean transfer = BundleHelper.shouldAttemptTransfer(client.player, ClickAction.SECONDARY, hovered, carried, config.supportsBundlingTransfer);
         boolean applicable = pickupBundle || extract || insert || transfer;
         if (KEY_DEBUG) {
-            System.out.println("[QS-KEY] tryBundle slot=" + slot.index + " applicable=" + applicable
+            net.kyrptonaught.quickshulker.QuickShulkerMod.LOGGER.info("[QS-KEY] tryBundle slot=" + slot.index + " applicable=" + applicable
                     + " [pickupBundle=" + pickupBundle + " extract=" + extract + " insert=" + insert + " transfer=" + transfer + "]"
                     + " carries=" + carried.getItem() + "x" + carried.getCount()
                     + " hovered=" + hovered.getItem() + "x" + hovered.getCount());
