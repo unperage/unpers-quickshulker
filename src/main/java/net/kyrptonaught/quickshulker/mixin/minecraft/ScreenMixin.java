@@ -116,6 +116,8 @@ public abstract class ScreenMixin {
         //#endif
         //#if MC >= 1.21.10
         if (shortcutKeyDown && net.kyrptonaught.quickshulker.util.KeyBundleActions.tryBundleClick((AbstractContainerScreen<?>) (Object) this, this.hoveredSlot)) {
+            // 本次按键已处理这个槽位：按住轮询（beforeKeyDragged）不要对同一槽再点一次
+            net.kyrptonaught.quickshulker.util.MouseDraggedHandler.markKeyHandled(this.hoveredSlot);
             cir.setReturnValue(true);
             return;
         }

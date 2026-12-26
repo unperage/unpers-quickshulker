@@ -38,10 +38,16 @@ public final class KeyBundleActions {
         ConfigOptions config = QuickShulkerMod.getConfig();
         ItemStack carried = screen.getMenu().getCarried();
         ItemStack hovered = slot.getItem();
-        boolean applicable = BundleHelper.shouldAttemptBundle(client.player, ClickAction.SECONDARY, carried, hovered, config.supportsBundlingInsert)
-                || BundleHelper.shouldAttemptBundle(client.player, ClickAction.SECONDARY, hovered, carried, config.supportsBundlingPickup)
-                || BundleHelper.shouldAttemptTransfer(client.player, ClickAction.SECONDARY, carried, hovered, config.supportsBundlingTransfer)
-                || BundleHelper.shouldAttemptUnBundle(client.player, ClickAction.SECONDARY, hovered, carried, config.supportsBundlingExtract);
+        // 必须与 vanilla AbstractContainerMenu.tryItemClickBehaviourOverride 的两条 override 调用参数逐一对应：
+        //   carried.overrideStackedOnOther(slot)      → ItemMixin.QS$onStackClicked：host=carried, insert=槽内物品
+        //       shouldAttemptBundle(carried, 槽内, supportsBundlingPickup) / shouldAttemptUnBundle(carried, 槽内, supportsBundlingExtract)
+        //   槽内物品.overrideOtherStackedOnMe(carried) → ItemMixin.QS$onClicked：host=槽内物品, insert=carried
+        //       shouldAttemptBundle(槽内, carried, supportsBundlingInsert) / shouldAttemptTransfer(槽内, carried, supportsBundlingTransfer)
+        // 顺序也与 vanilla 一致：先问 carried 的 overrideStackedOnOther，再问槽内物品的 overrideOtherStackedOnMe。
+        boolean applicable = BundleHelper.shouldAttemptBundle(client.player, ClickAction.SECONDARY, carried, hovered, config.supportsBundlingPickup)
+                || BundleHelper.shouldAttemptUnBundle(client.player, ClickAction.SECONDARY, carried, hovered, config.supportsBundlingExtract)
+                || BundleHelper.shouldAttemptBundle(client.player, ClickAction.SECONDARY, hovered, carried, config.supportsBundlingInsert)
+                || BundleHelper.shouldAttemptTransfer(client.player, ClickAction.SECONDARY, hovered, carried, config.supportsBundlingTransfer);
         if (!applicable) return false;
         // The same secondary PICKUP (button 1) a right click produces; the ItemStack override hooks take it from here.
         //#if MC >= 26.1

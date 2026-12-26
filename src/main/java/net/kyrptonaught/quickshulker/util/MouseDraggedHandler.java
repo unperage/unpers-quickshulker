@@ -270,6 +270,11 @@ public class MouseDraggedHandler {
     /** 键盘绑定的快捷键按住并移过槽位时，对每个槽位执行一次存取（鼠标键绑定的仍由右键拖拽路径处理） */
     private static final java.util.Set<Slot> KEY_DRAGGED_SLOTS = new java.util.HashSet<>();
 
+    /** 快捷键在 keyPressed 里已触发过存取的槽位：记下来，按住轮询（beforeKeyDragged）本次按键不要再对同一槽点第二次。 */
+    public static void markKeyHandled(Slot slot) {
+        if (slot != null) KEY_DRAGGED_SLOTS.add(slot);
+    }
+
     public static void beforeKeyDragged(AbstractContainerScreen<?> screen) {
         if (!QuickShulkerMod.getConfig().supportsMouseDragged) return;
         // 先看悬停槽位：指针不在槽位上时连快捷键状态都不用查（省掉每帧的原生键盘查询）
