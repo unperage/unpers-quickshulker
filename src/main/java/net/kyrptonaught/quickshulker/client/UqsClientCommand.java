@@ -58,6 +58,7 @@ public final class UqsClientCommand {
         //$$                         .then(ClientCommands.argument("player", StringArgumentType.word())
         //$$                                 .suggests(UqsClientCommand::suggestPlayers)
         //$$                                 .then(ClientCommands.argument("enabled", BoolArgumentType.bool())
+        //$$                                         .suggests(UqsClientCommand::suggestBoolean)
         //$$                                         .executes(UqsClientCommand::setUseSound)))));
         //#else
         return ClientCommandManager.literal("uqs")
@@ -66,8 +67,17 @@ public final class UqsClientCommand {
                                 .then(ClientCommandManager.argument("player", StringArgumentType.word())
                                         .suggests(UqsClientCommand::suggestPlayers)
                                         .then(ClientCommandManager.argument("enabled", BoolArgumentType.bool())
+                                                .suggests(UqsClientCommand::suggestBoolean)
                                                 .executes(UqsClientCommand::setUseSound)))));
         //#endif
+    }
+
+    /** Tab completion for the boolean argument: true / false (Brigadier's BoolArgumentType has none of its own). */
+    private static CompletableFuture<Suggestions> suggestBoolean(CommandContext<FabricClientCommandSource> ctx, SuggestionsBuilder builder) {
+        String typed = builder.getRemainingLowerCase();
+        if ("true".startsWith(typed)) builder.suggest("true");
+        if ("false".startsWith(typed)) builder.suggest("false");
+        return builder.buildFuture();
     }
 
     /** Tab completion for the player argument: the names of the players currently listed on this connection. */

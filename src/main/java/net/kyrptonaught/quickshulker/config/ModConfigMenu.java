@@ -86,12 +86,12 @@ public class ModConfigMenu {
                 new SubItem<>(Component.translatable("key.quickshulker.config.useItem")).setToolTip(tip("useItem")));
         useItemGroup.addConfigItem(live(new KeybindItem(
                 Component.translatable("key.quickshulker.config.shortcut1"), options.keybinding, ConfigOptions.defualtKeybind),
-                (String value) -> { options.keybinding = value; KeybindManager.refresh(); }).setToolTip(tip("shortcut1")));
+                (String value) -> { options.keybinding = value; KeybindManager.refresh(); }));
         useItemGroup.addConfigItem(live(new KeybindItem(
                 Component.translatable("key.quickshulker.config.shortcut2"), options.keybinding2, "key.mouse.right"),
-                (String value) -> { options.keybinding2 = value; KeybindManager.refresh(); }).setToolTip(tip("shortcut2")));
+                (String value) -> { options.keybinding2 = value; KeybindManager.refresh(); }));
 
-        optionsSection.addConfigItem(live(new KeybindItem(Component.translatable("key.quickshulker.config.openSettingGui"), options.openSettingGui, "key.keyboard.keypad.add"), (String value) -> { options.openSettingGui = value; KeybindManager.refresh(); }).setToolTip(tip("openSettingGui")));
+        optionsSection.addConfigItem(live(new KeybindItem(Component.translatable("key.quickshulker.config.openSettingGui"), options.openSettingGui, "key.keyboard.keypad.add"), (String value) -> { options.openSettingGui = value; KeybindManager.refresh(); }));
 
         @SuppressWarnings("unchecked")
         SubItem<Boolean> cursorGroup = (SubItem<Boolean>) optionsSection.addConfigItem(new SubItem<>(Component.translatable("key.quickshulker.config.cursorFollow")).setToolTip(tip("cursorFollow")));
