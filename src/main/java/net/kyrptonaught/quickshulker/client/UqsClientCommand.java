@@ -71,20 +71,24 @@ public final class UqsClientCommand {
     }
 
     /** Tab completion for the player argument: the names of the players currently listed on this connection. */
-    /** GameProfile is a record on 26.1+ (name()/id()) and a plain class before that (getName()/getId()). */
+    /**
+     * GameProfile is a record (name()/id()) from MC 1.21.10 on (authlib 7.0.61+); older versions use the plain
+     * class (getName()/getId()). The record form is the ordinary line so the un-preprocessed 1.21.11 root source
+     * compiles too.
+     */
     private static String profileName(PlayerInfo info) {
-        //#if MC >= 26.1
-        //$$ return info.getProfile().name();
+        //#if MC >= 1.21.10
+        return info.getProfile().name();
         //#else
-        return info.getProfile().getName();
+        //$$ return info.getProfile().getName();
         //#endif
     }
 
     private static java.util.UUID profileId(PlayerInfo info) {
-        //#if MC >= 26.1
-        //$$ return info.getProfile().id();
+        //#if MC >= 1.21.10
+        return info.getProfile().id();
         //#else
-        return info.getProfile().getId();
+        //$$ return info.getProfile().getId();
         //#endif
     }
 
