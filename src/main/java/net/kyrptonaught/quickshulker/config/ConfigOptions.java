@@ -81,20 +81,6 @@ public class ConfigOptions implements AbstractConfigFile {
     // the command to trigger again - there is no menu switch for it.
     public boolean unperGG = false;
 
-    @Comment("Sort key: hover pre-sort and one-key sort share it")
-    public String sortKey = "key.keyboard.l";
-    @Comment("One-key sort: press the sort key in an open container screen to sort what is shown")
-    public boolean sortOneKey = true;
-    @Comment("Hover pre-sort: hover a container item and press the sort key to sort that container")
-    public boolean sortHover = true;
-    @Comment("Sort a container automatically after items were stored into it")
-    public boolean sortOnInsert = true;
-    @Comment("Sorting mode: CREATIVE (creative inventory order), ITEM_ID or CUSTOM (sortCustomOrder list)")
-    public String sortMode = "CREATIVE";
-    @Comment("Custom sorting order for sortMode=CUSTOM: item ids separated by comma, semicolon or whitespace, listed ids first in that order")
-    public String sortCustomOrder = "";
-    @Comment("Sorting config: absolute path of an IPN-format JSON file to import sorting settings from")
-    public String sortConfigPath = "";
 
     /**
      * The per-item switches in the order {@code ClientSwitches} and the sync packet expect.

@@ -104,19 +104,6 @@ public class ModConfigMenu {
                 20,
                 "gt"), (Integer value) -> options.cursorHoldTicks = value).setToolTip(tip("cursorHoldTicks")));
 
-        @SuppressWarnings("unchecked")
-        SubItem<Boolean> sortGroup = (SubItem<Boolean>) optionsSection.addConfigItem(new SubItem<>(Component.translatable("key.quickshulker.config.sorting")).setToolTip(tip("sorting")));
-        sortGroup.addConfigItem(live(new KeybindItem(Component.translatable("key.quickshulker.config.sortKey"), options.sortKey, "key.keyboard.l"), (String value) -> { options.sortKey = value; KeybindManager.refresh(); }).setToolTip(tip("sortKey")));
-        sortGroup.addConfigItem(live(new BooleanItem(Component.translatable("key.quickshulker.config.sortOneKey"), options.sortOneKey, true), (Boolean value) -> options.sortOneKey = value).setToolTip(tip("sortOneKey")));
-        sortGroup.addConfigItem(live(new BooleanItem(Component.translatable("key.quickshulker.config.sortHover"), options.sortHover, true), (Boolean value) -> options.sortHover = value).setToolTip(tip("sortHover")));
-        sortGroup.addConfigItem(live(new BooleanItem(Component.translatable("key.quickshulker.config.sortOnInsert"), options.sortOnInsert, true), (Boolean value) -> options.sortOnInsert = value).setToolTip(tip("sortOnInsert")));
-        java.util.Map<String, Component> sortModeLabels = new java.util.LinkedHashMap<>();
-        sortModeLabels.put("CREATIVE", Component.translatable("key.quickshulker.config.sortMode.creative"));
-        sortModeLabels.put("ITEM_ID", Component.translatable("key.quickshulker.config.sortMode.itemId"));
-        sortModeLabels.put("CUSTOM", Component.translatable("key.quickshulker.config.sortMode.custom"));
-        sortGroup.addConfigItem(live(new CycleItem(Component.translatable("key.quickshulker.config.sortMode"), options.sortMode, "CREATIVE", java.util.List.of("CREATIVE", "ITEM_ID", "CUSTOM"), sortModeLabels), (String value) -> options.sortMode = value).setToolTip(tip("sortMode")));
-        // 整理配置：输入一个 IPN 格式 JSON 文件的绝对路径，回车或点击别处提交后导入排序设置
-        sortGroup.addConfigItem(live(new TextItem(Component.translatable("key.quickshulker.config.sortConfigPath"), options.sortConfigPath, ""), (String value) -> { options.sortConfigPath = value; IpnSortingImport.importFrom(value, options); }).setToolTip(tip("sortConfigPath")));
 
         @SuppressWarnings("unchecked")
         SubItem<Boolean> subItem = (SubItem<Boolean>) optionsSection.addConfigItem(new SubItem<>(Component.translatable("key.quickshulker.config.category.bundleing")).setToolTip(tip("bundleing")));
