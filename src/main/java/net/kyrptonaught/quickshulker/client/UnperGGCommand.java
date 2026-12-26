@@ -76,7 +76,11 @@ public final class UnperGGCommand {
         if (player != null) {
             // The level-up sound the player hears when their experience level reaches a multiple of 5.
             player.playSound(SoundEvents.PLAYER_LEVELUP, 1.0F, 1.0F);
-            player.sendSystemMessage(Component.literal(MESSAGE));
+            //#if MC >= 26.1
+            //$$ player.sendSystemMessage(Component.literal(MESSAGE));
+            //#else
+            player.displayClientMessage(Component.literal(MESSAGE), false);
+            //#endif
         }
         return 1;
     }
