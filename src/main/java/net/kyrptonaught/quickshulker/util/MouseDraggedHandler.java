@@ -250,6 +250,8 @@ public class MouseDraggedHandler {
     }
 
     public static void beforeDrawForeground(AbstractContainerScreen<?> screen, GuiGraphics context, int mouseX, int mouseY) {
+        // 每帧轮询：快捷键松开后清掉「按住」记录，下一次按下才被当作新的按下
+        KeyBundleActions.pollHeldRelease();
         // 没有拖拽时完全不遍历槽位（此前每帧对全部槽位做一次 Set 查询）
         if (!DRAGGED_SLOTS.isEmpty()) {
             AbstractContainerMenu handler = screen.getMenu();

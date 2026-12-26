@@ -27,7 +27,29 @@ import net.minecraft.world.item.ItemStack;
 @Environment(EnvType.CLIENT)
 public final class KeyBundleActions {
 
+    /** 正在按住的快捷键 keyCode，-1 表示没有：用来区分「新按下」与「按住期间系统重复发送的 keyPressed」。 */
+    private static int heldShortcutKey = -1;
+
     private KeyBundleActions() {
+    }
+
+    /** 同一次按住期间的重复 keyPressed（键盘长按）。 */
+    public static boolean isHeldRepeat(int keyCode) {
+        return heldShortcutKey == keyCode;
+    }
+
+    /** 记录一次新的快捷键按下；键盘重复事件不会再被当作新按下。 */
+    public static void markShortcutHeld(int keyCode) {
+        heldShortcutKey = keyCode;
+    }
+
+    /** 每帧调用：快捷键都已松开时清除按住记录，下一次按下才算是新的按下。 */
+    public static void pollHeldRelease() {
+        if (heldShortcutKey == -1) return;
+        if (!net.kyrptonaught.quickshulker.client.KeybindManager.openItem().isKeybindPressed()
+                && !net.kyrptonaught.quickshulker.client.KeybindManager.shortcut2().isKeybindPressed()) {
+            heldShortcutKey = -1;
+        }
     }
 
     /** Performs the secondary click on the slot when it would store/transfer/take; returns true when it did. */

@@ -115,11 +115,20 @@ public abstract class ScreenMixin {
         //$$ boolean shortcutKeyDown = false;
         //#endif
         //#if MC >= 1.21.10
-        if (shortcutKeyDown && net.kyrptonaught.quickshulker.util.KeyBundleActions.tryBundleClick((AbstractContainerScreen<?>) (Object) this, this.hoveredSlot)) {
-            // 本次按键已处理这个槽位：按住轮询（beforeKeyDragged）不要对同一槽再点一次
-            net.kyrptonaught.quickshulker.util.MouseDraggedHandler.markKeyHandled(this.hoveredSlot);
-            cir.setReturnValue(true);
-            return;
+        if (shortcutKeyDown) {
+            int shortcutKeyCode = input.input();
+            if (net.kyrptonaught.quickshulker.util.KeyBundleActions.isHeldRepeat(shortcutKeyCode)) {
+                // 键盘长按期间系统会反复发 keyPressed：这次按住已经处理过，直接吞掉，不再触发存取，也不落入下面的打开逻辑
+                cir.setReturnValue(true);
+                return;
+            }
+            net.kyrptonaught.quickshulker.util.KeyBundleActions.markShortcutHeld(shortcutKeyCode);
+            if (net.kyrptonaught.quickshulker.util.KeyBundleActions.tryBundleClick((AbstractContainerScreen<?>) (Object) this, this.hoveredSlot)) {
+                // 本次按键已处理这个槽位：按住轮询（beforeKeyDragged）不要对同一槽再点一次
+                net.kyrptonaught.quickshulker.util.MouseDraggedHandler.markKeyHandled(this.hoveredSlot);
+                cir.setReturnValue(true);
+                return;
+            }
         }
         //#endif
         // 存取未命中：继续原来的「悬停快捷键打开容器」逻辑
