@@ -6,7 +6,7 @@
 
 ### 环境要求
 
-- Minecraft **1.20.6 – 26.3**
+- Minecraft **1.21.1 – 26.4**
 - Fabric Loader 0.19.3+
 
 ### 下载
