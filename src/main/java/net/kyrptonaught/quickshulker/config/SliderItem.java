@@ -45,7 +45,7 @@ public class SliderItem extends ConfigItem<Integer> {
         this.max = max;
         this.unit = unit;
         this.slider = new VanillaSlider(0, 0, BAR_WIDTH, BAR_HEIGHT, Component.empty(),
-                toSlider(Mth.clamp(value == null ? min : value, min, max)));
+                toSlider(Math.clamp(value == null ? min : value, min, max)));
         this.slider.refreshMessage();
         useDefaultResetBTN();
     }
@@ -63,12 +63,12 @@ public class SliderItem extends ConfigItem<Integer> {
     }
 
     private int fromSlider(double sliderValue) {
-        return Mth.clamp((int) Math.round(this.min + sliderValue * (this.max - this.min)), this.min, this.max);
+        return Math.clamp((int) Math.round(this.min + sliderValue * (this.max - this.min)), this.min, this.max);
     }
 
     @Override
     public void setValue(Integer value) {
-        int clamped = Mth.clamp(value == null ? this.min : value, this.min, this.max);
+        int clamped = Math.clamp(value == null ? this.min : value, this.min, this.max);
 
         super.setValue(clamped);
         if (this.slider != null) this.slider.syncItem(clamped);
@@ -87,7 +87,9 @@ public class SliderItem extends ConfigItem<Integer> {
         this.slider.active = true;
         this.slider.visible = true;
 
-        //#if MC >= 26.1
+        //#if MC >= 26.4
+        //$$ this.slider.extractRenderState(context);
+        //#elseif MC >= 26.1
         //$$ this.slider.extractRenderState(context, mouseX, mouseY, delta);
         //#else
         this.slider.render(context, mouseX, mouseY, delta);

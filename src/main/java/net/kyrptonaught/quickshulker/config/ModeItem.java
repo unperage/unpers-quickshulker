@@ -60,6 +60,10 @@ public class ModeItem extends ConfigItem<Boolean> {
         super.render(context, x, y, mouseX, mouseY, delta);
         this.widget.setY(y);
         this.widget.setX(resetButton.getX() - resetButton.getWidth() - (widget.getWidth() / 2) - 20);
+        //#if MC >= 26.4
+        //$$ widget.extractRenderState(context);
+        //#else
         widget.render(context, mouseX, mouseY, delta);
+        //#endif
     }
 }

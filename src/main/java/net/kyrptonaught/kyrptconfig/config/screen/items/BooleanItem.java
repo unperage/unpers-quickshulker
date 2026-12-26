@@ -7,6 +7,12 @@ import net.kyrptonaught.kyrptconfig.config.screen.NotSuckyButton;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.DyeColor;
+//#if MC > 1.21.1
+import net.minecraft.util.ARGB;
+//#endif
+//#if MC >= 26.4
+//$$ import net.minecraft.world.item.component.FireworkExplosion;
+//#endif
 //#if MC >= 1.21.10
 import net.minecraft.client.input.MouseButtonEvent;
 //#else
@@ -27,10 +33,20 @@ public class BooleanItem extends ConfigItem<Boolean> {
         super.setValue(value);
         if (value) {
             boolWidget.setMessage(Component.translatable("key.kyrptconfig.config.true"));
+            //#if MC >= 26.4
+            //$$ FireworkExplosion.defaultFireworkTint(DyeColor.LIME);
+            //#else
             boolWidget.setButtonColor(DyeColor.LIME.getFireworkColor());
+            //#endif
         } else {
             boolWidget.setMessage(Component.translatable("key.kyrptconfig.config.false"));
-            boolWidget.setButtonColor(DyeColor.RED.getTextColor());
+            final int RED =
+                    //#if MC <= 1.21.1
+                    //$$ DyeColor.RED.getTextColor();
+                    //#else
+                    ARGB.opaque(16711680);
+                    //#endif
+            boolWidget.setButtonColor(RED);
         }
     }
 
@@ -53,6 +69,10 @@ public class BooleanItem extends ConfigItem<Boolean> {
         this.boolWidget.setY(y);
         this.boolWidget.setX(resetButton.getX() - resetButton.getWidth() - (boolWidget.getWidth() / 2) - 20);
 
+        //#if MC >= 26.4
+        //$$ boolWidget.extractRenderState(context);
+        //#else
         boolWidget.render(context, mouseX, mouseY, delta);
+        //#endif
     }
 }
