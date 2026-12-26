@@ -71,12 +71,29 @@ public final class UqsClientCommand {
     }
 
     /** Tab completion for the player argument: the names of the players currently listed on this connection. */
+    /** GameProfile is a record on 26.1+ (name()/id()) and a plain class before that (getName()/getId()). */
+    private static String profileName(PlayerInfo info) {
+        //#if MC >= 26.1
+        //$$ return info.getProfile().name();
+        //#else
+        return info.getProfile().getName();
+        //#endif
+    }
+
+    private static java.util.UUID profileId(PlayerInfo info) {
+        //#if MC >= 26.1
+        //$$ return info.getProfile().id();
+        //#else
+        return info.getProfile().getId();
+        //#endif
+    }
+
     private static CompletableFuture<Suggestions> suggestPlayers(CommandContext<FabricClientCommandSource> ctx, SuggestionsBuilder builder) {
         Minecraft client = ctx.getSource().getClient();
         if (client.getConnection() != null) {
             String typed = builder.getRemainingLowerCase();
             for (PlayerInfo info : client.getConnection().getOnlinePlayers()) {
-                String name = info.getProfile().getName();
+                String name = profileName(info);
                 if (name.toLowerCase(Locale.ROOT).startsWith(typed)) builder.suggest(name);
             }
         }
@@ -95,9 +112,9 @@ public final class UqsClientCommand {
         UUID id = null;
         String realName = name;
         for (PlayerInfo info : client.getConnection().getOnlinePlayers()) {
-            if (info.getProfile().getName().equalsIgnoreCase(name)) {
-                id = info.getProfile().getId();
-                realName = info.getProfile().getName();
+            if (profileName(info).equalsIgnoreCase(name)) {
+                id = profileId(info);
+                realName = profileName(info);
                 break;
             }
         }
