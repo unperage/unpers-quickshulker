@@ -9,6 +9,9 @@
   "key.quickshulker.config.sorting": "整理",
   "key.quickshulker.config.sortKey": "整理快捷鍵",
   "key.quickshulker.config.sortOnInsert": "存入預整理",
+  "key.quickshulker.config.sortById": "按物品 ID 排序",
+  "key.quickshulker.config.sortCustom": "自訂排序",
+  "key.quickshulker.config.sortImportIpn": "匯入 IPN 設定",
   "key.quickshulker.config.crossContainerOpen": "允許嵌套容器",
   "key.quickshulker.config.nestedScreens": "允許記憶容器",
   "key.quickshulker.config.nestedEnabled": "啟用",
@@ -106,5 +109,8 @@
   "key.quickshulker.command.usingSound.all.disabled": "已關閉全部玩家的物品音效廣播",
   "key.quickshulker.config.tooltip.sorting": "整理容器內的物品",
   "key.quickshulker.config.tooltip.sortKey": "懸停容器物品時按下整理該容器 開啟介面時按下整理目前容器 預設 L",
-  "key.quickshulker.config.tooltip.sortOnInsert": "存入物品後自動整理該容器"
+  "key.quickshulker.config.tooltip.sortOnInsert": "存入物品後自動整理該容器",
+  "key.quickshulker.config.tooltip.sortById": "開啟後按物品 ID 排序 關閉則按創造模式物品欄順序",
+  "key.quickshulker.config.tooltip.sortCustom": "開啟後按自訂順序排序 優先於按物品 ID 排序",
+  "key.quickshulker.config.tooltip.sortImportIpn": "從 IPN 的 inventoryprofiles.json 匯入排序設定 開一次匯入一次"
 }

@@ -85,6 +85,14 @@ public class ConfigOptions implements AbstractConfigFile {
     public String sortKey = "key.keyboard.l";
     @Comment("Sort a container automatically after items were stored into it")
     public boolean sortOnInsert = true;
+    @Comment("Sort by item id instead of the default creative-inventory order")
+    public boolean sortById = false;
+    @Comment("Sort by the custom order below (takes priority over sortById)")
+    public boolean sortCustom = false;
+    @Comment("Custom sorting order: item ids separated by comma, semicolon or whitespace, listed ids first in that order (e.g. minecraft:diamond, minecraft:gold_ingot)")
+    public String sortCustomOrder = "";
+    @Comment("Set to true to import the sorting settings from the IPN config file (config/inventoryprofilesnext/inventoryprofiles.json) once; flip back to import again")
+    public boolean sortImportIpn = false;
 
     /**
      * The per-item switches in the order {@code ClientSwitches} and the sync packet expect.

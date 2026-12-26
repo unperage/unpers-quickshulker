@@ -9,6 +9,9 @@
   "key.quickshulker.config.sorting": "Sorting",
   "key.quickshulker.config.sortKey": "Sort key",
   "key.quickshulker.config.sortOnInsert": "Sort on insert",
+  "key.quickshulker.config.sortById": "Sort by item id",
+  "key.quickshulker.config.sortCustom": "Custom sorting",
+  "key.quickshulker.config.sortImportIpn": "Import IPN config",
   "key.quickshulker.config.crossContainerOpen": "Allow nested containers",
   "key.quickshulker.config.nestedScreens": "Remember containers",
   "key.quickshulker.config.nestedEnabled": "Enabled",
@@ -106,5 +109,8 @@
   "key.quickshulker.command.usingSound.all.disabled": "Disabled item sound broadcast for all players",
   "key.quickshulker.config.tooltip.sorting": "Sort the items inside a container",
   "key.quickshulker.config.tooltip.sortKey": "Press on a hovered container item to sort it press in an open container screen to sort what it shows default L",
-  "key.quickshulker.config.tooltip.sortOnInsert": "Sort the container automatically after items are stored into it"
+  "key.quickshulker.config.tooltip.sortOnInsert": "Sort the container automatically after items are stored into it",
+  "key.quickshulker.config.tooltip.sortById": "When on sorts by item id when off uses the creative inventory order",
+  "key.quickshulker.config.tooltip.sortCustom": "When on sorts by the custom order list takes priority over item id",
+  "key.quickshulker.config.tooltip.sortImportIpn": "Imports sorting settings from the IPN inventoryprofiles.json flip on to import once"
 }

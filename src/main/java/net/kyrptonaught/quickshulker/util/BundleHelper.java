@@ -255,7 +255,7 @@ public class BundleHelper {
                 transaction.commit();
                 // Sort-on-insert: tidy the container right after something was stored into it.
                 if (amount > 0 && net.kyrptonaught.quickshulker.QuickShulkerMod.getConfig().sortOnInsert) {
-                    net.kyrptonaught.quickshulker.api.ContainerSorter.sort(bundlingInv);
+                    net.kyrptonaught.quickshulker.api.ContainerSorter.sort(bundlingInv, player);
                 }
                 bundlingInv.stopOpen(player);
                 return amount;

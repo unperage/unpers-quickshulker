@@ -3,34 +3,51 @@
 
 package net.kyrptonaught.quickshulker.api;
 
+import net.kyrptonaught.quickshulker.QuickShulkerMod;
+import net.kyrptonaught.quickshulker.config.ConfigOptions;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.Container;
 import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.ChestMenu;
 import net.minecraft.world.inventory.ShulkerBoxMenu;
 import net.minecraft.world.inventory.Slot;
+import net.minecraft.world.item.CreativeModeTab;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.Comparator;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Locale;
+import java.util.Map;
 
 /**
- * Sorting for quick-opened containers, in the spirit of Inventory Profiles: equal stacks are merged up to their max
- * stack size, the result is ordered (item id, then stack size), and the filled slots come first with the empty ones
- * trailing at the end.
+ * Sorting for quick-opened containers, following Inventory Profiles Next: equal stacks are merged up to their max
+ * stack size, the result is ordered and the filled slots come first with the empty ones trailing at the end.
  * <p>
- * Server-side only in its effects: the client just asks (a hovered container item, or the currently open menu) and
- * this class performs the rearrangement on the authoritative inventory.
+ * Sorting mode (the "整理" group in the config screen, IPN's sort_order values are understood when importing an IPN
+ * config):
+ * <ul>
+ *   <li>default - creative-inventory order (the order of the creative search tab), then item id;</li>
+ *   <li>item id - registry id;</li>
+ *   <li>custom - the ids listed in sortCustomOrder first, in that order, everything else after them.</li>
+ * </ul>
  */
 public final class ContainerSorter {
 
-    /** Item id first, fuller stacks first among equals. */
-    private static final Comparator<ItemStack> ORDER = Comparator
+    /** Registry id first, then the data components, then fuller stacks. */
+    private static final Comparator<ItemStack> BY_ID = Comparator
             .comparing((ItemStack stack) -> BuiltInRegistries.ITEM.getKey(stack.getItem()).toString())
+            .thenComparing(stack -> String.valueOf(stack.getComponents()))
             .thenComparing(Comparator.comparingInt(ItemStack::getCount).reversed());
+
+    /** Creative-inventory index per item, built once from the vanilla creative tabs. */
+    private static Map<Item, Integer> creativeOrder;
 
     private ContainerSorter() {
     }
@@ -39,7 +56,7 @@ public final class ContainerSorter {
      * Sorts slots {@code [from, to)} of a container: merges equal stacks, orders them, writes them back from
      * {@code from} onwards and leaves the rest empty. Returns true when something actually changed.
      */
-    public static boolean sort(Container container, int from, int to) {
+    public static boolean sort(Container container, int from, int to, Player player) {
         if (container == null || from < 0 || to > container.getContainerSize() || from >= to) return false;
 
         List<ItemStack> merged = new ArrayList<>();
@@ -57,7 +74,7 @@ public final class ContainerSorter {
             }
             if (!rest.isEmpty()) merged.add(rest);
         }
-        merged.sort(ORDER);
+        merged.sort(order(player));
 
         boolean changed = false;
         int next = 0;
@@ -73,8 +90,71 @@ public final class ContainerSorter {
     }
 
     /** Sorts the whole container. */
-    public static boolean sort(Container container) {
-        return sort(container, 0, container.getContainerSize());
+    public static boolean sort(Container container, Player player) {
+        return sort(container, 0, container.getContainerSize(), player);
+    }
+
+    /** Comparator for the configured sorting mode. */
+    private static Comparator<ItemStack> order(Player player) {
+        ConfigOptions config = QuickShulkerMod.getConfig();
+        if (config.sortCustom) {
+            Map<Item, Integer> custom = customOrder(config.sortCustomOrder);
+            return Comparator.comparingInt((ItemStack stack) -> custom.getOrDefault(stack.getItem(), Integer.MAX_VALUE))
+                    .thenComparing(BY_ID);
+        }
+        if (config.sortById) return BY_ID;
+        Map<Item, Integer> creative = creativeOrder(player);
+        return Comparator.comparingInt((ItemStack stack) -> creative.getOrDefault(stack.getItem(), Integer.MAX_VALUE))
+                .thenComparing(BY_ID);
+    }
+
+    /**
+     * Creative-inventory order: the position of each item in the creative search tab (built from the registered
+     * creative tabs). Items the creative menu does not show sort after the ones it does.
+     */
+    private static Map<Item, Integer> creativeOrder(Player player) {
+        Map<Item, Integer> map = creativeOrder;
+        if (map != null) return map;
+        map = new HashMap<>();
+        try {
+            CreativeModeTab.ItemDisplayParameters params = new CreativeModeTab.ItemDisplayParameters(
+                    player.level().enabledFeatures(), player.isCreative(), player.level().registryAccess());
+            int index = 0;
+            for (CreativeModeTab tab : BuiltInRegistries.CREATIVE_MODE_TAB) {
+                if (!tab.shouldDisplay()) continue;
+                tab.buildContents(params);
+                Collection<ItemStack> shown = tab.getSearchTabDisplayItems();
+                if (shown == null || shown.isEmpty()) shown = tab.getDisplayItems();
+                for (ItemStack stack : shown) {
+                    if (stack.isEmpty()) continue;
+                    map.putIfAbsent(stack.getItem(), index++);
+                }
+            }
+        } catch (RuntimeException ignored) {
+        }
+        creativeOrder = map;
+        return map;
+    }
+
+    /** Parses the custom order text: item ids separated by comma, semicolon or whitespace, in priority order. */
+    private static Map<Item, Integer> customOrder(String text) {
+        Map<Item, Integer> map = new HashMap<>();
+        if (text == null || text.isBlank()) return map;
+        int index = 0;
+        for (String token : text.split("[\\s,;]+")) {
+            if (token.isEmpty()) continue;
+            String id = token.trim().toLowerCase(Locale.ROOT);
+            if (id.startsWith("@") || id.startsWith("::") || id.startsWith("#")) continue;
+            //#if MC >= 1.21.11
+            //$$ net.minecraft.resources.Identifier key = net.minecraft.resources.Identifier.tryParse(id);
+            //#else
+            net.minecraft.resources.ResourceLocation key = net.minecraft.resources.ResourceLocation.tryParse(id);
+            //#endif
+            if (key == null) continue;
+            Item item = BuiltInRegistries.ITEM.getValue(key);
+            if (item != null && !map.containsKey(item)) map.put(item, index++);
+        }
+        return map;
     }
 
     /**
@@ -100,7 +180,7 @@ public final class ContainerSorter {
                 return false;
             }
             if (inv == null) return false;
-            boolean changed = sort(inv);
+            boolean changed = sort(inv, player);
             if (changed) menu.broadcastChanges();
             return changed;
         }
@@ -108,13 +188,13 @@ public final class ContainerSorter {
         AbstractContainerMenu menu = player.containerMenu;
         Container open = shownContainer(menu);
         if (open != null) {
-            boolean changed = sort(open);
+            boolean changed = sort(open, player);
             if (changed) menu.broadcastChanges();
             return changed;
         }
 
         Inventory inventory = player.getInventory();
-        boolean changed = sort(inventory, 9, 36);
+        boolean changed = sort(inventory, 9, 36, player);
         if (changed) {
             inventory.setChanged();
             menu.broadcastChanges();

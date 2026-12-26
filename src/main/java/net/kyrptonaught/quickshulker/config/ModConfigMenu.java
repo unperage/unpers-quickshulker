@@ -108,6 +108,10 @@ public class ModConfigMenu {
         SubItem<Boolean> sortGroup = (SubItem<Boolean>) optionsSection.addConfigItem(new SubItem<>(Component.translatable("key.quickshulker.config.sorting")).setToolTip(tip("sorting")));
         sortGroup.addConfigItem(live(new KeybindItem(Component.translatable("key.quickshulker.config.sortKey"), options.sortKey, "key.keyboard.l"), (String value) -> { options.sortKey = value; KeybindManager.refresh(); }).setToolTip(tip("sortKey")));
         sortGroup.addConfigItem(live(new BooleanItem(Component.translatable("key.quickshulker.config.sortOnInsert"), options.sortOnInsert, true), (Boolean value) -> options.sortOnInsert = value).setToolTip(tip("sortOnInsert")));
+        sortGroup.addConfigItem(live(new BooleanItem(Component.translatable("key.quickshulker.config.sortById"), options.sortById, false), (Boolean value) -> options.sortById = value).setToolTip(tip("sortById")));
+        sortGroup.addConfigItem(live(new BooleanItem(Component.translatable("key.quickshulker.config.sortCustom"), options.sortCustom, false), (Boolean value) -> options.sortCustom = value).setToolTip(tip("sortCustom")));
+        // Flip this on to import the sorting settings from IPN config/inventoryprofilesnext/inventoryprofiles.json once.
+        sortGroup.addConfigItem(live(new BooleanItem(Component.translatable("key.quickshulker.config.sortImportIpn"), options.sortImportIpn, false), (Boolean value) -> { options.sortImportIpn = value; if (value) IpnSortingImport.importSorting(options); }).setToolTip(tip("sortImportIpn")));
 
         @SuppressWarnings("unchecked")
         SubItem<Boolean> subItem = (SubItem<Boolean>) optionsSection.addConfigItem(new SubItem<>(Component.translatable("key.quickshulker.config.category.bundleing")).setToolTip(tip("bundleing")));

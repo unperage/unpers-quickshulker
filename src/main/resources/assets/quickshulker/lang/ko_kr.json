@@ -9,6 +9,9 @@
   "key.quickshulker.config.sorting": "정렬",
   "key.quickshulker.config.sortKey": "정렬 단축키",
   "key.quickshulker.config.sortOnInsert": "넣을 때 정렬",
+  "key.quickshulker.config.sortById": "아이템 ID 순 정렬",
+  "key.quickshulker.config.sortCustom": "사용자 지정 정렬",
+  "key.quickshulker.config.sortImportIpn": "IPN 설정 가져오기",
   "key.quickshulker.config.crossContainerOpen": "중첩 컨테이너 허용",
   "key.quickshulker.config.nestedScreens": "컨테이너 기억",
   "key.quickshulker.config.nestedEnabled": "사용",
@@ -106,5 +109,8 @@
   "key.quickshulker.command.usingSound.all.disabled": "모든 플레이어의 아이템 소리 방송을 껐습니다",
   "key.quickshulker.config.tooltip.sorting": "컨테이너 안의 아이템을 정렬",
   "key.quickshulker.config.tooltip.sortKey": "컨테이너 아이템에 커서를 두고 누르면 해당 컨테이너를 정렬 열린 화면에서 누르면 현재 컨테이너를 정렬 기본 L",
-  "key.quickshulker.config.tooltip.sortOnInsert": "아이템을 넣은 뒤 컨테이너를 자동으로 정렬"
+  "key.quickshulker.config.tooltip.sortOnInsert": "아이템을 넣은 뒤 컨테이너를 자동으로 정렬",
+  "key.quickshulker.config.tooltip.sortById": "켜면 아이템 ID 순으로 정렬 끄면 크리에이티브 인벤토리 순서",
+  "key.quickshulker.config.tooltip.sortCustom": "켜면 사용자 지정 순서 목록으로 정렬 아이템 ID 정렬보다 우선",
+  "key.quickshulker.config.tooltip.sortImportIpn": "IPN inventoryprofiles.json 에서 정렬 설정을 가져옵니다 한 번 켜면 한 번 가져옵니다"
 }
