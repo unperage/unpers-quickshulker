@@ -6,7 +6,7 @@ Open containers straight from your inventory
 
 ### Requirements
 
-- Minecraft **1.20.6 – 26.3**
+- Minecraft **1.21.1 – 26.3**
 - Fabric Loader 0.19.3+
 
 ### Download

@@ -10,7 +10,6 @@ plugins {
 preprocess {
     strictExtraMappings = false
 
-    val mc12006     = createNode("1.20.6",  1_20_06,    "official")
     val mc12101     = createNode("1.21.1",  1_21_01,    "official")
     val mc12103     = createNode("1.21.3",  1_21_03,    "official")
     val mc12104     = createNode("1.21.4",  1_21_04,    "official")
@@ -22,7 +21,6 @@ preprocess {
     val mc260200    = createNode("26.2",    26_02_00,   "official")
     val mc260300    = createNode("26.3",    26_03_00,   "official")
 
-    mc12006     .link(  mc12101,    null)
     mc12101     .link(  mc12103,    null)
     mc12103     .link(  mc12104,    null)
     mc12104     .link(  mc12105,    null)
