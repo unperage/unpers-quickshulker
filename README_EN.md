@@ -1,63 +1,44 @@
 # Unper's QuickShulker
 
-[English] | [[简体中文]](README.md)
+English | [[简体中文]](README.md)
 
-Open containers straight from your inventory
+Quick container interaction
 
 ### Requirements
 
-- Minecraft **1.21.1 – 26.3**
+- Minecraft **1.20.6 – 26.3**
 - Fabric Loader 0.19.3+
 
 ### Download
 
-[**Releases**](https://github.com/unperage/unpers-quickshulker/releases) — pick the jar matching your Minecraft version.
+[**Releases**](https://github.com/unperage/unpers-quickshulker/releases) — pick the jar that matches your Minecraft version.
 
-### Supported containers (from quickshulker-multi)
+### Supported items (from quickshulker-multi)
 
-Shulker box · Ender chest · Crafting table · Stonecutter · Anvil · Loom · Smithing table · Grindstone
+Shulker Box · Ender Chest · Crafting Table · Stonecutter · Anvil · Loom · Smithing Table · Grindstone · Cartography Table
 
-Each one can be switched off individually
+### Key bindings
 
-### Keys
+| Function | Default key |
+|---|---|
+| Interact with held container | `K` |
+| Open config screen | `Numpad +` |
+| Allow nested containers | `Left Shift` |
+| Allow remembered containers | `Left Ctrl` |
 
-| Action | Default | Change it |
-|---|---|---|
-| Open the held container | `K` | Options → Controls → Key Binds |
-| Open the settings screen | `KP +` | same |
-| Nested containers (hold) | `Left Shift` | settings |
-| Container memory (hold) | `Left Ctrl` | settings |
+### Added features (compared to vanilla)
 
-### Mouse
+- **Allow nested containers** — containers that are not in the inventory can be opened
+- **Allow remembered containers** — remember the multiple layers of nested containers you opened; holding the hotkey does not run it
+- **Static cursor** — the cursor position returns to its saved position; the slider adjusts how long the cursor's resting position is remembered (default 2 ticks)
 
-- Right-click a container in the inventory to open it
-- Right-click a container with an item to insert it
-- Right-click an empty slot with a container to take an item out
-- Hold and drag to move items in bulk
+ps: the static pointer does not work on mobile launchers, because the pointer is drawn by the game
 
-### Optional (off by default)
+### Commands
 
-- **Nested containers** — containers outside the inventory can be opened
-- **Container memory** — remembers the layers of nested containers you opened. Hold the key to not execute
-- **Static cursor** — puts the cursor back where it was; the slider sets how long the cursor position memory lasts (default 2 ticks)
+A few operator commands were added; list them with `/uqs`. Non-ops can only use the client commands.
 
-ps: Static cursor won't be effective in mobile launcher, because its cursor is drawn.
-
-### Server control
-
-Operators can allow or block each container:
-
-```
-/uqs list                              list every container and its state
-/uqs set all <true|false>              everything
-/uqs set all_anvil <true|false>        anvils as one group
-/uqs set all_shulker_box <true|false>  shulker boxes as one group
-/uqs set item <item> <true|false>      a single item
-```
-
-Tab completion suggests subcommands, item ids and `true`/`false`. The list is saved to `config/quickshulker-server.properties`.
-
-Both sides must allow it: the server **and** the player locally. Players do not affect each other.
+Settings are stored in `config/quickshulker-server.properties`.
 
 ### License
 
