@@ -28,7 +28,7 @@ import net.minecraft.world.item.ItemStack;
 public final class KeyBundleActions {
 
     /** TEMPORARY：把快捷键的判定过程打到 latest.log 的 [QS-KEY] 行，排查「按 K 存入后又打开」用；查完改回 false。 */
-    public static final boolean KEY_DEBUG = true;
+    public static final boolean KEY_DEBUG = false;
 
     /** 正在按住的快捷键 keyCode，-1 表示没有：用来区分「新按下」与「按住期间系统重复发送的 keyPressed」。 */
     private static int heldShortcutKey = -1;
