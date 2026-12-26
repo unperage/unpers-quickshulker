@@ -81,18 +81,20 @@ public class ConfigOptions implements AbstractConfigFile {
     // the command to trigger again - there is no menu switch for it.
     public boolean unperGG = false;
 
-    @Comment("Key that sorts: hover a container item and press it to sort that container, or press it in an open container screen to sort what is shown")
+    @Comment("Sort key: hover pre-sort and one-key sort share it")
     public String sortKey = "key.keyboard.l";
+    @Comment("One-key sort: press the sort key in an open container screen to sort what is shown")
+    public boolean sortOneKey = true;
+    @Comment("Hover pre-sort: hover a container item and press the sort key to sort that container")
+    public boolean sortHover = true;
     @Comment("Sort a container automatically after items were stored into it")
     public boolean sortOnInsert = true;
-    @Comment("Sort by item id instead of the default creative-inventory order")
-    public boolean sortById = false;
-    @Comment("Sort by the custom order below (takes priority over sortById)")
-    public boolean sortCustom = false;
-    @Comment("Custom sorting order: item ids separated by comma, semicolon or whitespace, listed ids first in that order (e.g. minecraft:diamond, minecraft:gold_ingot)")
+    @Comment("Sorting mode: CREATIVE (creative inventory order), ITEM_ID or CUSTOM (sortCustomOrder list)")
+    public String sortMode = "CREATIVE";
+    @Comment("Custom sorting order for sortMode=CUSTOM: item ids separated by comma, semicolon or whitespace, listed ids first in that order")
     public String sortCustomOrder = "";
-    @Comment("Set to true to import the sorting settings from the IPN config file (config/inventoryprofilesnext/inventoryprofiles.json) once; flip back to import again")
-    public boolean sortImportIpn = false;
+    @Comment("Sorting config: absolute path of an IPN-format JSON file to import sorting settings from")
+    public String sortConfigPath = "";
 
     /**
      * The per-item switches in the order {@code ClientSwitches} and the sync packet expect.

@@ -121,6 +121,20 @@ public abstract class ScreenMixin {
                     cir.setReturnValue(true);
             }
         }
+        // Sorting key: pointer on a container item = hover pre-sort; otherwise one-key sort of the open container.
+        //#if MC >= 26.3
+        //$$ if (net.kyrptonaught.quickshulker.client.KeybindManager.sort().matches(input.input(), InputConstants.Type.KEYBOARD)) {
+        //$$     if (QS$sortPressed()) cir.setReturnValue(true);
+        //$$ }
+        //#elseif MC >= 1.21.10
+        if (net.kyrptonaught.quickshulker.client.KeybindManager.sort().matches(input.input(), InputConstants.Type.KEYSYM)) {
+            if (QS$sortPressed()) cir.setReturnValue(true);
+        }
+        //#else
+        //$$ if (net.kyrptonaught.quickshulker.client.KeybindManager.sort().matches(keyCode, InputConstants.Type.KEYSYM)) {
+        //$$     if (QS$sortPressed()) cir.setReturnValue(true);
+        //$$ }
+        //#endif
     }
 
     @Inject(method = "mouseClicked", at = @At("HEAD"), cancellable = true)
@@ -187,6 +201,37 @@ public abstract class ScreenMixin {
             // from is not on the screen that is about to open. Keep the pointer at its current position instead
             // of letting the new screen reset it to the centre of the window.
             CursorFollower.rememberPosition();
+            return true;
+        }
+        return false;
+    }
+
+    /** Handles the sort key while a container screen is open: hovered container item first, then the open container. */
+    @Unique
+    private boolean QS$sortPressed() {
+        Minecraft client = Minecraft.getInstance();
+        if (client == null || client.player == null) return false;
+        boolean hoverEnabled = QuickShulkerMod.getConfig().sortHover;
+        boolean oneKey = QuickShulkerMod.getConfig().sortOneKey;
+        if (hoverEnabled && this.hoveredSlot != null) {
+            ItemStack stack = this.hoveredSlot.getItem();
+            if (!stack.isEmpty()) {
+                net.kyrptonaught.quickshulker.api.QuickShulkerData data = net.kyrptonaught.quickshulker.api.QuickOpenableRegistry.getQuickie(stack.getItem());
+                if (data != null) {
+                    net.minecraft.world.Container inv = null;
+                    try {
+                        inv = data.getInventory(client.player, stack);
+                    } catch (RuntimeException ignored) {
+                    }
+                    if (inv != null) {
+                        net.kyrptonaught.quickshulker.network.SortContainerPacket.send(this.hoveredSlot.index);
+                        return true;
+                    }
+                }
+            }
+        }
+        if (oneKey) {
+            net.kyrptonaught.quickshulker.network.SortContainerPacket.send(-1);
             return true;
         }
         return false;

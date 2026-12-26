@@ -97,12 +97,13 @@ public final class ContainerSorter {
     /** Comparator for the configured sorting mode. */
     private static Comparator<ItemStack> order(Player player) {
         ConfigOptions config = QuickShulkerMod.getConfig();
-        if (config.sortCustom) {
+        String mode = config.sortMode == null ? "CREATIVE" : config.sortMode.toUpperCase(Locale.ROOT);
+        if ("CUSTOM".equals(mode)) {
             Map<Item, Integer> custom = customOrder(config.sortCustomOrder);
             return Comparator.comparingInt((ItemStack stack) -> custom.getOrDefault(stack.getItem(), Integer.MAX_VALUE))
                     .thenComparing(BY_ID);
         }
-        if (config.sortById) return BY_ID;
+        if ("ITEM_ID".equals(mode) || "ITEM_NAME".equals(mode) || "RAW_ID".equals(mode)) return BY_ID;
         Map<Item, Integer> creative = creativeOrder(player);
         return Comparator.comparingInt((ItemStack stack) -> creative.getOrDefault(stack.getItem(), Integer.MAX_VALUE))
                 .thenComparing(BY_ID);
@@ -114,11 +115,13 @@ public final class ContainerSorter {
      */
     private static Map<Item, Integer> creativeOrder(Player player) {
         Map<Item, Integer> map = creativeOrder;
-        if (map != null) return map;
+        if (map != null && !map.isEmpty()) return map;
         map = new HashMap<>();
         try {
+            // hasPermissions = true: the search-tab ordering is the one IPN's @creative_menu_order uses, and it is
+            // only filled in when the parameters carry the permission flag.
             CreativeModeTab.ItemDisplayParameters params = new CreativeModeTab.ItemDisplayParameters(
-                    player.level().enabledFeatures(), player.isCreative(), player.level().registryAccess());
+                    player.level().enabledFeatures(), true, player.level().registryAccess());
             int index = 0;
             for (CreativeModeTab tab : BuiltInRegistries.CREATIVE_MODE_TAB) {
                 if (!tab.shouldDisplay()) continue;
@@ -127,12 +130,15 @@ public final class ContainerSorter {
                 if (shown == null || shown.isEmpty()) shown = tab.getDisplayItems();
                 for (ItemStack stack : shown) {
                     if (stack.isEmpty()) continue;
-                    map.putIfAbsent(stack.getItem(), index++);
+                    if (!map.containsKey(stack.getItem())) map.put(stack.getItem(), index);
+                    index++;
                 }
             }
-        } catch (RuntimeException ignored) {
+        } catch (RuntimeException e) {
+            System.out.println("[QS-SORT] creative order build failed: " + e);
+            e.printStackTrace();
         }
-        creativeOrder = map;
+        if (!map.isEmpty()) creativeOrder = map;
         return map;
     }
 
