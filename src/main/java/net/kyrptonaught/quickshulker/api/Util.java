@@ -64,11 +64,13 @@ public class Util {
         if (qsData == null) {
             return;
         }
-        if (player instanceof ServerPlayer && !ServerRules.isAllowed(stack)) {
-            return;
-        }        if (player instanceof ServerPlayer serverPlayer) {
+        if (player instanceof ServerPlayer serverPlayer) {
+            // 一次 getKey/toString 供两项校验共用（高频打开时不再重复分配标识符字符串）
             String itemId = net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(stack.getItem()).toString();
-            if (!ClientSwitches.allowsItem(serverPlayer, itemId)) {
+            if (!ServerRules.isAllowed(itemId)) {
+                return;
+            }
+            if (!ClientSwitches.allowsItem(serverPlayer, stack.getItem())) {
                 if (DEBUG_GUARD) {
                     System.out.println("[QS-GUARD] server denied by client switches: " + itemId);
                 }
@@ -76,13 +78,18 @@ public class Util {
             }
         }
         if (player instanceof ServerPlayer sp) {
-            NestedMenus.captureCurrent(sp, nest, fromScreen);
-            NestedMenus.beginOpening(sp);
+            if (nest) {
+                NestedMenus.captureCurrent(sp, nest, fromScreen);
+                NestedMenus.beginOpening(sp);
+            } else {
+                // 记忆容器关闭是默认情况：等价于原来 captureCurrent(nest=false) 的清理，但省去一次方法调用
+                NestedMenus.clear(sp);
+            }
         }
         try {
             qsData.openConsumer.accept(player, stack);
         } finally {
-            if (player instanceof ServerPlayer sp) NestedMenus.endOpening(sp);
+            if (player instanceof ServerPlayer sp && nest) NestedMenus.endOpening(sp);
         }
         // A container opened from another container has no player-inventory slot, so the "right click the
         // opened shulker to close it" gesture must stay off for this menu.
@@ -127,14 +134,16 @@ public class Util {
         //stack.removeSubNbt(QuickShulkerMod.MOD_ID);
         // The server's own allow list, managed by /qs. Independent of the client config: the player decides what
         // they want, the server decides what is permitted here, and either can say no.
-        if (player instanceof ServerPlayer && !ServerRules.isAllowed(stack)) {
-            if (DEBUG_GUARD) {
-                System.out.println("[QS-GUARD] server denied by /qs rules: " + stack.getItem());
-            }
-            return;
-        }        if (player instanceof ServerPlayer serverPlayer) {
+        if (player instanceof ServerPlayer serverPlayer) {
+            // 一次 getKey/toString 供两项校验共用（高频打开时不再重复分配标识符字符串）
             String itemId = net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(stack.getItem()).toString();
-            if (!ClientSwitches.allowsItem(serverPlayer, itemId)) {
+            if (!ServerRules.isAllowed(itemId)) {
+                if (DEBUG_GUARD) {
+                    System.out.println("[QS-GUARD] server denied by /qs rules: " + stack.getItem());
+                }
+                return;
+            }
+            if (!ClientSwitches.allowsItem(serverPlayer, stack.getItem())) {
                 if (DEBUG_GUARD) {
                     System.out.println("[QS-GUARD] server denied by client switches: " + itemId);
                 }
@@ -152,13 +161,18 @@ public class Util {
         }
         if (qsData != null) {
             if (player instanceof ServerPlayer sp) {
-                NestedMenus.captureCurrent(sp, nest, fromScreen);
-                NestedMenus.beginOpening(sp);
+                if (nest) {
+                    NestedMenus.captureCurrent(sp, nest, fromScreen);
+                    NestedMenus.beginOpening(sp);
+                } else {
+                    // 记忆容器关闭是默认情况：等价于原来 captureCurrent(nest=false) 的清理，但省去一次方法调用
+                    NestedMenus.clear(sp);
+                }
             }
             try {
                 qsData.openConsumer.accept(player, stack);
             } finally {
-                if (player instanceof ServerPlayer sp) NestedMenus.endOpening(sp);
+                if (player instanceof ServerPlayer sp && nest) NestedMenus.endOpening(sp);
             }
             ((ItemInventoryContainer) player.containerMenu).QS$setUsedSlot(playerInvIndex);
             ((ItemInventoryContainer) player.containerMenu).QS$setQuickOpened(true);

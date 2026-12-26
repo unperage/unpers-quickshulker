@@ -125,7 +125,9 @@ public abstract class ItemMixin {
                     && clickType == ClickAction.SECONDARY
                     && insertStack.isEmpty()
                     && Boolean.TRUE.equals(net.kyrptonaught.quickshulker.api.Util.isOpenableItem(hostStack))
-                    && net.kyrptonaught.quickshulker.api.Util.getQuickItemInventory(player, hostStack) != null) {
+                    // 等价于原来的 getQuickItemInventory(...) != null，但不再为此构造一次 27 格容器视图
+                    && net.kyrptonaught.quickshulker.api.QuickOpenableRegistry.getQuickie(hostStack.getItem()) != null
+                    && net.kyrptonaught.quickshulker.api.QuickOpenableRegistry.getQuickie(hostStack.getItem()).supportsBundleing) {
                 // The container on the cursor ran dry: shouldAttemptUnBundle() refuses once its inventory is empty,
                 // and the click then falls through to vanilla - which simply puts the carried container into the
                 // empty slot. That is what emptied the player's hand mid-drag and killed the rest of the transfer

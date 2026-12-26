@@ -98,4 +98,13 @@ public final class ClientSwitches {
         int index = switchFor(itemId);
         return index < 0 || allows(player, index);
     }
+
+    /** id→switch index, computed once per item: the per-open check no longer hashes the id string every time. */
+    private static final java.util.Map<net.minecraft.world.item.Item, Integer> SWITCH_INDEX = new java.util.concurrent.ConcurrentHashMap<>();
+
+    /** Same as {@link #allowsItem(ServerPlayer, String)}, keyed by the item instead of its id. */
+    public static boolean allowsItem(ServerPlayer player, net.minecraft.world.item.Item item) {
+        int index = SWITCH_INDEX.computeIfAbsent(item, it -> switchFor(net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(it).toString()));
+        return index < 0 || allows(player, index);
+    }
 }

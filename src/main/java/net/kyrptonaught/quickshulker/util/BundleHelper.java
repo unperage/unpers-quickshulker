@@ -33,15 +33,17 @@ public class BundleHelper {
     }
 
     public static boolean shouldAttemptBundle(Player player, ClickAction clickType, ItemStack hostStack, ItemStack insertStack, boolean enabledInConfig) {
-        return (enabledInConfig && clickType == ClickAction.SECONDARY && Util.isOpenableItem(hostStack) && isAcceptedInsertItem(insertStack) && Util.getQuickItemInventory(player, hostStack) != null);
+        if (!enabledInConfig || clickType != ClickAction.SECONDARY || !Util.isOpenableItem(hostStack) || !isAcceptedInsertItem(insertStack)) return false;
+        // 这里不再构造容器视图：只问注册数据是否声明支持 bundle（上游每次点击都 new 一个 27 格 ItemStackInventory 只为判空）
+        net.kyrptonaught.quickshulker.api.QuickShulkerData data = net.kyrptonaught.quickshulker.api.QuickOpenableRegistry.getQuickie(hostStack.getItem());
+        return data != null && data.supportsBundleing;
     }
 
     public static boolean shouldAttemptUnBundle(Player player, ClickAction clickType, ItemStack hostStack, ItemStack insertStack, boolean enabledInConfig) {
+        // 廉价条件先判，只有候选容器才构造视图（高频点击时省掉无谓的容器对象）
+        if (!enabledInConfig || clickType != ClickAction.SECONDARY || hostStack.getCount() != 1 || !insertStack.isEmpty()) return false;
         Container stackInv = Util.getQuickItemInventory(player, hostStack);
-        if (stackInv != null) {
-            return (enabledInConfig && clickType == ClickAction.SECONDARY && hostStack.getCount() == 1 && !stackInv.isEmpty() && insertStack.isEmpty());
-        }
-        return false;
+        return stackInv != null && !stackInv.isEmpty();
     }
 
     public static boolean shouldAttemptTransfer(Player player, ClickAction clickType, ItemStack hostStack, ItemStack insertStack, boolean enabledInConfig) {
@@ -53,7 +55,9 @@ public class BundleHelper {
     }
 
     private static boolean isAcceptedTransferItem(Player player, ItemStack insertStack) {
-        return ShulkerUtils.isShulkerItem(insertStack) && insertStack.getCount() == 1 && Util.getQuickItemInventory(player, insertStack) != null;
+        if (!ShulkerUtils.isShulkerItem(insertStack) || insertStack.getCount() != 1) return false;
+        net.kyrptonaught.quickshulker.api.QuickShulkerData data = net.kyrptonaught.quickshulker.api.QuickOpenableRegistry.getQuickie(insertStack.getItem());
+        return data != null && data.supportsBundleing;
     }
 
     public static void bundleItemIntoStack(Player player, ItemStack hostStack, ItemStack insertStack, CallbackInfoReturnable<Boolean> cir) {

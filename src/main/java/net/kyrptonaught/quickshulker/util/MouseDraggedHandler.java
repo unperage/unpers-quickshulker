@@ -250,10 +250,13 @@ public class MouseDraggedHandler {
     }
 
     public static void beforeDrawForeground(AbstractContainerScreen<?> screen, GuiGraphics context, int mouseX, int mouseY) {
-        AbstractContainerMenu handler = screen.getMenu();
-        for (Slot slot : handler.slots) {
-            if (DRAGGED_SLOTS.contains(slot)) {
-                context.fill(slot.x, slot.y, slot.x + 16, slot.y + 16, 0x80FFFFFF);
+        // 没有拖拽时完全不遍历槽位（此前每帧对全部槽位做一次 Set 查询）
+        if (!DRAGGED_SLOTS.isEmpty()) {
+            AbstractContainerMenu handler = screen.getMenu();
+            for (Slot slot : handler.slots) {
+                if (DRAGGED_SLOTS.contains(slot)) {
+                    context.fill(slot.x, slot.y, slot.x + 16, slot.y + 16, 0x80FFFFFF);
+                }
             }
         }
         beforeKeyDragged(screen);
@@ -269,6 +272,12 @@ public class MouseDraggedHandler {
 
     public static void beforeKeyDragged(AbstractContainerScreen<?> screen) {
         if (!QuickShulkerMod.getConfig().supportsMouseDragged) return;
+        // 先看悬停槽位：指针不在槽位上时连快捷键状态都不用查（省掉每帧的原生键盘查询）
+        Slot slot = ((AbstractContainerScreenInvoker) screen).QS$getHoveredSlot();
+        if (slot == null) {
+            KEY_DRAGGED_SLOTS.clear();
+            return;
+        }
         Minecraft client = Minecraft.getInstance();
         if (client == null || client.player == null) return;
         net.kyrptonaught.quickshulker.config.ConfigOptions config = QuickShulkerMod.getConfig();
@@ -283,8 +292,7 @@ public class MouseDraggedHandler {
             KEY_DRAGGED_SLOTS.clear();
             return;
         }
-        Slot slot = ((AbstractContainerScreenInvoker) screen).QS$getHoveredSlot();
-        if (slot == null || KEY_DRAGGED_SLOTS.contains(slot)) return;
+        if (KEY_DRAGGED_SLOTS.contains(slot)) return;
         if (KeyBundleActions.tryBundleClick(screen, slot)) KEY_DRAGGED_SLOTS.add(slot);
     }
 }

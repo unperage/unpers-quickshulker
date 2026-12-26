@@ -106,6 +106,21 @@ public abstract class ScreenMixin {
     @Inject(method = "keyPressed", at = @At("HEAD"), cancellable = true)
     //#if MC >= 1.21.10
     private void QS$keyPressed(KeyEvent input, CallbackInfoReturnable<Boolean> cir) {
+        // 键盘快捷键（快捷键1 / 快捷键2 绑定为键盘键时）也触发存取：发与右键相同的 secondary 点击
+        //#if MC >= 26.3
+        //$$ boolean shortcutKeyDown = net.kyrptonaught.quickshulker.client.KeybindManager.openItem().matches(input.input(), InputConstants.Type.KEYBOARD) || net.kyrptonaught.quickshulker.client.KeybindManager.shortcut2().matches(input.input(), InputConstants.Type.KEYBOARD);
+        //#elseif MC >= 1.21.10
+        boolean shortcutKeyDown = net.kyrptonaught.quickshulker.client.KeybindManager.openItem().matches(input.input(), InputConstants.Type.KEYSYM) || net.kyrptonaught.quickshulker.client.KeybindManager.shortcut2().matches(input.input(), InputConstants.Type.KEYSYM);
+        //#else
+        //$$ boolean shortcutKeyDown = false;
+        //#endif
+        //#if MC >= 1.21.10
+        if (shortcutKeyDown && net.kyrptonaught.quickshulker.util.KeyBundleActions.tryBundleClick((AbstractContainerScreen<?>) (Object) this, this.hoveredSlot)) {
+            cir.setReturnValue(true);
+            return;
+        }
+        //#endif
+        // 存取未命中：继续原来的「悬停快捷键打开容器」逻辑
         if (QuickShulkerMod.getConfig().keybingInInv) {
             //#if MC >= 26.3
             //$$ if (QuickShulkerModClient.getKeybinding().matches(input.input(), InputConstants.Type.KEYBOARD)) {
@@ -121,19 +136,6 @@ public abstract class ScreenMixin {
                     cir.setReturnValue(true);
             }
         }
-        // 键盘快捷键（快捷键1 / 快捷键2 绑定为键盘键时）也触发存取：发与右键相同的 secondary 点击
-        //#if MC >= 26.3
-        //$$ boolean shortcutKeyDown = net.kyrptonaught.quickshulker.client.KeybindManager.openItem().matches(input.input(), InputConstants.Type.KEYBOARD) || net.kyrptonaught.quickshulker.client.KeybindManager.shortcut2().matches(input.input(), InputConstants.Type.KEYBOARD);
-        //#elseif MC >= 1.21.10
-        boolean shortcutKeyDown = net.kyrptonaught.quickshulker.client.KeybindManager.openItem().matches(input.input(), InputConstants.Type.KEYSYM) || net.kyrptonaught.quickshulker.client.KeybindManager.shortcut2().matches(input.input(), InputConstants.Type.KEYSYM);
-        //#else
-        //$$ boolean shortcutKeyDown = false;
-        //#endif
-        //#if MC >= 1.21.10
-        if (shortcutKeyDown && net.kyrptonaught.quickshulker.util.KeyBundleActions.tryBundleClick((AbstractContainerScreen<?>) (Object) this, this.hoveredSlot)) {
-            cir.setReturnValue(true);
-        }
-        //#endif
     }
 
     @Inject(method = "mouseClicked", at = @At("HEAD"), cancellable = true)
