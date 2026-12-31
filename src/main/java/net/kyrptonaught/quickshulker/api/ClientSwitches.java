@@ -56,6 +56,7 @@ public final class ClientSwitches {
     public static final int FURNACE_MINECART = 25;
     // 额外容器（第四批）
     public static final int CRAFTER = 26;
+    public static final int COMPOSTER = 27;
 
     /** 以玩家 UUID 为键的服务器端副本；登出时在 DISCONNECT 中清除。 */
     private static final Map<UUID, boolean[]> SWITCHES = new ConcurrentHashMap<>();
@@ -128,6 +129,7 @@ public final class ClientSwitches {
             case "minecraft:armor_stand" -> ARMOR_STAND;
             case "minecraft:furnace_minecart" -> FURNACE_MINECART;
             case "minecraft:crafter" -> CRAFTER;
+            case "minecraft:composter" -> COMPOSTER;
             default -> -1;
         };
     }

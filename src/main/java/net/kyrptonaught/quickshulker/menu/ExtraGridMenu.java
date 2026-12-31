@@ -145,37 +145,6 @@
 //$$         return result;
 //$$     }
 //$$
-//$$     /** 未注册格的占位槽：永远显示屏障图标，不可拿取/放入/被 Shift 移动。 */
-//$$     private static final class BarrierSlot extends Slot {
-//$$         BarrierSlot(int x, int y) {
-//$$             super(new net.minecraft.world.SimpleContainer(1), 0, x, y);
-//$$         }
-//$$
-//$$         @Override
-//$$         public ItemStack getItem() {
-//$$             return new ItemStack(net.minecraft.world.item.Items.BARRIER);
-//$$         }
-//$$
-//$$         @Override
-//$$         public boolean hasItem() {
-//$$             return true;
-//$$         }
-//$$
-//$$         @Override
-//$$         public boolean mayPickup(Player player) {
-//$$             return false;
-//$$         }
-//$$
-//$$         @Override
-//$$         public boolean mayPlace(ItemStack stack) {
-//$$             return false;
-//$$         }
-//$$
-//$$         @Override
-//$$         public void set(ItemStack stack) {
-//$$         }
-//$$     }
-//$$
 //$$     /** 盔甲架装备槽：重写 getNoItemIcon() 让原版界面在空槽上画装备占位图标。 */
 //$$     private static final class ArmorStandSlot extends Slot {
 //$$         private final Identifier icon;

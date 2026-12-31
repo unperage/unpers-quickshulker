@@ -144,6 +144,10 @@ public class QuickShulkerModClient implements ClientModInitializer {
         //$$ net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents.DISCONNECT.register(
         //$$         (handler, client) -> ItemJukeboxSoundPlayer.stopAll());
         //#endif
+        //#if MC >= 26.3
+        //$$ // 第四批：堆肥桶界面
+        //$$ ComposterScreen.register();
+        //#endif
         KeybindManager.refresh();
         // 客户端命令（本地执行，不发给服务端）：/uqs client ... 与彩蛋 /uqs UnperGG 共用同一棵 /uqs 树，只在这里注册一次
         UqsClientCommand.register();

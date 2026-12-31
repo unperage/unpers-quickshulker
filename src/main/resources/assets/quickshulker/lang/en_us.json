@@ -114,5 +114,6 @@
   "key.quickshulker.config.quickDecoratedPot": "Decorated Pot",
   "key.quickshulker.config.quickArmorStand": "Armor Stand",
   "key.quickshulker.config.quickFurnaceMinecart": "Powered Minecart",
-  "key.quickshulker.config.quickCrafter": "Crafter"
+  "key.quickshulker.config.quickCrafter": "Crafter",
+  "key.quickshulker.config.quickComposter": "Composter"
 }

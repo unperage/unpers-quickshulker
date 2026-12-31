@@ -47,6 +47,12 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 //$$ import net.minecraft.world.item.BlockItem;
 //$$ import net.minecraft.world.item.Items;
 //#endif
+//#if MC >= 26.3
+//$$ import net.kyrptonaught.quickshulker.api.ComposterInventory;
+//$$ import net.kyrptonaught.quickshulker.menu.ComposterMenu;
+//$$ import net.kyrptonaught.quickshulker.menu.ComposterTypes;
+//$$ import net.minecraft.server.level.ServerLevel;
+//#endif
 
 import java.util.function.BooleanSupplier;
 import java.util.function.Function;
@@ -109,6 +115,10 @@ public final class ExtraContainers {
         //$$ // 第三批自建菜单类型必须在 mod 初始化阶段就注册进 BuiltInRegistries.MENU（不能等到第一次打开界面，否则注册表同步/冻结时还没有它们）
         //$$ net.kyrptonaught.quickshulker.menu.ExtraGridTypes.init();
         //$$ registerCrafter(options);
+        //#endif
+        //#if MC >= 26.3
+        //$$ ComposterTypes.init();
+        //$$ registerComposter(options);
         //#endif
     }
 
@@ -268,6 +278,26 @@ public final class ExtraContainers {
     //$$ }
     //#endif
 
+    //#if MC >= 26.3
+    //$$ /** 第四批：堆肥桶（仅 26.3+：可堆肥判定走 26.3 的数据驱动 compostable 组件）。 */
+    //$$ private static void registerComposter(ConfigOptions options) {
+    //$$     new QuickOpenableRegistry.Builder()
+    //$$             .setItemInstance(Items.COMPOSTER)
+    //$$             .canOpen(() -> options.quickComposter)
+    //$$             .creativeOnly()
+    //$$             .supportsBundleing(false)
+    //$$             .setOpenAction((player, stack) -> {
+    //$$                 if (!(player instanceof ServerPlayer sp) || !sp.isCreative()) return;
+    //$$                 sp.openMenu(new SimpleMenuProvider((syncId, inv, p) -> {
+    //$$                     ServerLevel level = sp.level();
+    //$$                     ComposterInventory composter = new ComposterInventory(stack, level, sp, () -> syncBack(sp));
+    //$$                     return new ComposterMenu(ComposterTypes.COMPOSTER, syncId, inv, composter, composter);
+    //$$                 }, stack.getHoverName()));
+    //$$             })
+    //$$             .register();
+    //$$ }
+    //#endif
+
     /**
      * 实体容器的空实体实例（不加入世界）：按物品 id 取同名的实体类型（hopper_minecart / chest_minecart / *_chest_boat / bamboo_chest_raft），
      * 26.x 的实体包是 world.entity.vehicle.minecart / world.entity.vehicle.boat。旧版本没有这批容器，返回 null。
@@ -317,6 +347,10 @@ public final class ExtraContainers {
         //$$ group.addConfigItem(ModConfigMenu.live(new BooleanItem(Component.translatable("key.quickshulker.config.quickFurnaceMinecart"), options.quickFurnaceMinecart, true), value -> options.quickFurnaceMinecart = value).setToolTip(tip));
         //$$ // 第四批：合成器
         //$$ group.addConfigItem(ModConfigMenu.live(new BooleanItem(Component.translatable("key.quickshulker.config.quickCrafter"), options.quickCrafter, true), value -> options.quickCrafter = value).setToolTip(tip));
+        //#endif
+        //#if MC >= 26.3
+        //$$ // 第四批：堆肥桶
+        //$$ group.addConfigItem(ModConfigMenu.live(new BooleanItem(Component.translatable("key.quickshulker.config.quickComposter"), options.quickComposter, true), value -> options.quickComposter = value).setToolTip(tip));
         //#endif
     }
 }

@@ -56,6 +56,11 @@ final class QuickShulkerBootstrap {
         //$$ net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents.END_SERVER_TICK.register(
         //$$         net.kyrptonaught.quickshulker.util.ItemJukeboxPlayer::tick);
         //#endif
+        //#if MC >= 26.3
+        //$$ // 堆肥桶物品的 20gt 到期表
+        //$$ net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents.END_SERVER_TICK.register(
+        //$$         net.kyrptonaught.quickshulker.util.ComposterTimers::tick);
+        //#endif
         ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> {
             ClientSwitches.clear(handler.player);
             net.kyrptonaught.quickshulker.api.UsingSound.clear(handler.player);

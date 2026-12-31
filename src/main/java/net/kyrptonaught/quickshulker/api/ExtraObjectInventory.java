@@ -139,7 +139,7 @@
 //$$             case LECTERN -> s.is(ItemTags.LECTERN_BOOKS) && s.getCount() == 1;
 //$$             case JUKEBOX -> s.get(DataComponents.JUKEBOX_PLAYABLE) != null && s.getCount() == 1;
 //$$             case POT -> s.getCount() == 1;
-//$$             case FURNACE_MINECART -> !s.isEmpty();
+//$$             case FURNACE_MINECART -> s.is(ItemTags.FURNACE_MINECART_FUEL);
 //$$             case ARMOR_STAND -> s.getCount() == 1 && (slot >= 4 || ((ArmorStand) target).getEquipmentSlotForItem(s) == STAND_SLOTS[slot]);
 //$$         };
 //$$     }
