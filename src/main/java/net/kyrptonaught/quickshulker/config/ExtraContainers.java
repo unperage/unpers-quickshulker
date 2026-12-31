@@ -217,7 +217,9 @@ public final class ExtraContainers {
     //$$                     }
     //$$                     net.kyrptonaught.quickshulker.menu.ExtraGridLayout layout = net.kyrptonaught.quickshulker.menu.ExtraGridLayout.forKind(kind);
     //$$                     // 菜单容量与布局的真实槽位数一致：ExtraObjectInventory 装载前 layout.slotCount() 格（展示架实测 3、雕纹书架 6、单格对象 1、盔甲架 6），写回也只遍历这些真实槽位
-    //$$                     Container container = new net.kyrptonaught.quickshulker.api.ExtraObjectInventory(layout.slotCount(), stack, target, kind, reg, () -> syncBack(sp));
+    //$$                     net.kyrptonaught.quickshulker.api.ExtraObjectInventory owned = new net.kyrptonaught.quickshulker.api.ExtraObjectInventory(layout.slotCount(), stack, target, kind, reg, () -> syncBack(sp));
+//$$                     { net.minecraft.world.phys.Vec3 look = p.getLookAngle(); double hl = Math.sqrt(look.x * look.x + look.z * look.z); if (hl > 1.0E-4D) { owned.pushX = look.x / hl; owned.pushZ = look.z / hl; } }
+//$$                     Container container = owned;
     //$$                     return new net.kyrptonaught.quickshulker.menu.ExtraGridMenu(net.kyrptonaught.quickshulker.menu.ExtraGridTypes.typeFor(layout), syncId, inv, container, layout);
     //$$                 }, stack.getHoverName()));
     //$$             })

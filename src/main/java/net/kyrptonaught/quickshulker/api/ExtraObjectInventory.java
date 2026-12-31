@@ -32,7 +32,7 @@
 //$$     public enum Kind {SHELF, CHISELED, LECTERN, JUKEBOX, POT, ARMOR_STAND, FURNACE_MINECART}
 //$$     public static final EquipmentSlot[] STAND_SLOTS = {EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET, EquipmentSlot.OFFHAND, EquipmentSlot.MAINHAND};
 //$$     private final ItemStack stack; private final Object target; private final Kind kind; private final int realSize;
-//$$     private final RegistryAccess registries; private final Runnable afterSave; private boolean loading = true; private boolean consuming = false;
+//$$     private final RegistryAccess registries; private final Runnable afterSave; private boolean loading = true; private boolean consuming = false; public double pushX = 0.0D; public double pushZ = 0.0D;
 //$$
 //$$     public ExtraObjectInventory(int menuSize, ItemStack stack, Object target, Kind kind, RegistryAccess registries, Runnable afterSave) {
 //$$         super(menuSize);
@@ -99,7 +99,7 @@
 //$$                 TagValueOutput out = TagValueOutput.createWithContext(ProblemReporter.DISCARDING, registries);
 //$$                 ve.saveWithoutId(out);
 //$$                 CompoundTag full = out.buildResult(), clean = new CompoundTag();
-//$$                 Tag fuelTag = full.get("Fuel"); if (fuelTag != null) clean.put("Fuel", fuelTag.copy());
+//$$                 Tag fuelTag = full.get("Fuel"); if (fuelTag != null) { clean.put("Fuel", fuelTag.copy()); clean.putDouble("PushX", pushX); clean.putDouble("PushZ", pushZ); }
 //$$                 stack.set(DataComponents.ENTITY_DATA, TypedEntityData.of(ve.getType(), clean));
 //$$             } else if (kind == Kind.ARMOR_STAND) {
 //$$                 ArmorStand stand = (ArmorStand) target;
