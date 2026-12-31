@@ -59,8 +59,15 @@
 //$$             Identifier icon = layout.isArmor() ? armorIcon(i) : null;
 //$$             addSlot(icon == null ? new Slot(container, i, x, y) : new ArmorStandSlot(container, i, x, y, icon));
 //$$         }
-//$$         // 原版玩家背包：3 行 × 9 列
-//$$         for (int row = 0; row < PLAYER_INV_ROWS; row++) {
+//$$         // 未注册的虚拟格（27 格中没被 layout 使用的）：放一个只读屏障占位槽，显示屏障图标；不可拿取、不可放入、不参与 Shift 移动。
+//$$         boolean[][] used = new boolean[GRID_ROWS][GRID_COLUMNS];
+//$$         for (int i = 0; i < this.containerSlots; i++) used[layout.row(i)][layout.column(i)] = true;
+//$$         for (int row = 0; row < GRID_ROWS; row++) {
+//$$             for (int col = 0; col < GRID_COLUMNS; col++) {
+//$$                 if (!used[row][col]) addSlot(new BarrierSlot(GRID_X + col * SLOT_SIZE, GRID_Y + row * SLOT_SIZE));
+//$$             }
+//$$         }
+//$$         // 原版玩家背包：3 行 × 9 列//$$         for (int row = 0; row < PLAYER_INV_ROWS; row++) {
 //$$             for (int col = 0; col < COLUMNS; col++) {
 //$$                 addSlot(new Slot(playerInventory, col + row * COLUMNS + COLUMNS, GRID_X + col * SLOT_SIZE, PLAYER_INV_Y + row * SLOT_SIZE));
 //$$             }
@@ -104,6 +111,7 @@
 //$$     public ItemStack quickMoveStack(Player player, int index) {
 //$$         ItemStack result = ItemStack.EMPTY;
 //$$         Slot slot = this.slots.get(index);
+//$$         if (slot instanceof BarrierSlot) return ItemStack.EMPTY;
 //$$         if (slot != null && slot.hasItem()) {
 //$$             ItemStack stack = slot.getItem();
 //$$             result = stack.copy();
@@ -134,6 +142,37 @@
 //$$             }
 //$$         }
 //$$         return result;
+//$$     }
+//$$
+//$$     /** 未注册格的占位槽：永远显示屏障图标，不可拿取/放入/被 Shift 移动。 */
+//$$     private static final class BarrierSlot extends Slot {
+//$$         BarrierSlot(int x, int y) {
+//$$             super(new net.minecraft.world.SimpleContainer(1), 0, x, y);
+//$$         }
+//$$
+//$$         @Override
+//$$         public ItemStack getItem() {
+//$$             return new ItemStack(net.minecraft.world.item.Items.BARRIER);
+//$$         }
+//$$
+//$$         @Override
+//$$         public boolean hasItem() {
+//$$             return true;
+//$$         }
+//$$
+//$$         @Override
+//$$         public boolean mayPickup(Player player) {
+//$$             return false;
+//$$         }
+//$$
+//$$         @Override
+//$$         public boolean mayPlace(ItemStack stack) {
+//$$             return false;
+//$$         }
+//$$
+//$$         @Override
+//$$         public void set(ItemStack stack) {
+//$$         }
 //$$     }
 //$$
 //$$     /** 盔甲架装备槽：重写 getNoItemIcon() 让原版界面在空槽上画装备占位图标。 */
