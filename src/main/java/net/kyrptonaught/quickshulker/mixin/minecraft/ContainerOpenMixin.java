@@ -31,8 +31,7 @@ public class ContainerOpenMixin {
     @Inject(method = "doCloseContainer()V", at = @At("TAIL"))
     private void onCloseContainerTail(CallbackInfo ci) {
         ServerPlayer player = (ServerPlayer) (Object) this;
-        NestedMenus.trace(player, "close TAIL");
-        if (player.hasDisconnected() || !NestedMenus.enabled()) {
+        if (player.hasDisconnected()) {
             NestedMenus.clear(player);
             return;
         }

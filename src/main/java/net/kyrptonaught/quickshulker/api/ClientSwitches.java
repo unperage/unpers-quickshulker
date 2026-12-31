@@ -10,7 +10,6 @@ import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
-import java.util.WeakHashMap;
 
 /**
  * Per-player copy of the client's own "enabled items" switches, sent on join and after every change.
@@ -58,7 +57,8 @@ public final class ClientSwitches {
     // 额外容器（第四批）
     public static final int CRAFTER = 26;
 
-    private static final Map<ServerPlayer, boolean[]> SWITCHES = new WeakHashMap<>();
+    /** 以玩家 UUID 为键的服务器端副本；登出时在 DISCONNECT 中清除。 */
+    private static final Map<UUID, boolean[]> SWITCHES = new ConcurrentHashMap<>();
 
     /**
      * Players whose client is this branch - known because only this branch's client sends the switches packet on
@@ -71,12 +71,12 @@ public final class ClientSwitches {
     }
 
     public static void update(ServerPlayer player, boolean[] values) {
-        SWITCHES.put(player, values.clone());
+        SWITCHES.put(player.getUUID(), values.clone());
         BRANCH_CLIENTS.add(player.getUUID());
     }
 
     public static void clear(ServerPlayer player) {
-        SWITCHES.remove(player);
+        SWITCHES.remove(player.getUUID());
         BRANCH_CLIENTS.remove(player.getUUID());
     }
 
@@ -87,7 +87,7 @@ public final class ClientSwitches {
 
     /** True when this player's client has the given switch on, or when the client never reported. */
     public static boolean allows(ServerPlayer player, int switchIndex) {
-        boolean[] values = SWITCHES.get(player);
+        boolean[] values = SWITCHES.get(player.getUUID());
         if (values == null || switchIndex < 0 || switchIndex >= values.length) return true;
         return values[switchIndex];
     }
@@ -131,8 +131,6 @@ public final class ClientSwitches {
             default -> -1;
         };
     }
-
-    private static final Map<UUID, String> LAST_SEEN = new WeakHashMap<>();
 
     /** Convenience for tests and diagnostics. */
     public static boolean allowsItem(ServerPlayer player, String itemId) {

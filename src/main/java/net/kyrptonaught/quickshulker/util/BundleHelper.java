@@ -25,17 +25,10 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 public class BundleHelper {
 
-    /** TEMPORARY: tracing while the "put back" behaviour is being chased. */
-    public static final boolean DEBUG = false;
-
-    private static void dbg(String message) {
-        if (DEBUG) System.out.println("[QS-DRAG] t=" + System.currentTimeMillis() + " " + message);
-    }
-
     public static boolean shouldAttemptBundle(Player player, ClickAction clickType, ItemStack hostStack, ItemStack insertStack, boolean enabledInConfig) {
         if (!enabledInConfig || clickType != ClickAction.SECONDARY || !Util.isOpenableItem(hostStack) || !isAcceptedInsertItem(insertStack)) return false;
         // 这里不再构造容器视图：只问注册数据是否声明支持 bundle（上游每次点击都 new 一个 27 格 ItemStackInventory 只为判空）
-        net.kyrptonaught.quickshulker.api.QuickShulkerData data = net.kyrptonaught.quickshulker.api.QuickOpenableRegistry.getQuickie(hostStack.getItem());
+        QuickShulkerData data = QuickOpenableRegistry.getQuickie(hostStack.getItem());
         return data != null && data.supportsBundleing;
     }
 
@@ -56,7 +49,7 @@ public class BundleHelper {
 
     private static boolean isAcceptedTransferItem(Player player, ItemStack insertStack) {
         if (!ShulkerUtils.isShulkerItem(insertStack) || insertStack.getCount() != 1) return false;
-        net.kyrptonaught.quickshulker.api.QuickShulkerData data = net.kyrptonaught.quickshulker.api.QuickOpenableRegistry.getQuickie(insertStack.getItem());
+        QuickShulkerData data = QuickOpenableRegistry.getQuickie(insertStack.getItem());
         return data != null && data.supportsBundleing;
     }
 
@@ -86,18 +79,12 @@ public class BundleHelper {
         }
         ItemStack output = unbundleItem(inv, unbundleSlot, player);
         if (output != null) {
-            if (DEBUG) {
-                dbg("unbundle EXEC slot=" + unbundleSlot.index + " item=" + output.getCount() + "x" + output.getItem());
-            }
             unbundleSlot.setByPlayer(output);
             cir.setReturnValue(true);
         }
         else {
             // Nothing came out: the shulker is empty or the slot refused it. This click was ours, so
             // mark it handled - otherwise vanilla runs and drops the carried box into the slot.
-            if (DEBUG) {
-                dbg("unbundle REFUSED slot=" + unbundleSlot.index + " (container dry or slot rejected)");
-            }
             if (cir != null) {
                 cir.setReturnValue(true);
             }
@@ -141,22 +128,6 @@ public class BundleHelper {
         }
         return null;
     }
-
-//    private static ItemStack bundleItem(PlayerEntity player, ItemStack hostStack, ItemStack insertStack) {
-//        Inventory bundlingInv = Util.getQuickItemInventory(player, hostStack);
-//        QuickShulkerData qsdata = QuickOpenableRegistry.getQuickie(hostStack.getItem());
-//        if (bundlingInv != null && qsdata.canBundleInsertItem(player, bundlingInv, hostStack, insertStack)) {
-//            try (Transaction transaction = Transaction.openOuter()) {
-//                long amount = InventoryStorage.of(bundlingInv, null).insert(ItemVariant.of(insertStack), insertStack.getCount(), transaction);
-//                if (amount == 0) return null;
-//                transaction.commit();
-//                insertStack.decrement((int) amount);
-//                bundlingInv.onClose(player);
-//                return insertStack;
-//            }
-//        }
-//        return null;
-//    }
 
     private static ItemStack bundleItem(Player player, ItemStack hostStack, ItemStack insertStack, Container bundlingInv) {
         int amount = insertIntoInv(bundlingInv, player, hostStack, insertStack);

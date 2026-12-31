@@ -38,9 +38,6 @@ public class Util {
      * slot, and the used-slot marker stores that menu slot, so closing and the "item vanished" guard keep
      * working the same way they do for the inventory path.
      */
-    /** TEMPORARY: guard tracing is on by default while the container-drop issue is being chased. */
-    private static final boolean DEBUG_GUARD = false;
-
     public static void openItemFromMenuSlot(Player player, int menuSlotIndex, boolean nest, boolean fromScreen) {
         if (menuSlotIndex < 0 || menuSlotIndex >= player.containerMenu.slots.size()) {
             return;
@@ -75,9 +72,6 @@ public class Util {
                 return;
             }
             if (!ClientSwitches.allowsItem(serverPlayer, stack.getItem())) {
-                if (DEBUG_GUARD) {
-                    System.out.println("[QS-GUARD] server denied by client switches: " + itemId);
-                }
                 return;
             }
         }
@@ -125,11 +119,6 @@ public class Util {
     }
 
     public static void openItem(Player player, int invSlot, int playerInvIndex, boolean nest, boolean fromScreen) {
-        if (DEBUG_GUARD) {
-            System.out.println("[QS-GUARD] server Util.openItem ENTER invSlot=" + invSlot
-                    + " playerInvIndex=" + playerInvIndex + " nest=" + nest + " fromScreen=" + fromScreen
-                    + " menu=" + player.containerMenu.getClass().getSimpleName());
-        }
         if (playerInvIndex == ((ItemInventoryContainer) player.containerMenu).QS$getUsedSlotInPlayerInv()) {
             ((ServerPlayer) player).closeContainer();
             OpenInventoryPacket.send((ServerPlayer) player);
@@ -143,15 +132,9 @@ public class Util {
             // 一次 getKey/toString 供两项校验共用（高频打开时不再重复分配标识符字符串）
             String itemId = net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(stack.getItem()).toString();
             if (!ServerRules.isAllowed(itemId)) {
-                if (DEBUG_GUARD) {
-                    System.out.println("[QS-GUARD] server denied by /qs rules: " + stack.getItem());
-                }
                 return;
             }
             if (!ClientSwitches.allowsItem(serverPlayer, stack.getItem())) {
-                if (DEBUG_GUARD) {
-                    System.out.println("[QS-GUARD] server denied by client switches: " + itemId);
-                }
                 return;
             }
         }
@@ -159,11 +142,6 @@ public class Util {
         // server. The server's say comes from /uqs (ServerRules) and nothing else - reading getQuickie() here made the
         // server obey its own copy of the client's switches, which is why a client-disabled item still opened.
         QuickShulkerData qsData = QuickOpenableRegistry.getQuickieRaw(stack.getItem());
-        if (DEBUG_GUARD) {
-            System.out.println("[QS-GUARD] server Util.openItem stack=" + stack.getItem()
-                    + " count=" + stack.getCount() + " qsData=" + (qsData == null ? "NULL(unregistered)" : "present")
-                    + " serverAllowed=" + ServerRules.isAllowed(stack));
-        }
         if (qsData != null) {
             // 仅创造模式可用的容器（额外容器）：生存模式直接拒绝打开（不能继续去标记菜单与挂监听器）
             if (qsData.creativeOnly && !player.isCreative()) {
@@ -191,20 +169,9 @@ public class Util {
 
     public static Boolean isOpenableItem(ItemStack stack) {
         QuickShulkerData qsdata = QuickOpenableRegistry.getQuickie(stack.getItem());
-        if (qsdata == null) {
-            if (DEBUG_GUARD) {
-                System.out.println("[QS-GUARD] isOpenableItem " + stack.getItem()
-                        + " -> FALSE (not registered, disabled, or unsupported menu)");
-            }
-            return false;
-        }
+        if (qsdata == null) return false;
         // 硬编码规则：只有单个物品的堆叠才能快捷打开（1 件，不可配置、不可用命令放宽）
-        boolean result = stack.getCount() == 1;
-        if (DEBUG_GUARD) {
-            System.out.println("[QS-GUARD] isOpenableItem " + stack.getItem()
-                    + " count=" + stack.getCount() + " -> " + result);
-        }
-        return result;
+        return stack.getCount() == 1;
     }
 
     /**
@@ -338,13 +305,6 @@ public class Util {
             public void isValid() {
                 ItemStack stackInSlot = player.getInventory().getItem(slotID);
                 if (stackInSlot.isEmpty() || !areItemsEqual(stack, stackInSlot)) {
-                    if (DEBUG_GUARD) {
-                        System.out.println("[QS-GUARD] force close (inventory) slot=" + slotID
-                                + " opened=" + stack.getItem().getDescriptionId() + "x" + stack.getCount()
-                                + " now=" + (stackInSlot.isEmpty() ? "empty" : stackInSlot.getItem().getDescriptionId() + "x" + stackInSlot.getCount())
-                                + " sameItem=" + ItemStack.isSameItem(stack, stackInSlot)
-                                + " matches=" + ItemStack.matches(stack, stackInSlot));
-                    }
                     ((ServerPlayer) player).closeContainer();
                 }
             }

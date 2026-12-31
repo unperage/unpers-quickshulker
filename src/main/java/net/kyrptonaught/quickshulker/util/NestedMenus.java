@@ -3,7 +3,6 @@
 
 package net.kyrptonaught.quickshulker.util;
 
-import net.kyrptonaught.quickshulker.QuickShulkerMod;
 import net.kyrptonaught.quickshulker.network.OpenInventoryPacket;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
@@ -38,17 +37,15 @@ public final class NestedMenus {
     private NestedMenus() {
     }
 
+    private enum Kind {INVENTORY, CHEST, SHULKER}
+
     /** What sat underneath the container that is open right now. */
     private static final class Frame {
-        static final int KIND_INVENTORY = 0;
-        static final int KIND_CHEST = 1;
-        static final int KIND_SHULKER = 2;
-
-        final int kind;
+        final Kind kind;
         final Container container;
         final int rows;
 
-        Frame(int kind, Container container, int rows) {
+        Frame(Kind kind, Container container, int rows) {
             this.kind = kind;
             this.container = container;
             this.rows = rows;
@@ -59,11 +56,6 @@ public final class NestedMenus {
     private static final Set<ServerPlayer> RESTORING = Collections.newSetFromMap(new WeakHashMap<>());
     private static final Set<ServerPlayer> OPENING = Collections.newSetFromMap(new WeakHashMap<>());
     private static final int MAX_DEPTH = 16;
-
-    public static boolean enabled() {
-        // The switch lives on the client and travels with each open request; the server never reads it.
-        return true;
-    }
 
     public static boolean isRestoring(ServerPlayer player) {
         return RESTORING.contains(player);
@@ -87,89 +79,60 @@ public final class NestedMenus {
     }
 
     private static void push(ServerPlayer player, Frame frame) {
-        if (!enabled() || isRestoring(player)) return;
+        if (isRestoring(player)) return;
         Deque<Frame> stack = STACKS.computeIfAbsent(player, key -> new ArrayDeque<>());
         stack.push(frame);
         while (stack.size() > MAX_DEPTH) stack.removeLast();
+    }
+
+    private static void pushInventory(ServerPlayer player) {
+        push(player, new Frame(Kind.INVENTORY, null, 0));
+    }
+
+    /** Records a real container menu (chest or shulker box); returns false for anything else. */
+    private static boolean pushContainerMenu(ServerPlayer player, AbstractContainerMenu menu) {
+        if (menu instanceof ChestMenu chest && chest.getContainer() != null) {
+            push(player, new Frame(Kind.CHEST, chest.getContainer(), chest.getRowCount()));
+            return true;
+        }
+        if (menu instanceof ShulkerBoxMenu) {
+            Container container = containerOf(menu);
+            if (container != null) {
+                push(player, new Frame(Kind.SHULKER, container, 3));
+                return true;
+            }
+        }
+        return false;
     }
 
     /**
      * Called right before a container is quick-opened: records whatever the player is looking at now, so it can
      * come back once the new container is closed.
      *
-     * @param nest       the client's "remember containers" setting. It is the only switch for the whole feature:
-     *                   when it is off nothing is recorded on any path, so closing the container lands the player
-     *                   back in the world - exactly like a vanilla container. It used to be consulted only for the
-     *                   world path, which left the memory working whenever the container was opened from the
-     *                   inventory or from another container, i.e. the option looked dead.
+     * @param nest       the client's "remember containers" setting; off means nothing is recorded on any path
      * @param fromScreen whether the request came from an open screen (inventory, creative inventory, another
      *                   container) instead of from the world. Only decides which level is recorded.
      */
     public static void captureCurrent(ServerPlayer player, boolean nest, boolean fromScreen) {
-        if (isRestoring(player)) {
-            debug(player, "capture skipped restoring");
-            return;
-        }
+        if (isRestoring(player)) return;
         if (!nest) {
-            // Memory switched off. Drop anything an earlier switch-on (or a legacy client, which cannot report the
-            // setting at all) left on the stack, so a stale chain cannot unwind behind the player's back.
-            debug(player, "capture disabled nest=false, dropped depth=" + depth(player));
+            // Memory switched off: drop anything an earlier switch-on left on the stack.
             clear(player);
             return;
         }
         AbstractContainerMenu menu = player.containerMenu;
         if (fromScreen) {
-            // Only the two container types this class can actually rebuild are worth recording. Anything else
-            // (crafting table, anvil, the player inventory itself) has no matching Frame kind, and recording it as
-            // KIND_INVENTORY made closing a shulker opened from a crafting table reopen the inventory instead of
-            // simply returning to the world - which also threw away the cursor position captured for that screen.
-            if (menu instanceof ChestMenu chest && chest.getContainer() != null) {
-                push(player, new Frame(Frame.KIND_CHEST, chest.getContainer(), chest.getRowCount()));
-                debug(player, "capture(fromScreen) chest rows=" + chest.getRowCount() + " depth=" + depth(player));
-                return;
-            }
-            if (menu instanceof ShulkerBoxMenu) {
-                Container container = containerOf(menu);
-                if (container != null) {
-                    push(player, new Frame(Frame.KIND_SHULKER, container, 3));
-                    debug(player, "capture(fromScreen) shulker size=" + container.getContainerSize() + " depth=" + depth(player));
-                    return;
-                }
-            }
-            if (menu instanceof InventoryMenu) {
-                push(player, new Frame(Frame.KIND_INVENTORY, null, 0));
-                debug(player, "capture(fromScreen) inventory depth=" + depth(player));
-                return;
-            }
-            debug(player, "capture(fromScreen) skipped, unsupported menu=" + menu.getClass().getSimpleName());
+            if (pushContainerMenu(player, menu)) return;
+            // Anything other than the two container kinds rebuilding is skipped: the player inventory itself
+            // is the one screen that should come back after closing the container.
+            if (menu instanceof InventoryMenu) pushInventory(player);
             return;
         }
-        // Opened from the world with the item in hand (nest is already known to be on here). The server's menu is
-        // the player's plain InventoryMenu at this point - that is the default menu a walking player has, not a
-        // screen they were looking at. Recording it as the level underneath would make closing a hand-opened
-        // container reopen the inventory instead of simply returning to the world, which is the single most common
-        // case and must stay vanilla.
-        if (menu instanceof InventoryMenu) {
-            debug(player, "capture skipped, opened from world (menu=InventoryMenu)");
-            return;
-        }
-        if (menu instanceof ChestMenu chest && chest.getContainer() != null) {
-            push(player, new Frame(Frame.KIND_CHEST, chest.getContainer(), chest.getRowCount()));
-            debug(player, "capture chest rows=" + chest.getRowCount() + " depth=" + depth(player));
-            return;
-        }
-        // A quick-opened shulker is a ShulkerBoxMenu, not a ChestMenu: it has to be recognised or the level
-        // underneath it would be recorded as "player inventory" and closing would skip it.
-        if (menu instanceof ShulkerBoxMenu) {
-            Container container = containerOf(menu);
-            if (container != null) {
-                push(player, new Frame(Frame.KIND_SHULKER, container, 3));
-                debug(player, "capture shulker size=" + container.getContainerSize() + " depth=" + depth(player));
-                return;
-            }
-        }
-        push(player, new Frame(Frame.KIND_INVENTORY, null, 0));
-        debug(player, "capture inventory menu=" + menu.getClass().getSimpleName() + " depth=" + depth(player));
+        // Opened from the world: the plain InventoryMenu is the default menu of a walking player, not a screen
+        // they were looking at, so closing must land back in the world.
+        if (menu instanceof InventoryMenu) return;
+        if (pushContainerMenu(player, menu)) return;
+        pushInventory(player);
     }
 
     /** First non-player container backing this menu's slots, or null when there is none. */
@@ -182,26 +145,9 @@ public final class NestedMenus {
         return null;
     }
 
-    private static int depth(ServerPlayer player) {
-        Deque<Frame> stack = STACKS.get(player);
-        return stack == null ? 0 : stack.size();
-    }
-
-    /** TEMPORARY: nested-stack tracing is on by default while the cursor restore is being chased. */
-    private static final boolean DEBUG = false;
-
-    private static void debug(ServerPlayer player, String message) {
-        if (DEBUG) System.out.println("[QS-NEST] " + player.getName().getString() + ": " + message);
-    }
-
     public static boolean isEmpty(ServerPlayer player) {
         Deque<Frame> stack = STACKS.get(player);
         return stack == null || stack.isEmpty();
-    }
-
-    /** TEMPORARY diagnostics hook used by the mixin while the stack is being traced. */
-    public static void trace(ServerPlayer player, String message) {
-        debug(player, message + " depth=" + depth(player) + " opening=" + isOpening(player) + " restoring=" + isRestoring(player));
     }
 
     public static void clear(ServerPlayer player) {
@@ -212,17 +158,13 @@ public final class NestedMenus {
     /** Puts the previous level back. Returns true when a level was restored. */
     public static boolean restoreOne(ServerPlayer player) {
         Deque<Frame> stack = STACKS.get(player);
-        if (stack == null || stack.isEmpty()) {
-            debug(player, "restore skipped: stack empty");
-            return false;
-        }
+        if (stack == null || stack.isEmpty()) return false;
         Frame frame = stack.pop();
-        debug(player, "restore kind=" + frame.kind + " rows=" + frame.rows + " depth=" + stack.size());
         RESTORING.add(player);
         try {
-            if (frame.kind == Frame.KIND_INVENTORY || frame.container == null) {
+            if (frame.kind == Kind.INVENTORY || frame.container == null) {
                 OpenInventoryPacket.send(player);
-            } else if (frame.kind == Frame.KIND_SHULKER) {
+            } else if (frame.kind == Kind.SHULKER) {
                 openShulker(player, frame.container);
             } else {
                 openChest(player, frame.container, frame.rows);

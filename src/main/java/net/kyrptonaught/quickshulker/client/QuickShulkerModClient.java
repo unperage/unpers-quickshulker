@@ -85,9 +85,6 @@ public class QuickShulkerModClient implements ClientModInitializer {
         return ticks * 50L;
     }
 
-    /** TEMPORARY: cursor tracing is on by default while the restore position is being chased. */
-    private static final boolean DEBUG_CURSOR = false;
-
     public static void rememberCursor(double x, double y) {
         // The static-pointer switch owns this whole feature: with it off, leaving a screen records nothing, so
         // nothing is put back on the way in either.
@@ -95,16 +92,6 @@ public class QuickShulkerModClient implements ClientModInitializer {
         pendingCursorX = x;
         pendingCursorY = y;
         pendingCursorAt = System.currentTimeMillis();
-        if (DEBUG_CURSOR) System.out.println("[QS-CURSOR] remember x=" + x + " y=" + y);
-    }
-
-    private static String screenName(Minecraft client) {
-        //#if MC >= 26.2
-        //$$ net.minecraft.client.gui.screens.Screen current = client.gui.screen();
-        //#else
-        net.minecraft.client.gui.screens.Screen current = client.screen;
-        //#endif
-        return current == null ? "null" : current.getClass().getSimpleName();
     }
 
     /**
@@ -124,11 +111,6 @@ public class QuickShulkerModClient implements ClientModInitializer {
         }
         boolean usable = !(Double.isNaN(pendingCursorX) || Double.isNaN(pendingCursorY))
                 && (System.currentTimeMillis() - pendingCursorAt) <= pendingCursorTtlMs();
-        if (DEBUG_CURSOR) {
-            System.out.println("[QS-CURSOR] restore attempt pending=" + usable
-                    + " ageMs=" + (pendingCursorAt == 0L ? -1 : System.currentTimeMillis() - pendingCursorAt)
-                    + " screen=" + screenName(client));
-        }
         if (!usable) {
             pendingCursorX = Double.NaN;
             pendingCursorY = Double.NaN;
@@ -140,7 +122,6 @@ public class QuickShulkerModClient implements ClientModInitializer {
         pendingCursorX = Double.NaN;
         pendingCursorY = Double.NaN;
         pendingCursorAt = 0L;
-        if (DEBUG_CURSOR) System.out.println("[QS-CURSOR] warp x=" + x + " y=" + y);
         //#if MC >= 26.3
         //$$ org.lwjgl.sdl.SDLMouse.SDL_WarpMouseInWindow(client.getWindow().handle(), x, y);
         //#else

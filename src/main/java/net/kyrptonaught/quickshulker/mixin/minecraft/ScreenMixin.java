@@ -61,23 +61,12 @@ public abstract class ScreenMixin {
         // container screen being initialised, which covers both "back to the previous container" and "back to the
         // inventory"; restoreCursor() is a no-op unless a position was captured when the old screen closed.
         Minecraft client = Minecraft.getInstance();
-        if (DEBUG_CURSOR) {
-            System.out.println("[QS-CURSOR] init " + this.getClass().getSimpleName());
-        }
         if (client != null) QuickShulkerModClient.restoreCursor(client);
     }
-
-    /** TEMPORARY: cursor tracing is on by default while the restore position is being chased. */
-    private static final boolean DEBUG_CURSOR = false;
 
     /** Holding the configurable extra key while closing drops the whole nested chain instead of one level. */
     @Inject(method = "onClose", at = @At("HEAD"))
     private void QS$closeAllNested(CallbackInfo ci) {
-        if (DEBUG_CURSOR) {
-            System.out.println("[QS-CURSOR] close nestedScreens=" + QuickShulkerMod.getConfig().nestedScreens
-                    + " menu=" + this.menu.getClass().getSimpleName()
-                    + " quickOpened=" + (this.menu instanceof ItemInventoryContainer q && q.QS$isQuickOpened()));
-        }
         // Capture the pointer whenever a quick-opened container is closed, regardless of the nesting setting.
         // Going back to the inventory or to the container underneath is plain "return where I came from" and keeps
         // the cursor where the player left it; only the nesting option decides whether the chain is remembered.
@@ -122,13 +111,6 @@ public abstract class ScreenMixin {
         if (shortcutKeyDown) {
             int shortcutKeyCode = input.input();
             boolean repeat = net.kyrptonaught.quickshulker.util.KeyBundleActions.isHeldRepeat(shortcutKeyCode);
-            if (net.kyrptonaught.quickshulker.util.KeyBundleActions.KEY_DEBUG) {
-                net.minecraft.world.inventory.Slot dbgSlot = this.hoveredSlot;
-                net.kyrptonaught.quickshulker.QuickShulkerMod.LOGGER.info("[QS-KEY] keyPressed key=" + shortcutKeyCode + " repeat=" + repeat
-                        + " slot=" + (dbgSlot == null ? -1 : dbgSlot.index)
-                        + " carried=" + this.menu.getCarried().getItem() + "x" + this.menu.getCarried().getCount()
-                        + " hovered=" + (dbgSlot == null ? "-" : dbgSlot.getItem().getItem() + "x" + dbgSlot.getItem().getCount()));
-            }
             if (repeat) {
                 // 键盘长按期间系统会反复发 keyPressed：这次按住已经处理过，直接吞掉，不再触发存取，也不落入下面的打开逻辑
                 cir.setReturnValue(true);

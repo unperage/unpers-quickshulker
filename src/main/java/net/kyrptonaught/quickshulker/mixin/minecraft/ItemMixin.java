@@ -25,54 +25,9 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 @Mixin(Item.class)
 public abstract class ItemMixin {
 
-    /**
-     * Local tracing switch. Deliberately not delegating to MouseDraggedHandler: that class is client-side
-     * flavoured (client-only types in its signatures), while this mixin is applied on a dedicated server
-     * too. Touching it there is what produced NoClassDefFoundError at runtime.
-     */
-    /** TEMPORARY: tracing is on by default while the unbundle failure is being chased. */
-    private static final boolean QS_DEBUG = false;
-
-    private static void qsDebug(String message) {
-        if (QS_DEBUG) System.out.println("[QS-DRAG] " + message);
-    }
-
-    /**
-     * Caller chain for PRIMARY clicks. The window is deliberately wider than before: the frame that explains where
-     * the click came from sits deeper than ten entries (slotClicked -> RecipeBookScreen -> mouseClicked/mouseDragged),
-     * and cutting it off hid the actual origin.
-     */
-    private static String stackTrace() {
-        StackTraceElement[] frames = Thread.currentThread().getStackTrace();
-        StringBuilder sb = new StringBuilder();
-        int printed = 0;
-        for (StackTraceElement frame : frames) {
-            String cls = frame.getClassName();
-            if (cls.startsWith("java.") || cls.startsWith("jdk.") || cls.startsWith("org.spongepowered")
-                    || cls.startsWith("com.llamalad7")) {
-                continue;
-            }
-            if (frame.getMethodName().startsWith("getStackTrace") || frame.getMethodName().equals("stackTrace")) {
-                continue;
-            }
-            sb.append("\n        at ").append(frame);
-            if (++printed >= 24) break;
-        }
-        return sb.toString();
-    }
-
     @Inject(method = "overrideOtherStackedOnMe", at = @At("HEAD"), cancellable = true)
     public void QS$onClicked(ItemStack hostStack, ItemStack insertStack, Slot slot, ClickAction clickType, Player player, SlotAccess cursorStackReference, CallbackInfoReturnable<Boolean> cir) {
         try {
-            // The arguments are evaluated before qsDebug() looks at QS_DEBUG, so an unguarded call here built a five
-            // part string and ran shouldAttemptBundle/shouldAttemptTransfer a second time on every single click -
-            // on both sides - which is exactly the kind of cost a printer clicking 20 times a second pays for.
-            if (QS_DEBUG) {
-                qsDebug("hook otherStackedOnMe slot=" + (slot == null ? -1 : slot.index) + " clickType=" + clickType + " client=" + player.level().isClientSide()
-                        + " host=" + hostStack.getItem().getDescriptionId() + "x" + hostStack.getCount() + " insert=" + insertStack.getItem().getDescriptionId() + "x" + insertStack.getCount()
-                        + " bundle=" + BundleHelper.shouldAttemptBundle(player, clickType, hostStack, insertStack, true)
-                        + " transfer=" + BundleHelper.shouldAttemptTransfer(player, clickType, hostStack, insertStack, true));
-            }
             if (BundleHelper.shouldAttemptBundle(player, clickType, hostStack, insertStack, QuickShulkerMod.getConfig().supportsBundlingInsert)) {
                 if (ShulkerUtils.isShulkerItem(hostStack) || !player.level().isClientSide()) {
                     BundleHelper.bundleItemIntoStack(player, hostStack, insertStack, cir);
@@ -95,18 +50,6 @@ public abstract class ItemMixin {
     public void QS$onStackClicked(ItemStack hostStack, Slot slot, ClickAction clickType, Player player, CallbackInfoReturnable<Boolean> cir) {
         try {
             ItemStack insertStack = slot.getItem();
-            if (QS_DEBUG) {
-                qsDebug("hook stackedOnOther slot=" + slot.index + " clickType=" + clickType + " client=" + player.level().isClientSide()
-                        + " host=" + hostStack.getItem().getDescriptionId() + "x" + hostStack.getCount() + " insert=" + insertStack.getItem().getDescriptionId() + "x" + insertStack.getCount()
-                        + " bundle=" + BundleHelper.shouldAttemptBundle(player, clickType, hostStack, insertStack, true)
-                        + " unbundle=" + BundleHelper.shouldAttemptUnBundle(player, clickType, hostStack, insertStack, true));
-                // A left click arriving in the middle of a right-drag is the anomaly under investigation: it is not
-                // issued by QuickShulker (that one is always SECONDARY). Printing the caller chain for PRIMARY clicks
-                // shows which mod or vanilla path produced it, without guessing.
-                if (clickType == ClickAction.PRIMARY) {
-                    qsDebug("PRIMARY click origin:\n" + stackTrace());
-                }
-            }
             if (BundleHelper.shouldAttemptBundle(player, clickType, hostStack, insertStack, QuickShulkerMod.getConfig().supportsBundlingPickup)) {//bundle stack into held item
                 if (ShulkerUtils.isShulkerItem(hostStack) || !player.level().isClientSide()) {
                     BundleHelper.bundleItemIntoStack(player, hostStack, insertStack, slot, cir);

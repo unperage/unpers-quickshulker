@@ -6,6 +6,7 @@ package net.kyrptonaught.quickshulker.util;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.kyrptonaught.quickshulker.QuickShulkerMod;
+import net.kyrptonaught.quickshulker.client.KeybindManager;
 import net.kyrptonaught.quickshulker.config.ConfigOptions;
 import net.kyrptonaught.quickshulker.mixin.minecraft.AbstractContainerScreenInvoker;
 import net.minecraft.client.Minecraft;
@@ -27,9 +28,6 @@ import net.minecraft.world.item.ItemStack;
 @Environment(EnvType.CLIENT)
 public final class KeyBundleActions {
 
-    /** TEMPORARY：把快捷键的判定过程打到 latest.log 的 [QS-KEY] 行，排查「按 K 存入后又打开」用；查完改回 false。 */
-    public static final boolean KEY_DEBUG = false;
-
     /** 正在按住的快捷键 keyCode，-1 表示没有：用来区分「新按下」与「按住期间系统重复发送的 keyPressed」。 */
     private static int heldShortcutKey = -1;
 
@@ -49,8 +47,8 @@ public final class KeyBundleActions {
     /** 每帧调用：快捷键都已松开时清除按住记录，下一次按下才算是新的按下。 */
     public static void pollHeldRelease() {
         if (heldShortcutKey == -1) return;
-        if (!net.kyrptonaught.quickshulker.client.KeybindManager.openItem().isKeybindPressed()
-                && !net.kyrptonaught.quickshulker.client.KeybindManager.shortcut2().isKeybindPressed()) {
+        if (!KeybindManager.openItem().isKeybindPressed()
+                && !KeybindManager.shortcut2().isKeybindPressed()) {
             heldShortcutKey = -1;
         }
     }
@@ -74,12 +72,6 @@ public final class KeyBundleActions {
         boolean insert = BundleHelper.shouldAttemptBundle(client.player, ClickAction.SECONDARY, hovered, carried, config.supportsBundlingInsert);
         boolean transfer = BundleHelper.shouldAttemptTransfer(client.player, ClickAction.SECONDARY, hovered, carried, config.supportsBundlingTransfer);
         boolean applicable = pickupBundle || extract || insert || transfer;
-        if (KEY_DEBUG) {
-            net.kyrptonaught.quickshulker.QuickShulkerMod.LOGGER.info("[QS-KEY] tryBundle slot=" + slot.index + " applicable=" + applicable
-                    + " [pickupBundle=" + pickupBundle + " extract=" + extract + " insert=" + insert + " transfer=" + transfer + "]"
-                    + " carries=" + carried.getItem() + "x" + carried.getCount()
-                    + " hovered=" + hovered.getItem() + "x" + hovered.getCount());
-        }
         if (!applicable) return false;
         // The same secondary PICKUP (button 1) a right click produces; the ItemStack override hooks take it from here.
         //#if MC >= 26.1

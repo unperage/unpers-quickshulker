@@ -21,12 +21,7 @@ import net.minecraft.world.inventory.Slot;
 public class ClientUtil {
 
     public static boolean CheckAndSend(ItemStack stack, int slot) {
-        if (Util.isOpenableItem(Minecraft.getInstance().player, stack)) {
-            requestOpenSound(stack);
-            SendOpenPacket(slot);
-            return true;
-        }
-        return false;
+        return tryOpen(stack, slot);
     }
 
     /**
@@ -34,12 +29,15 @@ public class ClientUtil {
      * the server can tell it apart from an inventory slot and read the stack from the open menu instead.
      */
     public static boolean CheckAndSendMenuSlot(ItemStack stack, int menuSlotIndex) {
-        if (Util.isOpenableItem(Minecraft.getInstance().player, stack)) {
-            requestOpenSound(stack);
-            SendOpenPacket(ItemInventoryContainer.encodeMenuSlot(menuSlotIndex));
-            return true;
-        }
-        return false;
+        return tryOpen(stack, ItemInventoryContainer.encodeMenuSlot(menuSlotIndex));
+    }
+
+    /** 能打开则请求打开音效并发打开包；encodedSlot 已经按来源编码好（物品栏槽位原样 / 菜单槽位为负数）。 */
+    private static boolean tryOpen(ItemStack stack, int encodedSlot) {
+        if (!Util.isOpenableItem(Minecraft.getInstance().player, stack)) return false;
+        requestOpenSound(stack);
+        SendOpenPacket(encodedSlot);
+        return true;
     }
 
     /**
@@ -79,32 +77,38 @@ public class ClientUtil {
 
     public static boolean isCreativeScreen(Player player) {
         return player.containerMenu instanceof CreativeModeInventoryScreen.ItemPickerMenu;
+    }
 
+    /** 当前打开的创造模式物品栏界面（不是创造物品栏时为 null）。 */
+    private static CreativeModeInventoryScreen creativeScreen() {
+        //#if MC >= 26.2
+        //$$ net.minecraft.client.gui.screens.Screen screen = Minecraft.getInstance().gui.screen();
+        //#else
+        net.minecraft.client.gui.screens.Screen screen = Minecraft.getInstance().screen;
+        //#endif
+        return screen instanceof CreativeModeInventoryScreen creative ? creative : null;
+    }
+
+    /**
+     * 创造模式物品栏打开时，物品栏页签里的槽位是 SlotWrapper，真正要操作的是它包着的玩家背包槽位；
+     * 其它情况返回 null，调用方直接用槽位自身。
+     */
+    private static Slot creativeTargetSlot(AbstractContainerMenu handler, Slot slot) {
+        if (!(handler instanceof CreativeModeInventoryScreen.ItemPickerMenu)) return null;
+        CreativeModeInventoryScreen screen = creativeScreen();
+        if (screen != null && screen.isInventoryOpen() && slot instanceof CreativeModeInventoryScreen.SlotWrapper) {
+            return ((CreativeSlotMixin) slot).getTarget();
+        }
+        return null;
     }
 
     public static int getSlotId(AbstractContainerMenu handler, Slot slot) {
-        if (handler instanceof CreativeModeInventoryScreen.ItemPickerMenu) {
-            //#if MC >= 26.2
-            //$$ if (((CreativeModeInventoryScreen) Minecraft.getInstance().gui.screen()).isInventoryOpen() && slot instanceof CreativeModeInventoryScreen.SlotWrapper) {
-            //#else
-            if (Minecraft.getInstance().screen != null && ((CreativeModeInventoryScreen) Minecraft.getInstance().screen).isInventoryOpen() && slot instanceof CreativeModeInventoryScreen.SlotWrapper) {
-                //#endif
-                return ((CreativeSlotMixin) slot).getTarget().index;
-            }
-        }
-        return slot.index;
+        Slot target = creativeTargetSlot(handler, slot);
+        return target != null ? target.index : slot.index;
     }
 
     public static int getPlayerInvSlot(AbstractContainerMenu handler, Slot slot) {
-        if (handler instanceof CreativeModeInventoryScreen.ItemPickerMenu) {
-            //#if MC >= 26.2
-            //$$ if (((CreativeModeInventoryScreen) Minecraft.getInstance().gui.screen()).isInventoryOpen() && slot instanceof CreativeModeInventoryScreen.SlotWrapper) {
-            //#else
-            if (Minecraft.getInstance().screen != null && ((CreativeModeInventoryScreen) Minecraft.getInstance().screen).isInventoryOpen() && slot instanceof CreativeModeInventoryScreen.SlotWrapper) {
-                //#endif
-                return ((CreativeSlotMixin) slot).getTarget().getContainerSlot();
-            }
-        }
-        return slot.getContainerSlot();
+        Slot target = creativeTargetSlot(handler, slot);
+        return target != null ? target.getContainerSlot() : slot.getContainerSlot();
     }
 }

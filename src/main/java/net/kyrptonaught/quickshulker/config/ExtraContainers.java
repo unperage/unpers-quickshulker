@@ -27,6 +27,26 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.EntityBlock;
 import net.minecraft.world.level.block.entity.BlockEntity;
+//#if MC >= 26.1
+//$$ import net.kyrptonaught.quickshulker.api.ExtraObjectInventory;
+//$$ import net.kyrptonaught.quickshulker.api.ItemCrafterBlockEntity;
+//$$ import net.kyrptonaught.quickshulker.menu.ExtraGridLayout;
+//$$ import net.kyrptonaught.quickshulker.menu.ExtraGridMenu;
+//$$ import net.kyrptonaught.quickshulker.menu.ExtraGridTypes;
+//$$ import net.minecraft.core.registries.BuiltInRegistries;
+//$$ import net.minecraft.resources.Identifier;
+//$$ import net.minecraft.world.entity.Entity;
+//$$ import net.minecraft.world.entity.EntityType;
+//$$ import net.minecraft.world.entity.decoration.ArmorStand;
+//$$ import net.minecraft.world.entity.player.Player;
+//$$ import net.minecraft.world.entity.vehicle.boat.ChestBoat;
+//$$ import net.minecraft.world.entity.vehicle.boat.ChestRaft;
+//$$ import net.minecraft.world.entity.vehicle.minecart.MinecartChest;
+//$$ import net.minecraft.world.entity.vehicle.minecart.MinecartFurnace;
+//$$ import net.minecraft.world.entity.vehicle.minecart.MinecartHopper;
+//$$ import net.minecraft.world.item.BlockItem;
+//$$ import net.minecraft.world.item.Items;
+//#endif
 
 import java.util.function.BooleanSupplier;
 import java.util.function.Function;
@@ -152,12 +172,12 @@ public final class ExtraContainers {
     }
 
     //#if MC >= 26.1
-    //$$ /** 第二批：所有铜箱子（铜箱子的氧化/打蜡变体在 26.2 起是 WeatheringCopperCollection，26.1.2 还是单个方块；按注册表 id 扫描全都覆盖） */
+    //$$ /** 第二批：所有铜箱子（氧化/打蜡变体按注册表 id 扫描全部覆盖）、漏斗矿车、运输矿车、全部运输船。 */
     //$$ private static void registerSecondBatch(ConfigOptions options) {
-    //$$     for (Item item : net.minecraft.core.registries.BuiltInRegistries.ITEM) {
-    //$$         net.minecraft.resources.Identifier id = net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(item);
+    //$$     for (Item item : BuiltInRegistries.ITEM) {
+    //$$         Identifier id = BuiltInRegistries.ITEM.getKey(item);
     //$$         if (id == null || !id.getPath().endsWith("copper_chest")) continue;
-    //$$         if (!(item instanceof net.minecraft.world.item.BlockItem blockItem)) continue;
+    //$$         if (!(item instanceof BlockItem blockItem)) continue;
     //$$         Block block = blockItem.getBlock();
     //$$         boolean oxidized = id.getPath().contains("oxidized");
     //$$         boolean weathered = id.getPath().contains("weathered");
@@ -165,37 +185,37 @@ public final class ExtraContainers {
     //$$         SoundEvent close = oxidized ? SoundEvents.COPPER_CHEST_OXIDIZED_CLOSE : weathered ? SoundEvents.COPPER_CHEST_WEATHERED_CLOSE : SoundEvents.COPPER_CHEST_CLOSE;
     //$$         register(() -> options.quickCopperChest, item, block, ItemStack::getHoverName, open, close, Kind.CHEST);
     //$$     }
-    //$$     // 漏斗矿车（5 格，漏斗界面）、运输矿车与所有运输船（27 格，箱子界面）：实体容器，NBT 写 entity_data
-    //$$     register(() -> options.quickHopperMinecart, net.minecraft.world.item.Items.HOPPER_MINECART, null, ItemStack::getHoverName, null, null, Kind.HOPPER);
-    //$$     register(() -> options.quickChestMinecart, net.minecraft.world.item.Items.CHEST_MINECART, null, ItemStack::getHoverName, null, null, Kind.CHEST);
-    //$$     for (Item item : net.minecraft.core.registries.BuiltInRegistries.ITEM) {
-    //$$         net.minecraft.resources.Identifier id = net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(item);
+    //$$     register(() -> options.quickHopperMinecart, Items.HOPPER_MINECART, null, ItemStack::getHoverName, null, null, Kind.HOPPER);
+    //$$     register(() -> options.quickChestMinecart, Items.CHEST_MINECART, null, ItemStack::getHoverName, null, null, Kind.CHEST);
+    //$$     for (Item item : BuiltInRegistries.ITEM) {
+    //$$         Identifier id = BuiltInRegistries.ITEM.getKey(item);
     //$$         if (id == null) continue;
     //$$         String path = id.getPath();
     //$$         if (!path.endsWith("_chest_boat") && !path.endsWith("_chest_raft")) continue;
     //$$         register(() -> options.quickChestBoat, item, null, ItemStack::getHoverName, null, null, Kind.CHEST);
     //$$     }
     //$$ }
-    //$$ /** 第三批：展示架（全部变体）、讲台、雕纹书架、唱片机、饰纹陶罐、盔甲架 —— 游戏内没有容器 UI 的对象，统一用自建的 176×166 箱子尺寸三行虚拟网格菜单承载（只按实际格数生成真实槽位，其余格子纯背景空白） */
+    //$$
+    //$$ /** 第三批：展示架（全部变体）、讲台、雕纹书架、唱片机、饰纹陶罐、盔甲架、动力矿车 —— 用自建虚拟网格界面承载。 */
     //$$ private static void registerThirdBatch(ConfigOptions options) {
-    //$$     for (Item item : net.minecraft.core.registries.BuiltInRegistries.ITEM) {
-    //$$         net.minecraft.resources.Identifier id = net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(item);
+    //$$     for (Item item : BuiltInRegistries.ITEM) {
+    //$$         Identifier id = BuiltInRegistries.ITEM.getKey(item);
     //$$         if (id == null || !id.getPath().endsWith("_shelf")) continue;
-    //$$         if (!(item instanceof net.minecraft.world.item.BlockItem blockItem) || !(blockItem.getBlock() instanceof EntityBlock)) continue;
-    //$$         registerObject(() -> options.quickShelf, item, blockItem.getBlock(), net.kyrptonaught.quickshulker.api.ExtraObjectInventory.Kind.SHELF);
+    //$$         if (!(item instanceof BlockItem blockItem) || !(blockItem.getBlock() instanceof EntityBlock)) continue;
+    //$$         registerObject(() -> options.quickShelf, item, blockItem.getBlock(), ExtraObjectInventory.Kind.SHELF);
     //$$     }
-    //$$     registerObject(() -> options.quickLectern, net.minecraft.world.item.Items.LECTERN, Blocks.LECTERN, net.kyrptonaught.quickshulker.api.ExtraObjectInventory.Kind.LECTERN);
-    //$$     registerObject(() -> options.quickChiseledBookshelf, net.minecraft.world.item.Items.CHISELED_BOOKSHELF, Blocks.CHISELED_BOOKSHELF, net.kyrptonaught.quickshulker.api.ExtraObjectInventory.Kind.CHISELED);
-    //$$     registerObject(() -> options.quickJukebox, net.minecraft.world.item.Items.JUKEBOX, Blocks.JUKEBOX, net.kyrptonaught.quickshulker.api.ExtraObjectInventory.Kind.JUKEBOX);
-    //$$     registerObject(() -> options.quickDecoratedPot, net.minecraft.world.item.Items.DECORATED_POT, Blocks.DECORATED_POT, net.kyrptonaught.quickshulker.api.ExtraObjectInventory.Kind.POT);
-    //$$     registerObject(() -> options.quickArmorStand, net.minecraft.world.item.Items.ARMOR_STAND, null, net.kyrptonaught.quickshulker.api.ExtraObjectInventory.Kind.ARMOR_STAND);
-//$$     registerObject(() -> options.quickFurnaceMinecart, net.minecraft.world.item.Items.FURNACE_MINECART, null, net.kyrptonaught.quickshulker.api.ExtraObjectInventory.Kind.FURNACE_MINECART);
+    //$$     registerObject(() -> options.quickLectern, Items.LECTERN, Blocks.LECTERN, ExtraObjectInventory.Kind.LECTERN);
+    //$$     registerObject(() -> options.quickChiseledBookshelf, Items.CHISELED_BOOKSHELF, Blocks.CHISELED_BOOKSHELF, ExtraObjectInventory.Kind.CHISELED);
+    //$$     registerObject(() -> options.quickJukebox, Items.JUKEBOX, Blocks.JUKEBOX, ExtraObjectInventory.Kind.JUKEBOX);
+    //$$     registerObject(() -> options.quickDecoratedPot, Items.DECORATED_POT, Blocks.DECORATED_POT, ExtraObjectInventory.Kind.POT);
+    //$$     registerObject(() -> options.quickArmorStand, Items.ARMOR_STAND, null, ExtraObjectInventory.Kind.ARMOR_STAND);
+    //$$     registerObject(() -> options.quickFurnaceMinecart, Items.FURNACE_MINECART, null, ExtraObjectInventory.Kind.FURNACE_MINECART);
     //$$ }
     //$$
-    //$$ /** 第四批：合成器（Crafter）—— 原版 CrafterMenu / CrafterScreen，界面、3×3 合成网格、结果预览与禁用槽位全部沿用原版；物品组件持久化见 ItemCrafterBlockEntity。 */
+    //$$ /** 第四批：合成器（Crafter）—— 沿用原版 CrafterMenu / CrafterScreen，物品组件持久化见 ItemCrafterBlockEntity。 */
     //$$ private static void registerCrafter(ConfigOptions options) {
     //$$     new QuickOpenableRegistry.Builder()
-    //$$             .setItemInstance(net.minecraft.world.item.Items.CRAFTER)
+    //$$             .setItemInstance(Items.CRAFTER)
     //$$             .canOpen(() -> options.quickCrafter)
     //$$             .creativeOnly()
     //$$             .supportsBundleing(false)
@@ -203,16 +223,15 @@ public final class ExtraContainers {
     //$$                 if (!(player instanceof ServerPlayer sp) || !sp.isCreative()) return;
     //$$                 sp.openMenu(new SimpleMenuProvider((syncId, inv, p) -> {
     //$$                     RegistryAccess reg = p.level().registryAccess();
-    //$$                     net.kyrptonaught.quickshulker.api.ItemCrafterBlockEntity crafter = new net.kyrptonaught.quickshulker.api.ItemCrafterBlockEntity(stack, reg, () -> syncBack(sp));
+    //$$                     ItemCrafterBlockEntity crafter = new ItemCrafterBlockEntity(stack, reg, () -> syncBack(sp));
     //$$                     return crafter.createMenu(syncId, inv);
     //$$                 }, stack.getHoverName()));
     //$$             })
     //$$             .register();
     //$$ }
     //$$
-    //$$ /** 按对象种类选虚拟网格布局：讲台/唱片机/饰纹陶罐 = SINGLE，展示架 = SHELF(3 格)，雕纹书架 = BOOKS(6 格)，盔甲架 = ARMOR(6 格)；不再是 HopperMenu / ChestMenu(GENERIC_9x1)。 */
-    //$$ @SuppressWarnings({"rawtypes", "unchecked"})
-    //$$ private static void registerObject(BooleanSupplier enabled, Item item, Block block, net.kyrptonaught.quickshulker.api.ExtraObjectInventory.Kind kind) {
+    //$$ /** 按对象种类选虚拟网格布局并把菜单槽位映射到真实对象；物品组件持久化见 ExtraObjectInventory。 */
+    //$$ private static void registerObject(BooleanSupplier enabled, Item item, Block block, ExtraObjectInventory.Kind kind) {
     //$$     new QuickOpenableRegistry.Builder()
     //$$             .setItemInstance(item)
     //$$             .canOpen(enabled)
@@ -222,26 +241,30 @@ public final class ExtraContainers {
     //$$                 if (!(player instanceof ServerPlayer sp) || !sp.isCreative()) return;
     //$$                 sp.openMenu(new SimpleMenuProvider((syncId, inv, p) -> {
     //$$                     RegistryAccess reg = p.level().registryAccess();
-    //$$                     Object target;
-    //$$                     if (block == null && kind == net.kyrptonaught.quickshulker.api.ExtraObjectInventory.Kind.ARMOR_STAND) {
-    //$$                         net.minecraft.world.entity.EntityType type = net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getValue(net.minecraft.resources.Identifier.fromNamespaceAndPath("minecraft", "armor_stand"));
-    //$$                         target = new net.minecraft.world.entity.decoration.ArmorStand(type, p.level());
-    //$$                     } else if (block == null) {
-    //$$                         target = createVehicle(item, p.level());
-    //$$                         if (target == null) throw new IllegalStateException("No entity for " + item);
-    //$$                     } else {
-    //$$                         BlockEntity be = ((EntityBlock) block).newBlockEntity(BlockPos.ZERO, block.defaultBlockState());
-    //$$                         if (be == null) throw new IllegalStateException("No block entity for " + item);
-    //$$                         target = be;
-    //$$                     }
-    //$$                     net.kyrptonaught.quickshulker.menu.ExtraGridLayout layout = net.kyrptonaught.quickshulker.menu.ExtraGridLayout.forKind(kind);
-    //$$                     // 菜单容量与布局的真实槽位数一致：ExtraObjectInventory 装载前 layout.slotCount() 格（展示架实测 3、雕纹书架 6、单格对象 1、盔甲架 6），写回也只遍历这些真实槽位
-    //$$                     net.kyrptonaught.quickshulker.api.ExtraObjectInventory owned = new net.kyrptonaught.quickshulker.api.ExtraObjectInventory(layout.slotCount(), stack, target, kind, reg, () -> syncBack(sp), sp);
-//$$                     Container container = owned;
-    //$$                     return new net.kyrptonaught.quickshulker.menu.ExtraGridMenu(net.kyrptonaught.quickshulker.menu.ExtraGridTypes.typeFor(layout), syncId, inv, container, layout);
+    //$$                     Object target = createObjectTarget(item, block, kind, p);
+    //$$                     ExtraGridLayout layout = ExtraGridLayout.forKind(kind);
+    //$$                     ExtraObjectInventory owned = new ExtraObjectInventory(layout.slotCount(), stack, target, kind, reg, () -> syncBack(sp), sp);
+    //$$                     return new ExtraGridMenu(ExtraGridTypes.typeFor(layout), syncId, inv, owned, layout);
     //$$                 }, stack.getHoverName()));
     //$$             })
     //$$             .register();
+    //$$ }
+    //$$
+    //$$ /** 菜单用的临时目标对象（不加入世界）：盔甲架/矿车/船用实体，方块容器用方块实体。 */
+    //$$ @SuppressWarnings({"rawtypes", "unchecked"})
+    //$$ private static Object createObjectTarget(Item item, Block block, ExtraObjectInventory.Kind kind, Player player) {
+    //$$     if (block == null && kind == ExtraObjectInventory.Kind.ARMOR_STAND) {
+    //$$         EntityType type = BuiltInRegistries.ENTITY_TYPE.getValue(Identifier.fromNamespaceAndPath("minecraft", "armor_stand"));
+    //$$         return new ArmorStand(type, player.level());
+    //$$     }
+    //$$     if (block == null) {
+    //$$         Entity target = createVehicle(item, player.level());
+    //$$         if (target == null) throw new IllegalStateException("No entity for " + item);
+    //$$         return target;
+    //$$     }
+    //$$     BlockEntity be = ((EntityBlock) block).newBlockEntity(BlockPos.ZERO, block.defaultBlockState());
+    //$$     if (be == null) throw new IllegalStateException("No block entity for " + item);
+    //$$     return be;
     //$$ }
     //#endif
 
@@ -252,15 +275,15 @@ public final class ExtraContainers {
     @SuppressWarnings({"rawtypes", "unchecked"})
     private static net.minecraft.world.entity.Entity createVehicle(Item item, net.minecraft.world.level.Level level) {
         //#if MC >= 26.1
-        //$$ net.minecraft.resources.Identifier id = net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(item);
+        //$$ Identifier id = BuiltInRegistries.ITEM.getKey(item);
         //$$ if (id == null) return null;
-        //$$ net.minecraft.world.entity.EntityType type = net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getValue(net.minecraft.resources.Identifier.fromNamespaceAndPath(id.getNamespace(), id.getPath()));
+        //$$ EntityType type = BuiltInRegistries.ENTITY_TYPE.getValue(Identifier.fromNamespaceAndPath(id.getNamespace(), id.getPath()));
         //$$ if (type == null) return null;
-        //$$ if (item == net.minecraft.world.item.Items.HOPPER_MINECART) return new net.minecraft.world.entity.vehicle.minecart.MinecartHopper(type, level);
-        //$$ if (item == net.minecraft.world.item.Items.CHEST_MINECART) return new net.minecraft.world.entity.vehicle.minecart.MinecartChest(type, level);
-//$$ if (item == net.minecraft.world.item.Items.FURNACE_MINECART) return new net.minecraft.world.entity.vehicle.minecart.MinecartFurnace(type, level);
-        //$$ if (id.getPath().endsWith("_chest_raft")) return new net.minecraft.world.entity.vehicle.boat.ChestRaft(type, level, () -> item);
-        //$$ return new net.minecraft.world.entity.vehicle.boat.ChestBoat(type, level, () -> item);
+        //$$ if (item == Items.HOPPER_MINECART) return new MinecartHopper(type, level);
+        //$$ if (item == Items.CHEST_MINECART) return new MinecartChest(type, level);
+        //$$ if (item == Items.FURNACE_MINECART) return new MinecartFurnace(type, level);
+        //$$ if (id.getPath().endsWith("_chest_raft")) return new ChestRaft(type, level, () -> item);
+        //$$ return new ChestBoat(type, level, () -> item);
         //#else
         return null;
         //#endif
@@ -291,7 +314,7 @@ public final class ExtraContainers {
         //$$ group.addConfigItem(ModConfigMenu.live(new BooleanItem(Component.translatable("key.quickshulker.config.quickJukebox"), options.quickJukebox, true), value -> options.quickJukebox = value).setToolTip(tip));
         //$$ group.addConfigItem(ModConfigMenu.live(new BooleanItem(Component.translatable("key.quickshulker.config.quickDecoratedPot"), options.quickDecoratedPot, true), value -> options.quickDecoratedPot = value).setToolTip(tip));
         //$$ group.addConfigItem(ModConfigMenu.live(new BooleanItem(Component.translatable("key.quickshulker.config.quickArmorStand"), options.quickArmorStand, true), value -> options.quickArmorStand = value).setToolTip(tip));
-//$$ group.addConfigItem(ModConfigMenu.live(new BooleanItem(Component.translatable("key.quickshulker.config.quickFurnaceMinecart"), options.quickFurnaceMinecart, true), value -> options.quickFurnaceMinecart = value).setToolTip(tip));
+        //$$ group.addConfigItem(ModConfigMenu.live(new BooleanItem(Component.translatable("key.quickshulker.config.quickFurnaceMinecart"), options.quickFurnaceMinecart, true), value -> options.quickFurnaceMinecart = value).setToolTip(tip));
         //$$ // 第四批：合成器
         //$$ group.addConfigItem(ModConfigMenu.live(new BooleanItem(Component.translatable("key.quickshulker.config.quickCrafter"), options.quickCrafter, true), value -> options.quickCrafter = value).setToolTip(tip));
         //#endif

@@ -7,6 +7,8 @@ import com.google.common.collect.Sets;
 import com.mojang.blaze3d.platform.InputConstants;
 import net.fabricmc.fabric.mixin.screen.ScreenAccessor;
 import net.kyrptonaught.quickshulker.QuickShulkerMod;
+import net.kyrptonaught.quickshulker.client.KeybindManager;
+import net.kyrptonaught.quickshulker.config.ConfigOptions;
 import net.kyrptonaught.quickshulker.api.Util;
 import net.kyrptonaught.quickshulker.mixin.minecraft.AbstractContainerScreenInvoker;
 import net.kyrptonaught.shulkerutils.ShulkerUtils;
@@ -29,6 +31,7 @@ import net.minecraft.client.input.MouseButtonEvent;
 //#else
 //#endif
 
+import java.util.HashSet;
 import java.util.Set;
 
 /**
@@ -56,13 +59,6 @@ public class MouseDraggedHandler {
      * was just emptied keeps taking instead of immediately putting everything back.
      */
     private static DragMode dragMode;
-
-    /** TEMPORARY: tracing is on by default while the unbundle failure is being chased. */
-    public static final boolean DEBUG = false;
-
-    public static void dbg(String message) {
-        if (DEBUG) System.out.println("[QS-DRAG] " + message);
-    }
 
     /**
      * True while a QuickShulker drag owns the right button. Read by the Mouse Tweaks compat mixin, which has to
@@ -118,17 +114,6 @@ public class MouseDraggedHandler {
     //$$ public static boolean beforeMouseClick(AbstractContainerScreen<?> screen, double mouseX, double mouseY, int button) {
     //#endif
         if (!QuickShulkerMod.getConfig().supportsMouseDragged) return false;
-        // Record every press verbatim: which button the event really carries, and whether a drag is already armed.
-        // The left-button events visible in the logs have no confirmed origin yet, so this is the evidence trail.
-        //#if MC >= 1.21.10
-        if (DEBUG) {
-        dbg("click: button=" + click.button()
-                + " modifiers=" + click.modifiers()
-                + " activeDrag=" + (dragMode == null ? "none" : dragMode));
-        }
-        //#else
-        //$$ dbg("click: button=" + button + " activeDrag=" + (dragMode == null ? "none" : dragMode));
-        //#endif
         // A drag is already running: swallow presses of any other button. Vanilla would read a left click on an
         // empty slot while a container sits on the cursor as "put it there", which drops the box back into the
         // inventory in the middle of a transfer.
@@ -151,9 +136,6 @@ public class MouseDraggedHandler {
             // The slot under the press decides the direction for the entire drag.
             dragMode = slot.hasItem() ? DragMode.PUT : DragMode.TAKE;
             DRAGGED_SLOTS.clear();
-            if (DEBUG) {
-            dbg("press: mode=" + dragMode + " slot=" + slot.index);
-            }
             return true;
         }
         return false;
@@ -207,9 +189,6 @@ public class MouseDraggedHandler {
                 //#else
                 //$$ ((AbstractContainerScreenInvoker) screen).QS$onMouseClick(slot, slot.index, toContainerButton(button), ClickType.PICKUP);
                 //#endif
-                if (DEBUG) {
-                dbg((dragMode == DragMode.PUT ? "put: slot=" : "take: slot=") + slot.index);
-                }
             }
         }
         // Swallow every motion while a QuickShulker drag is running, including the ones that produced no click.
@@ -242,10 +221,6 @@ public class MouseDraggedHandler {
                 consumed = true;
             }
         }
-        if (DEBUG) {
-        dbg("release: button=" + releasedButton + " slots=" + draggedCount
-                + " consumed=" + consumed + " carriedEmpty=" + screen.getMenu().getCarried().isEmpty());
-        }
         return consumed;
     }
 
@@ -272,7 +247,7 @@ public class MouseDraggedHandler {
     private static DragMode keyDragMode = null;
 
     /** 键盘绑定的快捷键按住并移过槽位时，对每个槽位执行一次存取（鼠标键绑定的仍由右键拖拽路径处理） */
-    private static final java.util.Set<Slot> KEY_DRAGGED_SLOTS = new java.util.HashSet<>();
+    private static final Set<Slot> KEY_DRAGGED_SLOTS = new HashSet<>();
 
     /** 快捷键在 keyPressed 里已触发过存取的槽位：记下来，按住轮询（beforeKeyDragged）本次按键不要再对同一槽点第二次，并按起点槽位锁定拖拽方向。 */
     public static void markKeyHandled(Slot slot, boolean slotHadItem) {
@@ -285,13 +260,13 @@ public class MouseDraggedHandler {
         if (!QuickShulkerMod.getConfig().supportsMouseDragged) return;
         Minecraft client = Minecraft.getInstance();
         if (client == null || client.player == null) return;
-        net.kyrptonaught.quickshulker.config.ConfigOptions config = QuickShulkerMod.getConfig();
+        ConfigOptions config = QuickShulkerMod.getConfig();
         boolean held = false;
         if (config.keybinding != null && !config.keybinding.startsWith("key.mouse")) {
-            held = net.kyrptonaught.quickshulker.client.KeybindManager.openItem().isKeybindPressed();
+            held = KeybindManager.openItem().isKeybindPressed();
         }
         if (!held && config.keybinding2 != null && !config.keybinding2.startsWith("key.mouse")) {
-            held = net.kyrptonaught.quickshulker.client.KeybindManager.shortcut2().isKeybindPressed();
+            held = KeybindManager.shortcut2().isKeybindPressed();
         }
         if (!held) {
             KEY_DRAGGED_SLOTS.clear();
@@ -318,9 +293,6 @@ public class MouseDraggedHandler {
         if (!actionable) return;
         if (KeyBundleActions.tryBundleClick(screen, slot)) {
             KEY_DRAGGED_SLOTS.add(slot);
-            if (KeyBundleActions.KEY_DEBUG) {
-                net.kyrptonaught.quickshulker.QuickShulkerMod.LOGGER.info("[QS-KEY] keyDrag mode=" + keyDragMode + " handled slot=" + slot.index);
-            }
         }
     }
 }

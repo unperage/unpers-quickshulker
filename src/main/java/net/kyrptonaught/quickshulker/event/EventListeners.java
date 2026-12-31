@@ -23,29 +23,8 @@ public class EventListeners {
 
     public static void registerEventListeners() {
         //#if MC >= 26.1
-        //$$ // 动力矿车：物品 entity_data 只带 Fuel，方向在“放置进世界”这一刻按放置玩家的朝向计算
-        //$$ net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents.ENTITY_LOAD.register((entity, world) -> {
-        //$$     if (!(entity instanceof net.minecraft.world.entity.vehicle.minecart.MinecartFurnace furnace)) return;
-        //$$     try {
-        //$$         java.lang.reflect.Field fuelField = net.minecraft.world.entity.vehicle.minecart.MinecartFurnace.class.getDeclaredField("fuel");
-        //$$         fuelField.setAccessible(true);
-        //$$         if (fuelField.getInt(furnace) <= 0) return;
-        //$$         java.lang.reflect.Field pushField = net.minecraft.world.entity.vehicle.minecart.MinecartFurnace.class.getField("push");
-        //$$         Object rawPush = pushField.get(furnace);
-        //$$         net.minecraft.world.phys.Vec3 push = rawPush instanceof net.minecraft.world.phys.Vec3 v ? v : net.minecraft.world.phys.Vec3.ZERO;
-        //$$         if (push.lengthSqr() > 1.0E-6D) return;
-        //$$         net.minecraft.world.entity.player.Player placer = world.getNearestPlayer(furnace, 16.0D);
-        //$$         if (placer == null) return;
-        //$$         net.minecraft.world.phys.Vec3 look = placer.getLookAngle();
-        //$$         double horizontal = Math.sqrt(look.x * look.x + look.z * look.z);
-        //$$         if (horizontal <= 1.0E-4D) return;
-        //$$         double distance = furnace.position().subtract(placer.position()).horizontalDistance();
-        //$$         double magnitude = distance > 0.5D ? distance : 1.0D;
-        //$$         pushField.set(furnace, new net.minecraft.world.phys.Vec3(look.x / horizontal * magnitude, 0.0D, look.z / horizontal * magnitude));
-        //$$     } catch (Throwable t) {
-        //$$         QuickShulkerMod.LOGGER.warn("[QS-MINECART] placement direction hook failed", t);
-        //$$     }
-        //$$ });
+        //$$ // 动力矿车：放置进世界时按放置玩家朝向设置推力（详见 FurnaceMinecartLaunch）
+        //$$ net.kyrptonaught.quickshulker.util.FurnaceMinecartLaunch.register();
         //#endif
         // Log in
         ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> EnderChestSyncHandler.syncEnderChestContent(handler.player));
