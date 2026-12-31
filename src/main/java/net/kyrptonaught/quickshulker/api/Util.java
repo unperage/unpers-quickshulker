@@ -226,8 +226,10 @@ public class Util {
     public static boolean vanillaPlacementAvailable(Player player, ItemStack stack) {
         QuickShulkerData data = QuickOpenableRegistry.getQuickieRaw(stack.getItem());
         if (data == null || !data.placementFirst || player == null) return false;
+        // 与虚拟原版 Item.getPlayerPOVHitResult 完全一致：视线向量用 calculateViewVector(xRot, yRot)，距离取玩家当前的方块交互距离
+        // player.blockInteractionRange()（属性/客户端模组改了交互距离，这里跟着变，不写死格数）
         net.minecraft.world.phys.Vec3 from = player.getEyePosition();
-        net.minecraft.world.phys.Vec3 to = from.add(player.getViewVector(1.0F).scale(5.0D));
+        net.minecraft.world.phys.Vec3 to = from.add(player.calculateViewVector(player.getXRot(), player.getYRot()).scale(player.blockInteractionRange()));
         net.minecraft.world.phys.BlockHitResult hit = player.level().clip(new net.minecraft.world.level.ClipContext(from, to,
                 net.minecraft.world.level.ClipContext.Block.OUTLINE, net.minecraft.world.level.ClipContext.Fluid.ANY, player));
         if (hit == null || hit.getType() != net.minecraft.world.phys.HitResult.Type.BLOCK) return false;
