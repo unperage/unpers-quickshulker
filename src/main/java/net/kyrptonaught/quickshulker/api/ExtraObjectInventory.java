@@ -43,7 +43,17 @@
 //$$             case ARMOR_STAND -> 6;
 //$$             default -> 1;
 //$$         };
-//$$         for (int i = 0; i < Math.min(realSize, menuSize); i++) super.setItem(i, read(i));
+//$$         // 读回优先用每次保存时同时写入的 minecraft:container 组件（悬停预览读的也是它）：各 BlockEntity 的 loadInto 结果在
+//$$         // 某些对象上读不回原 getter（重开后界面为空、点一下还用空内容覆盖掉 NBT）。组件为空时才回退到从方块实体 getter 读。
+//$$         net.minecraft.world.item.component.ItemContainerContents saved = stack.getComponents().get(DataComponents.CONTAINER);
+//$$         boolean restored = false;
+//$$         if (saved != null) {
+//$$             NonNullList<ItemStack> list = NonNullList.withSize(realSize, ItemStack.EMPTY);
+//$$             saved.copyInto(list);
+//$$             for (int i = 0; i < Math.min(realSize, menuSize); i++) super.setItem(i, list.get(i).copy());
+//$$             restored = !list.stream().allMatch(ItemStack::isEmpty);
+//$$         }
+//$$         if (!restored) for (int i = 0; i < Math.min(realSize, menuSize); i++) super.setItem(i, read(i));
 //$$         this.loading = false;
 //$$     }//$$     public int realSize() { return realSize; }
 //$$     /** 单格对象（讲台/唱片机/饰纹陶罐/雕纹书架/盔甲架的每个装备格）每格最多 1 个；否则快速移动/合并会按 SimpleContainer 的默认上限把两个同物品叠进一格，绕过 canPlaceItem。展示架仍可正常堆叠。 */
