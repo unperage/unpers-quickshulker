@@ -120,6 +120,8 @@ public class ConfigOptions implements AbstractConfigFile {
     public boolean quickCrafter = true;
     @Comment("Extra (creative only): enable opening Composter")
     public boolean quickComposter = true;
+    @Comment("Extra (creative only): enable opening Cauldron")
+    public boolean quickCauldron = true;
 
     // Easter egg: set to true by /uqs UnperGG when it fires. Put it back to false by hand in this file to allow
     // the command to trigger again - there is no menu switch for it.
@@ -139,7 +141,7 @@ public class ConfigOptions implements AbstractConfigFile {
                 quickChest, quickTrappedChest, quickHopper, quickDropper, quickDispenser, quickBarrel,
                 quickCopperChest, quickHopperMinecart, quickChestMinecart, quickChestBoat,
                 quickShelf, quickLectern, quickChiseledBookshelf, quickJukebox, quickDecoratedPot, quickArmorStand, quickFurnaceMinecart,
-                quickCrafter, quickComposter
+                quickCrafter, quickComposter, quickCauldron
         };
     }
 }

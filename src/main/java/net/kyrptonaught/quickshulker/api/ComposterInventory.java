@@ -5,6 +5,7 @@
 //$$ package net.kyrptonaught.quickshulker.api;
 //$$
 //$$ import net.kyrptonaught.quickshulker.util.ComposterTimers;
+//$$ import net.kyrptonaught.quickshulker.util.CursorGive;
 //$$ import net.minecraft.core.component.DataComponents;
 //$$ import net.minecraft.server.level.ServerLevel;
 //$$ import net.minecraft.util.Mth;
@@ -108,15 +109,21 @@
 //$$         }
 //$$         if (stack.isEmpty() || !canPlaceItem(0, stack)) return;
 //$$         int current = stage();
+//$$         int count = stack.getCount();
 //$$         int gained = 0;
-//$$         for (int i = 0; i < stack.getCount(); i++) {
+//$$         int consumed = 0;
+//$$         for (int i = 0; i < count; i++) {
 //$$             int probeStage = current + gained;
 //$$             if (probeStage >= MAX_COMPOST_LEVEL) break;
 //$$             gained += compostLayers(stack, probeStage);
+//$$             consumed++;
 //$$         }
 //$$         int next = Math.min(MAX_COMPOST_LEVEL, current + gained);
 //$$         persistStage(next);
 //$$         if (next == MAX_COMPOST_LEVEL) ComposterTimers.schedule(this, this.level);
+//$$         // 到达 7 阶段后整批里没被判定过的剩余物品：优先返还光标，其次背包，溢出则掉落。
+//$$         int leftover = count - consumed;
+//$$         if (leftover > 0) CursorGive.give(this.player, stack.copyWithCount(leftover));
 //$$     }
 //$$
 //$$     /** 取走 8 阶段的骨粉：返回一个骨粉并把阶段重置为 0。 */

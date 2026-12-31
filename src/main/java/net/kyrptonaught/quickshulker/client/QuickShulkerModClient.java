@@ -145,8 +145,9 @@ public class QuickShulkerModClient implements ClientModInitializer {
         //$$         (handler, client) -> ItemJukeboxSoundPlayer.stopAll());
         //#endif
         //#if MC >= 26.3
-        //$$ // 第四批：堆肥桶界面
+        //$$ // 第四批：堆肥桶、炼药锅界面
         //$$ ComposterScreen.register();
+        //$$ CauldronScreen.register();
         //#endif
         KeybindManager.refresh();
         // 客户端命令（本地执行，不发给服务端）：/uqs client ... 与彩蛋 /uqs UnperGG 共用同一棵 /uqs 树，只在这里注册一次

@@ -115,5 +115,9 @@
   "key.quickshulker.config.quickArmorStand": "갑옷 거치대",
   "key.quickshulker.config.quickFurnaceMinecart": "화력 광산 수레",
   "key.quickshulker.config.quickCrafter": "제작기",
-  "key.quickshulker.config.quickComposter": "퇴비통"
+  "key.quickshulker.config.quickComposter": "퇴비통",
+  "key.quickshulker.config.quickCauldron": "가마솥",
+  "item.quickshulker.water": "물",
+  "item.quickshulker.lava": "용암",
+  "item.quickshulker.powder_snow": "가루눈"
 }

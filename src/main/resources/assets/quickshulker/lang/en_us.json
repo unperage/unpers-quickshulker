@@ -115,5 +115,9 @@
   "key.quickshulker.config.quickArmorStand": "Armor Stand",
   "key.quickshulker.config.quickFurnaceMinecart": "Powered Minecart",
   "key.quickshulker.config.quickCrafter": "Crafter",
-  "key.quickshulker.config.quickComposter": "Composter"
+  "key.quickshulker.config.quickComposter": "Composter",
+  "key.quickshulker.config.quickCauldron": "Cauldron",
+  "item.quickshulker.water": "Water",
+  "item.quickshulker.lava": "Lava",
+  "item.quickshulker.powder_snow": "Powder Snow"
 }

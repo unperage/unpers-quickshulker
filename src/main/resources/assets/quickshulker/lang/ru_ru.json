@@ -115,5 +115,9 @@
   "key.quickshulker.config.quickArmorStand": "Стойка для брони",
   "key.quickshulker.config.quickFurnaceMinecart": "Вагонетка с печью",
   "key.quickshulker.config.quickCrafter": "Сборщик",
-  "key.quickshulker.config.quickComposter": "Компостер"
+  "key.quickshulker.config.quickComposter": "Компостер",
+  "key.quickshulker.config.quickCauldron": "Котёл",
+  "item.quickshulker.water": "Вода",
+  "item.quickshulker.lava": "Лава",
+  "item.quickshulker.powder_snow": "Рыхлый снег"
 }

@@ -48,7 +48,11 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 //$$ import net.minecraft.world.item.Items;
 //#endif
 //#if MC >= 26.3
+//$$ import net.kyrptonaught.quickshulker.api.CauldronInventory;
 //$$ import net.kyrptonaught.quickshulker.api.ComposterInventory;
+//$$ import net.kyrptonaught.quickshulker.api.ExtraFluidItems;
+//$$ import net.kyrptonaught.quickshulker.menu.CauldronMenu;
+//$$ import net.kyrptonaught.quickshulker.menu.CauldronTypes;
 //$$ import net.kyrptonaught.quickshulker.menu.ComposterMenu;
 //$$ import net.kyrptonaught.quickshulker.menu.ComposterTypes;
 //$$ import net.minecraft.server.level.ServerLevel;
@@ -117,8 +121,11 @@ public final class ExtraContainers {
         //$$ registerCrafter(options);
         //#endif
         //#if MC >= 26.3
+        //$$ ExtraFluidItems.init();
         //$$ ComposterTypes.init();
         //$$ registerComposter(options);
+        //$$ CauldronTypes.init();
+        //$$ registerCauldron(options);
         //#endif
     }
 
@@ -296,6 +303,23 @@ public final class ExtraContainers {
     //$$             })
     //$$             .register();
     //$$ }
+    //$$
+    //$$ /** 第四批：炼药锅（仅 26.3+，与堆肥桶相同的单槽界面；交互全部在 CauldronMenu 中处理）。 */
+    //$$ private static void registerCauldron(ConfigOptions options) {
+    //$$     new QuickOpenableRegistry.Builder()
+    //$$             .setItemInstance(Items.CAULDRON)
+    //$$             .canOpen(() -> options.quickCauldron)
+    //$$             .creativeOnly()
+    //$$             .supportsBundleing(false)
+    //$$             .setOpenAction((player, stack) -> {
+    //$$                 if (!(player instanceof ServerPlayer sp) || !sp.isCreative()) return;
+    //$$                 sp.openMenu(new SimpleMenuProvider((syncId, inv, p) -> {
+    //$$                     CauldronInventory cauldron = new CauldronInventory(stack, () -> syncBack(sp));
+    //$$                     return new CauldronMenu(CauldronTypes.CAULDRON, syncId, inv, cauldron, cauldron);
+    //$$                 }, stack.getHoverName()));
+    //$$             })
+    //$$             .register();
+    //$$ }
     //#endif
 
     /**
@@ -349,8 +373,9 @@ public final class ExtraContainers {
         //$$ group.addConfigItem(ModConfigMenu.live(new BooleanItem(Component.translatable("key.quickshulker.config.quickCrafter"), options.quickCrafter, true), value -> options.quickCrafter = value).setToolTip(tip));
         //#endif
         //#if MC >= 26.3
-        //$$ // 第四批：堆肥桶
+        //$$ // 第四批：堆肥桶、炼药锅
         //$$ group.addConfigItem(ModConfigMenu.live(new BooleanItem(Component.translatable("key.quickshulker.config.quickComposter"), options.quickComposter, true), value -> options.quickComposter = value).setToolTip(tip));
+        //$$ group.addConfigItem(ModConfigMenu.live(new BooleanItem(Component.translatable("key.quickshulker.config.quickCauldron"), options.quickCauldron, true), value -> options.quickCauldron = value).setToolTip(tip));
         //#endif
     }
 }

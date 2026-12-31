@@ -115,5 +115,9 @@
   "key.quickshulker.config.quickArmorStand": "盔甲架",
   "key.quickshulker.config.quickFurnaceMinecart": "動力礦車",
   "key.quickshulker.config.quickCrafter": "合成器",
-  "key.quickshulker.config.quickComposter": "堆肥桶"
+  "key.quickshulker.config.quickComposter": "堆肥桶",
+  "key.quickshulker.config.quickCauldron": "煉藥鍋",
+  "item.quickshulker.water": "水",
+  "item.quickshulker.lava": "岩漿",
+  "item.quickshulker.powder_snow": "細雪"
 }
