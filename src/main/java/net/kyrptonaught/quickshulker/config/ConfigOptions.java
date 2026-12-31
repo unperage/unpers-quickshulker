@@ -76,6 +76,8 @@ public class ConfigOptions implements AbstractConfigFile {
     public boolean quickGrindstone = true;
     @Comment("Enable opening Cartography Table")
     public boolean quickCartographyTable = true;
+    @Comment("Enable opening Bundle (client + server modded only; vanilla clients are unaffected)")
+    public boolean quickBundle = true;
 
     // ---- 额外容器（仅 /uqs UnperGG 触发后注册；全部仅创造模式可用）----
     @Comment("Extra (creative only): enable opening Chest")
@@ -141,7 +143,7 @@ public class ConfigOptions implements AbstractConfigFile {
                 quickChest, quickTrappedChest, quickHopper, quickDropper, quickDispenser, quickBarrel,
                 quickCopperChest, quickHopperMinecart, quickChestMinecart, quickChestBoat,
                 quickShelf, quickLectern, quickChiseledBookshelf, quickJukebox, quickDecoratedPot, quickArmorStand, quickFurnaceMinecart,
-                quickCrafter, quickComposter, quickCauldron
+                quickCrafter, quickComposter, quickCauldron, quickBundle
         };
     }
 }

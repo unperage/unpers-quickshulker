@@ -157,6 +157,12 @@ public class QuickOpenableRegistry {
             return this;
         }
 
+        /** 仅允许装了本模组并能接收自定义界面包的客户端打开（收纳袋）。 */
+        public Builder requiresOurClient() {
+            qsdata.requiresOurClient = true;
+            return this;
+        }
+
         /** Predicate read on every lookup; return false to make the item behave as if it were not registered. */
         public Builder canOpen(java.util.function.BooleanSupplier canOpen) {
             qsdata.canOpen = canOpen;

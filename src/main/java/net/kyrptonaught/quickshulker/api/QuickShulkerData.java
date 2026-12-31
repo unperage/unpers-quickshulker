@@ -43,6 +43,11 @@ public class QuickShulkerData {
      * 让原版执行放置而不是快捷打开界面；只有没有可放置目标时右键才打开界面。
      */
     public boolean placementFirst = false;
+    /**
+     * 仅限装了本模组（会发送 ClientSwitchesPacket 且能接收自定义界面包）的客户端使用：
+     * 服务端遇到纯原版/未装模组客户端时直接拒绝打开（收纳袋界面走自定义 S2C 界面包，原版客户端不认识）。
+     */
+    public boolean requiresOurClient = false;
     BiFunction<Player, ItemStack, Container> bundleInvGetter;
     BiFunction<ItemStack, Boolean, SoundEvent> soundGetter;
     CanBundleInsertItemFunction canBundleInsertItem;

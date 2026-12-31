@@ -60,6 +60,8 @@ final class QuickShulkerBootstrap {
         //$$ // 堆肥桶物品的 20gt 到期表
         //$$ net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents.END_SERVER_TICK.register(
         //$$         net.kyrptonaught.quickshulker.util.ComposterTimers::tick);
+        //$$ // 收纳袋界面包（S2C）类型注册
+        //$$ net.kyrptonaught.quickshulker.bundle.BundleSupport.registerNetworking();
         //#endif
         ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> {
             ClientSwitches.clear(handler.player);

@@ -34,6 +34,7 @@ public final class ClientSwitches {
     public static final int ANVIL = 6;
     public static final int GRINDSTONE = 7;
     public static final int CARTOGRAPHY_TABLE = 8;
+    public static final int BUNDLE = 29;
     // 额外容器（第一批）：索引必须与 ConfigOptions.switchArray() 的顺序一致
     public static final int CHEST = 9;
     public static final int TRAPPED_CHEST = 10;
@@ -100,6 +101,7 @@ public final class ClientSwitches {
         if (itemId.endsWith("copper_chest")) return COPPER_CHEST;
         if (itemId.endsWith("_chest_boat") || itemId.endsWith("_chest_raft")) return CHEST_BOAT;
         if (itemId.endsWith("_shelf") && !itemId.endsWith("bookshelf")) return SHELF;
+        if (itemId.equals("minecraft:bundle") || itemId.endsWith("_bundle")) return BUNDLE;
         return switch (itemId) {
             case "minecraft:shulker_box", "minecraft:white_shulker_box", "minecraft:orange_shulker_box",
                  "minecraft:magenta_shulker_box", "minecraft:light_blue_shulker_box", "minecraft:yellow_shulker_box",

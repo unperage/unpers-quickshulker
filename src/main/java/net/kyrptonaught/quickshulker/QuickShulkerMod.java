@@ -259,6 +259,10 @@ public class QuickShulkerMod implements ModInitializer, RegisterQuickShulker {
                 Component.translatable("container.loom"),               LoomMenu::new);
         registerMenuBlock(() -> getConfig().quickCartographyTable, Blocks.CARTOGRAPHY_TABLE,
                 Component.translatable("container.cartography_table"),  (i, inv, access) -> new CartographyTableMenu(i, inv));
+        //#if MC >= 26.3
+        //$$ // 收纳袋（移植自上游 MoRanpcy/quickshulker）：不再注册自定义 MenuType，改为原版菜单类型 + 自定义界面包
+        //$$ net.kyrptonaught.quickshulker.bundle.BundleSupport.registerProviders(getConfig());
+        //#endif
         // 额外容器（第一批：箱子/陷阱箱/漏斗/投掷器/发射器/木桶）：只有 /uqs UnperGG 触发过才注册；全部仅创造模式可用
         ExtraContainers.registerProviders(getConfig());
         // Runs last so every provider is already registered: catches the dyed shulker boxes, the two extra anvil

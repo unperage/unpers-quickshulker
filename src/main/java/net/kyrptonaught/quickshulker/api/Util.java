@@ -65,6 +65,10 @@ public class Util {
         if (qsData.creativeOnly && !player.isCreative()) {
             return;
         }
+        // 需要本模组客户端界面的容器（收纳袋）：原版/未装模组客户端一律不打开
+        if (qsData.requiresOurClient && player instanceof ServerPlayer sp && !ClientSwitches.isOurClient(sp)) {
+            return;
+        }
         if (player instanceof ServerPlayer serverPlayer) {
             // 一次 getKey/toString 供两项校验共用（高频打开时不再重复分配标识符字符串）
             String itemId = net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(stack.getItem()).toString();
@@ -109,6 +113,7 @@ public class Util {
         QuickShulkerData qsData = QuickOpenableRegistry.getQuickie(stack.getItem());
         if (qsData == null) return;
         if (qsData.creativeOnly && !player.isCreative()) return;
+        if (qsData.requiresOurClient && !ClientSwitches.isOurClient(player)) return;
         if (!restoring) NestedMenus.captureCurrent(player, true, true);
         NestedMenus.beginOpening(player);
         try {
@@ -145,6 +150,9 @@ public class Util {
         if (qsData != null) {
             // 仅创造模式可用的容器（额外容器）：生存模式直接拒绝打开（不能继续去标记菜单与挂监听器）
             if (qsData.creativeOnly && !player.isCreative()) {
+                return;
+            }
+            if (qsData.requiresOurClient && player instanceof ServerPlayer sp && !ClientSwitches.isOurClient(sp)) {
                 return;
             }
             if (player instanceof ServerPlayer sp) {

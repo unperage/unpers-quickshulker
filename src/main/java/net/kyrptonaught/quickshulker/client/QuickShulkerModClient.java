@@ -148,6 +148,8 @@ public class QuickShulkerModClient implements ClientModInitializer {
         //$$ // 第四批：堆肥桶、炼药锅界面
         //$$ ComposterScreen.register();
         //$$ CauldronScreen.register();
+        //$$ // 收纳袋：接收服务端界面包，把原版临时菜单换成收纳袋界面
+        //$$ net.kyrptonaught.quickshulker.bundle.BundleOpenPacket.registerClientReceiver();
         //#endif
         KeybindManager.refresh();
         // 客户端命令（本地执行，不发给服务端）：/uqs client ... 与彩蛋 /uqs UnperGG 共用同一棵 /uqs 树，只在这里注册一次
@@ -166,6 +168,10 @@ public class QuickShulkerModClient implements ClientModInitializer {
             if (client.options != null) KeyBindingRegister.reapplyConfiguredKeys();
             // Drives the "reopen the anvil after the server swapped it" delay.
             AnvilDamageClient.tick(client);
+            //#if MC >= 26.3
+            //$$ // 收纳袋界面包早于原版 OpenScreen 处理完时的重试
+            //$$ BundleScreenOpener.tick(client);
+            //#endif
         });
 
         PayloadTypeRegistry.playC2S().register(OpenInventoryPacket.OPEN_INV_ID, OpenInventoryPacket.CODEC);

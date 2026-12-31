@@ -7,7 +7,8 @@
     "minecraft.ContainerMixin",
     "minecraft.ContainerOpenMixin",
     "minecraft.CraftingScreenHandlerMixin",
-    "minecraft.ItemMixin"
+    "minecraft.ItemMixin",
+    "minecraft.SlotAccessor"
   ],
   "client": [
     "minecraft.AbstractContainerScreenInvoker",

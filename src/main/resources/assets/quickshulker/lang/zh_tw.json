@@ -119,5 +119,6 @@
   "key.quickshulker.config.quickCauldron": "煉藥鍋",
   "item.quickshulker.water": "水",
   "item.quickshulker.lava": "岩漿",
-  "item.quickshulker.powder_snow": "細雪"
+  "item.quickshulker.powder_snow": "細雪",
+  "key.quickshulker.config.quickBundle": "束口袋"
 }
