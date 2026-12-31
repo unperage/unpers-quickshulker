@@ -156,9 +156,7 @@ public class QuickShulkerModClient implements ClientModInitializer {
         ClientTickEvents.START_WORLD_TICK.register(ModKeyCallback::onKeyPressed);
         //#endif
         KeybindManager.refresh();
-        // Client-side easter egg command: /uqs UnperGG (never sent to the server).
-        UnperGGCommand.register();
-        // 客户端命令 /uqs client ...（本地执行，不发给服务端）
+        // 客户端命令（本地执行，不发给服务端）：/uqs client ... 与彩蛋 /uqs UnperGG 共用同一棵 /uqs 树，只在这里注册一次
         UqsClientCommand.register();
         // Publish the per-item switches as soon as we are in a world: the server is the only side able to keep an
         // item shut (vanilla sends the use-item packet before any client callback can refuse it).

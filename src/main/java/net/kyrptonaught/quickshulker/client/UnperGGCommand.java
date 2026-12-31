@@ -16,7 +16,6 @@ import net.fabricmc.api.Environment;
 //#else
 import net.fabricmc.fabric.api.client.command.v2.ClientCommandManager;
 //#endif
-import net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallback;
 import net.fabricmc.fabric.api.client.command.v2.FabricClientCommandSource;
 import net.kyrptonaught.quickshulker.QuickShulkerMod;
 import net.kyrptonaught.quickshulker.config.ConfigOptions;
@@ -45,21 +44,17 @@ public final class UnperGGCommand {
     private UnperGGCommand() {
     }
 
-    public static void register() {
+    /**
+     * Adds {@code /uqs UnperGG} under the single client-side {@code /uqs} root, which {@link UqsClientCommand} registers.
+     * <p>
+     * A client root literal must be registered once: registering {@code /uqs} a second time from here replaced the
+     * first tree's children, which is why {@code /uqs client ...} disappeared and only {@code /uqs UnperGG} worked.
+     */
+    public static LiteralArgumentBuilder<FabricClientCommandSource> appendTo(LiteralArgumentBuilder<FabricClientCommandSource> root) {
         //#if MC >= 26.1
-        //$$ ClientCommandRegistrationCallback.EVENT.register((dispatcher, buildContext) ->
-        //$$         dispatcher.register(build()));
+        //$$ return root.then(ClientCommands.argument("egg", TOKEN).executes(UnperGGCommand::run));
         //#else
-        ClientCommandRegistrationCallback.EVENT.register((dispatcher, registryAccess) ->
-                dispatcher.register(build()));
-        //#endif
-    }
-
-    private static LiteralArgumentBuilder<FabricClientCommandSource> build() {
-        //#if MC >= 26.1
-        //$$ return ClientCommands.literal("uqs").then(ClientCommands.argument("egg", TOKEN).executes(UnperGGCommand::run));
-        //#else
-        return ClientCommandManager.literal("uqs").then(ClientCommandManager.argument("egg", TOKEN).executes(UnperGGCommand::run));
+        return root.then(ClientCommandManager.argument("egg", TOKEN).executes(UnperGGCommand::run));
         //#endif
     }
 

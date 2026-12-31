@@ -52,7 +52,7 @@ public final class UqsClientCommand {
 
     private static LiteralArgumentBuilder<FabricClientCommandSource> build() {
         //#if MC >= 26.1
-        //$$ return ClientCommands.literal("uqs")
+        //$$ LiteralArgumentBuilder<FabricClientCommandSource> root = ClientCommands.literal("uqs")
         //$$         .then(ClientCommands.literal("client")
         //$$                 .then(ClientCommands.literal("UseSound")
         //$$                         .then(ClientCommands.argument("player", StringArgumentType.word())
@@ -61,7 +61,7 @@ public final class UqsClientCommand {
         //$$                                         .suggests(UqsClientCommand::suggestBoolean)
         //$$                                         .executes(UqsClientCommand::setUseSound)))));
         //#else
-        return ClientCommandManager.literal("uqs")
+        LiteralArgumentBuilder<FabricClientCommandSource> root = ClientCommandManager.literal("uqs")
                 .then(ClientCommandManager.literal("client")
                         .then(ClientCommandManager.literal("UseSound")
                                 .then(ClientCommandManager.argument("player", StringArgumentType.word())
@@ -70,6 +70,8 @@ public final class UqsClientCommand {
                                                 .suggests(UqsClientCommand::suggestBoolean)
                                                 .executes(UqsClientCommand::setUseSound)))));
         //#endif
+        // Single client root: hang the easter egg (/uqs UnperGG) under the same tree instead of registering /uqs twice.
+        return UnperGGCommand.appendTo(root);
     }
 
     /** Tab completion for the boolean argument: true / false (Brigadier's BoolArgumentType has none of its own). */
