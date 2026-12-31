@@ -102,6 +102,7 @@
   "key.quickshulker.command.usingSound.all.disabled": "已关闭全部玩家的物品音效广播",
   "key.quickshulker.command.client.unknownPlayer": "找不到在线玩家: %s",
   "key.quickshulker.command.client.notConnected": "未连接到服务器",
+  "key.quickshulker.command.client.usage": "用法: /uqs client UseSound <玩家> <true|false>",
   "key.quickshulker.command.client.useSound.accept": "已接受 %s 的物品交互音效",
   "key.quickshulker.command.client.useSound.deny": "已拒绝 %s 的物品交互音效",
   "key.quickshulker.config.tooltip.creativeOnly": "仅创造模式可用；放入的物品会以 NBT 保存在容器中",

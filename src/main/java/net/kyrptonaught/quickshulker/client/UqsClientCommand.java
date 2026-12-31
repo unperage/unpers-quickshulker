@@ -3,33 +3,25 @@
 
 package net.kyrptonaught.quickshulker.client;
 
-import com.mojang.brigadier.arguments.BoolArgumentType;
-import com.mojang.brigadier.arguments.StringArgumentType;
-import com.mojang.brigadier.builder.LiteralArgumentBuilder;
-import com.mojang.brigadier.context.CommandContext;
-import com.mojang.brigadier.suggestion.Suggestions;
-import com.mojang.brigadier.suggestion.SuggestionsBuilder;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallback;
-import net.fabricmc.fabric.api.client.command.v2.FabricClientCommandSource;
+import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.PlayerInfo;
+import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.network.chat.Component;
 
 import java.util.Locale;
 import java.util.UUID;
-import java.util.concurrent.CompletableFuture;
-
-//#if MC >= 26.1
-//$$ import net.fabricmc.fabric.api.client.command.v2.ClientCommands;
-//#else
-import net.fabricmc.fabric.api.client.command.v2.ClientCommandManager;
-//#endif
 
 /**
- * Client-side {@code /uqs client ...} command tree. Everything here runs on this client only and is never sent to
- * the server.
+ * 客户端专属的 {@code /uqs ...} 子命令。
+ * <p>
+ * 之前通过 Fabric 客户端命令 API 注册本地 {@code /uqs} 根节点，但 Fabric 把客户端命令树合并进服务端命令树时
+ * 会用同名根节点整体覆盖服务端的 {@code /uqs}（{@code CommandNode.addChild} 覆盖同名子节点），于是聊天里
+ * {@code /uqs list}、{@code /uqs set ...} 等全被本地解析失败拦下（“错误的命令参数”），永远到不了服务端。
+ * 现在不再注册任何客户端命令根，改为在 {@code ChatScreen.handleChatInput} 最开头拦截并本地处理
+ * {@code /uqs client ...} 与彩蛋 {@code /uqs UnperGG}；其余 {@code /uqs ...} 原样交给服务端命令树执行。
  * <pre>
  * /uqs client UseSound &lt;player&gt; true|false
  * </pre>
@@ -42,47 +34,69 @@ public final class UqsClientCommand {
     private UqsClientCommand() {
     }
 
-    public static void register() {
-        //#if MC >= 26.1
-        //$$ ClientCommandRegistrationCallback.EVENT.register((dispatcher, buildContext) -> dispatcher.register(build()));
-        //#else
-        ClientCommandRegistrationCallback.EVENT.register((dispatcher, registryAccess) -> dispatcher.register(build()));
-        //#endif
+    /**
+     * 在聊天输入被发送/解析之前调用。返回 true 表示这是客户端本地命令、已处理完毕，调用方应取消原版后续处理；
+     * 返回 false 表示按普通聊天/服务端命令继续。
+     */
+    public static boolean handleChatInput(String message) {
+        if (message == null) return false;
+        String normalized = message.trim().replaceAll("\\s+", " ");
+        if (!normalized.startsWith("/")) return false;
+        String body = normalized.substring(1);
+        // 彩蛋：严格区分大小写、精确匹配，无补全
+        if (body.equals("uqs UnperGG")) {
+            UnperGGCommand.trigger(Minecraft.getInstance());
+            return true;
+        }
+        if (!body.startsWith("uqs ")) return false;
+        String[] parts = body.split(" ");
+        if (parts.length >= 2 && parts[1].equals("client")) {
+            handleClientCommand(parts);
+            return true;
+        }
+        // 其余 /uqs 子命令（list / set / info ...）交给服务端命令树
+        return false;
     }
 
-    private static LiteralArgumentBuilder<FabricClientCommandSource> build() {
-        //#if MC >= 26.1
-        //$$ LiteralArgumentBuilder<FabricClientCommandSource> root = ClientCommands.literal("uqs")
-        //$$         .then(ClientCommands.literal("client")
-        //$$                 .then(ClientCommands.literal("UseSound")
-        //$$                         .then(ClientCommands.argument("player", StringArgumentType.word())
-        //$$                                 .suggests(UqsClientCommand::suggestPlayers)
-        //$$                                 .then(ClientCommands.argument("enabled", BoolArgumentType.bool())
-        //$$                                         .suggests(UqsClientCommand::suggestBoolean)
-        //$$                                         .executes(UqsClientCommand::setUseSound)))));
-        //#else
-        LiteralArgumentBuilder<FabricClientCommandSource> root = ClientCommandManager.literal("uqs")
-                .then(ClientCommandManager.literal("client")
-                        .then(ClientCommandManager.literal("UseSound")
-                                .then(ClientCommandManager.argument("player", StringArgumentType.word())
-                                        .suggests(UqsClientCommand::suggestPlayers)
-                                        .then(ClientCommandManager.argument("enabled", BoolArgumentType.bool())
-                                                .suggests(UqsClientCommand::suggestBoolean)
-                                                .executes(UqsClientCommand::setUseSound)))));
-        //#endif
-        // Single client root: hang the easter egg (/uqs UnperGG) under the same tree instead of registering /uqs twice.
-        return UnperGGCommand.appendTo(root);
+    /** {@code /uqs client UseSound <player> <true|false>}；格式不对或缺在线玩家时报错，不发任何网络包。 */
+    private static void handleClientCommand(String[] parts) {
+        Minecraft client = Minecraft.getInstance();
+        LocalPlayer player = client.player;
+        if (player == null) return;
+        if (parts.length != 5 || !parts[2].equals("UseSound")
+                || !("true".equalsIgnoreCase(parts[4]) || "false".equalsIgnoreCase(parts[4]))) {
+            error(player, "key.quickshulker.command.client.usage");
+            return;
+        }
+        if (client.getConnection() == null) {
+            error(player, "key.quickshulker.command.client.notConnected");
+            return;
+        }
+        String name = parts[3];
+        boolean accept = "true".equalsIgnoreCase(parts[4]);
+        UUID id = null;
+        String realName = name;
+        for (PlayerInfo info : client.getConnection().getOnlinePlayers()) {
+            if (profileName(info).equalsIgnoreCase(name)) {
+                id = profileId(info);
+                realName = profileName(info);
+                break;
+            }
+        }
+        if (id == null) {
+            player.displayClientMessage(Component.translatable("key.quickshulker.command.client.unknownPlayer", name).withStyle(ChatFormatting.RED), false);
+            return;
+        }
+        ClientSoundPrefs.setAccepted(id, accept);
+        player.displayClientMessage(Component.translatable(accept
+                ? "key.quickshulker.command.client.useSound.accept"
+                : "key.quickshulker.command.client.useSound.deny", realName), false);
     }
 
-    /** Tab completion for the boolean argument: true / false (Brigadier's BoolArgumentType has none of its own). */
-    private static CompletableFuture<Suggestions> suggestBoolean(CommandContext<FabricClientCommandSource> ctx, SuggestionsBuilder builder) {
-        String typed = builder.getRemainingLowerCase();
-        if ("true".startsWith(typed)) builder.suggest("true");
-        if ("false".startsWith(typed)) builder.suggest("false");
-        return builder.buildFuture();
+    private static void error(LocalPlayer player, String key) {
+        player.displayClientMessage(Component.translatable(key).withStyle(ChatFormatting.RED), false);
     }
 
-    /** Tab completion for the player argument: the names of the players currently listed on this connection. */
     /**
      * GameProfile is a record (name()/id()) from MC 1.21.10 on (authlib 7.0.61+); older versions use the plain
      * class (getName()/getId()). The record form is the ordinary line so the un-preprocessed 1.21.11 root source
@@ -96,7 +110,7 @@ public final class UqsClientCommand {
         //#endif
     }
 
-    private static java.util.UUID profileId(PlayerInfo info) {
+    private static UUID profileId(PlayerInfo info) {
         //#if MC >= 1.21.10
         return info.getProfile().id();
         //#else
@@ -104,44 +118,4 @@ public final class UqsClientCommand {
         //#endif
     }
 
-    private static CompletableFuture<Suggestions> suggestPlayers(CommandContext<FabricClientCommandSource> ctx, SuggestionsBuilder builder) {
-        Minecraft client = ctx.getSource().getClient();
-        if (client.getConnection() != null) {
-            String typed = builder.getRemainingLowerCase();
-            for (PlayerInfo info : client.getConnection().getOnlinePlayers()) {
-                String name = profileName(info);
-                if (name.toLowerCase(Locale.ROOT).startsWith(typed)) builder.suggest(name);
-            }
-        }
-        return builder.buildFuture();
-    }
-
-    private static int setUseSound(CommandContext<FabricClientCommandSource> ctx) {
-        FabricClientCommandSource source = ctx.getSource();
-        Minecraft client = source.getClient();
-        String name = StringArgumentType.getString(ctx, "player");
-        boolean accept = BoolArgumentType.getBool(ctx, "enabled");
-        if (client.getConnection() == null) {
-            source.sendError(Component.translatable("key.quickshulker.command.client.notConnected"));
-            return 0;
-        }
-        UUID id = null;
-        String realName = name;
-        for (PlayerInfo info : client.getConnection().getOnlinePlayers()) {
-            if (profileName(info).equalsIgnoreCase(name)) {
-                id = profileId(info);
-                realName = profileName(info);
-                break;
-            }
-        }
-        if (id == null) {
-            source.sendError(Component.translatable("key.quickshulker.command.client.unknownPlayer", name));
-            return 0;
-        }
-        ClientSoundPrefs.setAccepted(id, accept);
-        source.sendFeedback(Component.translatable(accept
-                ? "key.quickshulker.command.client.useSound.accept"
-                : "key.quickshulker.command.client.useSound.deny", realName));
-        return 1;
-    }
 }

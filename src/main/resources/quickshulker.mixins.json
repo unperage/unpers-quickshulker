@@ -15,6 +15,7 @@
     "minecraft.AbstractContainerScreenInvoker",
     "minecraft.AbstractContainerScreenMixin",
     "minecraft.AnvilMenuMixin",
+    "minecraft.ChatScreenMixin",
     "minecraft.ClientPacketListenerMixin",
     "minecraft.CreativeSlotMixin",
     "minecraft.MouseHandlerAccessor",

@@ -152,8 +152,8 @@ public class QuickShulkerModClient implements ClientModInitializer {
         //$$ net.kyrptonaught.quickshulker.network.OpenCustomScreenPacket.registerClientReceiver();
         //#endif
         KeybindManager.refresh();
-        // 客户端命令（本地执行，不发给服务端）：/uqs client ... 与彩蛋 /uqs UnperGG 共用同一棵 /uqs 树，只在这里注册一次
-        UqsClientCommand.register();
+        // 客户端专属的 /uqs client ... 与彩蛋 /uqs UnperGG 改为在 ChatScreenMixin 里按聊天输入截获（不再注册客户端 /uqs 命令树，
+        // 否则会覆盖服务端的 /uqs 命令树导致 /uqs list、/uqs set 等全部无法执行）。无需在这里注册命令。
         // Publish the per-item switches as soon as we are in a world: the server is the only side able to keep an
         // item shut (vanilla sends the use-item packet before any client callback can refuse it).
         net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents.JOIN.register(
