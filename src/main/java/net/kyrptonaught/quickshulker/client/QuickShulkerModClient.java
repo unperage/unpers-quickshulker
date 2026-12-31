@@ -153,7 +153,7 @@ public class QuickShulkerModClient implements ClientModInitializer {
         //#endif
         KeybindManager.refresh();
         // 客户端专属命令根 /uqsc（与服务端 /uqs 分开，避免覆盖服务端 /uqs 命令树）；彩蛋 /uqs UnperGG / /uqsc UnperGG
-        // 与旧写法 /uqs client UseSound ... 由 ChatScreenMixin 在聊天输入发送前截获，不进入命令树（无 Tab 补全）。
+        // 由 ChatScreenMixin 在聊天输入发送前截获，不进入命令树（无 Tab 补全）。
         UqsClientCommand.register();
         // Publish the per-item switches as soon as we are in a world: the server is the only side able to keep an
         // item shut (vanilla sends the use-item packet before any client callback can refuse it).

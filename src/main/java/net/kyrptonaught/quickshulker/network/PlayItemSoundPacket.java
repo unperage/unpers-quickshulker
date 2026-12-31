@@ -32,7 +32,7 @@ import java.util.UUID;
  * <p>
  * The server no longer lets {@code Level.playSound} broadcast the sound to everyone: each nearby client gets this
  * packet with the source player's UUID and decides on its own whether to play it. That per-player decision is the
- * client command {@code /uqs client UseSound <player> true|false} (see {@link ClientSoundPrefs}): false means this
+ * client command {@code /uqsc UseSound <player> true|false} (see {@link ClientSoundPrefs}): false means this
  * client does not accept (does not play) that player's item interaction sounds.
  */
 public record PlayItemSoundPacket(int soundId, UUID source, double x, double y, double z) implements CustomPacketPayload {
@@ -69,7 +69,7 @@ public record PlayItemSoundPacket(int soundId, UUID source, double x, double y, 
                 context.client().execute(() -> {
                     Minecraft client = context.client();
                     if (client.player == null || client.level == null) return;
-                    // 本客户端是否接受该玩家的物品交互音效：/uqs client UseSound <玩家> true|false
+                    // 本客户端是否接受该玩家的物品交互音效：/uqsc UseSound <玩家> true|false
                     if (!ClientSoundPrefs.accepts(payload.source())) return;
                     SoundEvent sound = soundById(payload.soundId());
                     if (sound == null) return;

@@ -13,9 +13,9 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
- * 在聊天输入发送给连接/命令调度器之前，先截获不进命令树的客户端输入：彩蛋 {@code /uqs UnperGG}（及
- * {@code /uqsc UnperGG}）与旧写法 {@code /uqs client UseSound ...}。客户端命令根固定为 {@code /uqsc}，
- * 不占用服务端的 {@code /uqs} 根，服务端 list/set/info 等可直接在聊天执行。
+ * 在聊天输入发送给连接/命令调度器之前，先截获不进命令树的客户端输入：彩蛋 {@code /uqs UnperGG}
+ * （及 {@code /uqsc UnperGG}）。客户端命令根固定为 {@code /uqsc}，不占用服务端的 {@code /uqs} 根，
+ * 服务端 list/set/info 等可直接在聊天执行。
  */
 @Mixin(ChatScreen.class)
 @Environment(EnvType.CLIENT)

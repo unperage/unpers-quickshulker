@@ -102,7 +102,6 @@
   "key.quickshulker.command.usingSound.all.disabled": "Disabled item sound broadcast for all players",
   "key.quickshulker.command.client.unknownPlayer": "Player not online: %s",
   "key.quickshulker.command.client.notConnected": "Not connected to a server",
-  "key.quickshulker.command.client.usage": "Usage: /uqsc UseSound <player> <true|false>",
   "key.quickshulker.command.client.useSound.accept": "Now accepting item interaction sounds from %s",
   "key.quickshulker.command.client.useSound.deny": "No longer accepting item interaction sounds from %s",
   "key.quickshulker.config.tooltip.creativeOnly": "Creative mode only; items placed inside are saved in the container's NBT",

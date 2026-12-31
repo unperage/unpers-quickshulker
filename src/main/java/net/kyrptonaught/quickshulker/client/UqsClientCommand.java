@@ -13,10 +13,8 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallback;
 import net.fabricmc.fabric.api.client.command.v2.FabricClientCommandSource;
-import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.PlayerInfo;
-import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.network.chat.Component;
 
 import java.util.Locale;
@@ -33,14 +31,13 @@ import net.fabricmc.fabric.api.client.command.v2.ClientCommandManager;
  * 客户端专属命令，根命令固定为 {@code /uqsc}（与服务端 {@code /uqs} 分开，避免 Fabric 客户端命令合并时覆盖服务端
  * {@code /uqs} 命令树——同名根节点会被整体替换，导致 {@code /uqs list}/{@code /uqs set} 在聊天里永远到不了服务端）。
  * <pre>
- * /uqsc UseSound &lt;player&gt; true|false            （别名：/uqsc client UseSound ...）
- * /uqsc UnperGG（彩蛋，严格大小写、无 Tab 补全，由 ChatScreenMixin 在发送前截获）
+ * /uqsc UseSound &lt;player&gt; true|false
  * </pre>
  * controls whether this client accepts (plays) item interaction sounds coming from that player. The sound itself is
  * relayed per receiving client in {@code PlayItemSoundPacket}; the actual filter lives in {@code ClientSoundPrefs}.
  * <p>
- * 兼容旧写法：{@code /uqs client UseSound ...} 由 {@code ChatScreenMixin} 在聊天发送前本地截获（无补全），
- * 彩蛋仍可写成 {@code /uqs UnperGG}（同样本地截获，不发给服务端）。
+ * 彩蛋 {@code /uqs UnperGG}（及 {@code /uqsc UnperGG}）严格大小写、精确匹配、不进命令树也没有 Tab 补全，
+ * 由 {@code ChatScreenMixin} 在聊天发送前本地截获，不会发给服务端。
  */
 @Environment(EnvType.CLIENT)
 public final class UqsClientCommand {
@@ -60,17 +57,13 @@ public final class UqsClientCommand {
 
     private static LiteralArgumentBuilder<FabricClientCommandSource> build() {
         //#if MC >= 26.1
-        //$$ return ClientCommands.literal(ROOT)
-        //$$         .then(useSoundLiteral())
-        //$$         .then(ClientCommands.literal("client").then(useSoundLiteral()));
+        //$$ return ClientCommands.literal(ROOT).then(useSoundLiteral());
         //#else
-        return ClientCommandManager.literal(ROOT)
-                .then(useSoundLiteral())
-                .then(ClientCommandManager.literal("client").then(useSoundLiteral()));
+        return ClientCommandManager.literal(ROOT).then(useSoundLiteral());
         //#endif
     }
 
-    /** {@code UseSound <player> <true|false>} 子树（根下与 client 别名下各建一份，Brigadier 节点不能共用）。 */
+    /** {@code UseSound <player> <true|false>} 子树，带玩家名与 true/false 补全。 */
     private static LiteralArgumentBuilder<FabricClientCommandSource> useSoundLiteral() {
         //#if MC >= 26.1
         //$$ return ClientCommands.literal("UseSound")
@@ -90,10 +83,9 @@ public final class UqsClientCommand {
     }
 
     /**
-     * 在聊天输入被发送/解析之前调用（ChatScreenMixin）。只截获那些不适合进入命令树的客户端输入：
-     * 彩蛋 {@code /uqs UnperGG}（精确、严格大小写、无补全）、{@code /uqsc UnperGG}，以及旧写法
-     * {@code /uqs client UseSound ...}。返回 true 表示已本地处理、应取消原版后续处理；其余输入原样放行
-     * （{@code /uqsc UseSound ...} 由已注册的客户端命令树执行，服务端 {@code /uqs ...} 交给服务端）。
+     * 在聊天输入被发送/解析之前调用（ChatScreenMixin）。只截获不进命令树的彩蛋输入（{@code /uqs UnperGG}
+     * 与 {@code /uqsc UnperGG}，精确、严格大小写、无补全）；返回 true 表示已本地处理、应取消原版后续处理，
+     * 其余输入原样放行（{@code /uqsc UseSound ...} 由已注册的客户端命令树执行，服务端 {@code /uqs ...} 交给服务端）。
      */
     public static boolean handleChatInput(String message) {
         if (message == null) return false;
@@ -105,28 +97,7 @@ public final class UqsClientCommand {
             UnperGGCommand.trigger(Minecraft.getInstance());
             return true;
         }
-        // 旧写法 /uqs client UseSound ...：本地处理（无补全），避免落入服务端命令树报参数错误
-        if (body.startsWith("uqs client")) {
-            String[] parts = body.split(" ");
-            if (parts.length < 2 || !parts[1].equals("client")) return false;
-            handleLegacyClientCommand(parts);
-            return true;
-        }
         return false;
-    }
-
-    /** 旧写法 {@code /uqs client UseSound <player> <true|false>}；格式不对或缺在线玩家时报错，不发任何网络包。 */
-    private static void handleLegacyClientCommand(String[] parts) {
-        Minecraft client = Minecraft.getInstance();
-        LocalPlayer player = client.player;
-        if (player == null) return;
-        if (parts.length != 5 || !parts[2].equals("UseSound")
-                || !("true".equalsIgnoreCase(parts[4]) || "false".equalsIgnoreCase(parts[4]))) {
-            tell(player, Component.translatable("key.quickshulker.command.client.usage").withStyle(ChatFormatting.RED));
-            return;
-        }
-        Result result = applyUseSound(client, parts[3], "true".equalsIgnoreCase(parts[4]));
-        tell(player, result.message());
     }
 
     /** {@code /uqsc UseSound <player> <true|false>} 的命令执行体。 */
@@ -167,15 +138,6 @@ public final class UqsClientCommand {
         return new Result(true, Component.translatable(accept
                 ? "key.quickshulker.command.client.useSound.accept"
                 : "key.quickshulker.command.client.useSound.deny", realName));
-    }
-
-    /** 26.1+ 移除了 LocalPlayer.displayClientMessage，统一走 sendSystemMessage；旧版本保持原方法。 */
-    private static void tell(LocalPlayer player, Component message) {
-        //#if MC >= 26.1
-        //$$ player.sendSystemMessage(message);
-        //#else
-        player.displayClientMessage(message, false);
-        //#endif
     }
 
     /** Tab completion for the boolean argument: true / false (Brigadier's BoolArgumentType has none of its own). */

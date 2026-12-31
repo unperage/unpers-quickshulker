@@ -54,7 +54,7 @@ public record ItemSoundPacket(int soundId) implements CustomPacketPayload {
                     SoundEvent sound = soundById(payload.soundId());
                     if (sound == null) return;
                     // 不再让 Level.playSound 直接广播：逐个发给附近玩家（含自己），由每个客户端按自己的
-                    // /uqs client UseSound <玩家> true|false 设置决定是否播放（见 PlayItemSoundPacket / ClientSoundPrefs）
+                    // /uqsc UseSound <玩家> true|false 设置决定是否播放（见 PlayItemSoundPacket / ClientSoundPrefs）
                     ServerLevel level = (ServerLevel) player.level();
                     for (ServerPlayer target : level.players()) {
                         if (target == player || target.distanceToSqr(player) <= 64.0D * 64.0D) {

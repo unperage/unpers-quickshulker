@@ -41,7 +41,7 @@ final class QuickShulkerBootstrap {
         // server restart does not silently drop back to the vanilla chance.
         net.kyrptonaught.quickshulker.api.AnvilDebug.load();
         net.kyrptonaught.quickshulker.network.AnvilDebugSyncPacket.register();
-        // 物品交互音效按接收者逐个下发，由各客户端自行按 /uqs client UseSound 过滤
+        // 物品交互音效按接收者逐个下发，由各客户端自行按 /uqsc UseSound 过滤
         net.kyrptonaught.quickshulker.network.PlayItemSoundPacket.register();
         // 手持快捷打开只允许单件堆叠：硬编码规则，不再有服务端可调 / 同步的堆叠上限
         ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> {

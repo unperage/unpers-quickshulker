@@ -21,7 +21,7 @@ import java.util.concurrent.ConcurrentHashMap;
 /**
  * This client's own list of players whose item interaction sounds it does not want to hear.
  * <p>
- * Set with the client command {@code /uqs client UseSound <player> true|false}: true accepts that player's sounds
+ * Set with the client command {@code /uqsc UseSound <player> true|false}: true accepts that player's sounds
  * (plays them again), false refuses them (this client stays silent for that player's quick-open / quick-close
  * sounds). Persisted in {@code config/quickshulker-client-sound.json} as {@code {"muted": ["<uuid>", ...]}}.
  * Default: accept everyone - only refused players are stored.
