@@ -32,12 +32,13 @@ import net.fabricmc.fabric.api.client.command.v2.ClientCommandManager;
  * {@code /uqs} 命令树——同名根节点会被整体替换，导致 {@code /uqs list}/{@code /uqs set} 在聊天里永远到不了服务端）。
  * <pre>
  * /uqsc UseSound &lt;player&gt; true|false
+ * /uqsc UnperGG
  * </pre>
  * controls whether this client accepts (plays) item interaction sounds coming from that player. The sound itself is
  * relayed per receiving client in {@code PlayItemSoundPacket}; the actual filter lives in {@code ClientSoundPrefs}.
  * <p>
- * 彩蛋 {@code /uqs UnperGG}（及 {@code /uqsc UnperGG}）严格大小写、精确匹配、不进命令树也没有 Tab 补全，
- * 由 {@code ChatScreenMixin} 在聊天发送前本地截获，不会发给服务端。
+ * 彩蛋 {@code /uqsc UnperGG} 是已注册客户端命令根下的字面量节点（会出现在 /uqsc 的补全里）；
+ * 旧写法 {@code /uqs UnperGG} 仍由 {@code ChatScreenMixin} 在聊天发送前本地截获（无补全），不会发给服务端。
  */
 @Environment(EnvType.CLIENT)
 public final class UqsClientCommand {
@@ -57,10 +58,19 @@ public final class UqsClientCommand {
 
     private static LiteralArgumentBuilder<FabricClientCommandSource> build() {
         //#if MC >= 26.1
-        //$$ return ClientCommands.literal(ROOT).then(useSoundLiteral());
+        //$$ return ClientCommands.literal(ROOT)
+        //$$         .then(useSoundLiteral())
+        //$$         .then(ClientCommands.literal("UnperGG").executes(UqsClientCommand::runUnperGG));
         //#else
-        return ClientCommandManager.literal(ROOT).then(useSoundLiteral());
+        return ClientCommandManager.literal(ROOT)
+                .then(useSoundLiteral())
+                .then(ClientCommandManager.literal("UnperGG").executes(UqsClientCommand::runUnperGG));
         //#endif
+    }
+
+    /** {@code /uqsc UnperGG}：客户端彩蛋，首次触发后静默（返回 0）。 */
+    private static int runUnperGG(CommandContext<FabricClientCommandSource> ctx) {
+        return UnperGGCommand.trigger(ctx.getSource().getClient());
     }
 
     /** {@code UseSound <player> <true|false>} 子树，带玩家名与 true/false 补全。 */
