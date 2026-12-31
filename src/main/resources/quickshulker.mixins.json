@@ -4,6 +4,7 @@
   "compatibilityLevel": "${compatibility_level}",
   "mixins": [
     "minecraft.AnvilMenuServerMixin",
+    "minecraft.BlockItemMixin",
     "minecraft.ContainerMixin",
     "minecraft.ContainerOpenMixin",
     "minecraft.CraftingScreenHandlerMixin",

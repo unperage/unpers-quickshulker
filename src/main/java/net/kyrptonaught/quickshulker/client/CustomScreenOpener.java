@@ -46,6 +46,7 @@
 //$$
 //$$     /** 由 ClientPacketListenerMixin 调用；返回 true 表示已经接管并取消原版 OpenScreen 处理。 */
 //$$     public static boolean tryOpen(ClientboundOpenScreenPacket packet, Minecraft client) {
+//$$         if (!client.isSameThread()) return false;
 //$$         if (pendingKind < 0 || client.player == null) return false;
 //$$         if (System.currentTimeMillis() - pendingSince > PENDING_TIMEOUT_MS) {
 //$$             clear();

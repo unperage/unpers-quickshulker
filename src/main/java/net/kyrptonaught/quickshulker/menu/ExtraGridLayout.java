@@ -19,7 +19,7 @@
 //$$     SHELF(3, false),
 //$$     /** 雕纹书架：6 格，3 列 × 2 行，占虚拟网格上两行居中 (row 0..1, col 3..5)；槽位 0..2 第一行、3..5 第二行，与方块 6 个书格的顺序一致。 */
 //$$     BOOKS(6, false),
-//$$     /** 盔甲架：两列三行居中 (col 3 与 col 5, row 0..2)。左列依次头/胸/腿 (槽位 0..2)，右列依次脚/副手/主手 (槽位 3..5)，对应 ExtraObjectInventory.STAND_SLOTS。 */
+//$$     /** 盔甲架：两列三行居中 (col 3 与 col 5, row 0..2)。左列自上而下依次头盔/胸甲/副手 (槽位 0..2)，右列自上而下依次护腿/靴子/主手 (槽位 3..5)，对应 ExtraObjectInventory.STAND_SLOTS。 */
 //$$     ARMOR(6, true);
 //$$
 //$$     private final int slotCount;

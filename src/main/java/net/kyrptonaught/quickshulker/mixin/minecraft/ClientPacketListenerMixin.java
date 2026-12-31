@@ -23,7 +23,11 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 public abstract class ClientPacketListenerMixin {
     @Inject(method = "handleOpenScreen", at = @At("HEAD"), cancellable = true)
     private void QS$handleOpenScreen(ClientboundOpenScreenPacket packet, CallbackInfo ci) {
-        if (CustomScreenHook.tryOpen(packet, Minecraft.getInstance())) {
+        Minecraft client = Minecraft.getInstance();
+        // HEAD 注入发生在原版 ensureRunningOnSameThread 之前：网络线程上的首次调用直接放行，
+        // 等原版把包调度到主线程重新调用 handleOpenScreen 时再接管，避免在非主线程调用 setScreen 导致界面未初始化而崩溃。
+        if (!client.isSameThread()) return;
+        if (CustomScreenHook.tryOpen(packet, client)) {
             ci.cancel();
         }
     }

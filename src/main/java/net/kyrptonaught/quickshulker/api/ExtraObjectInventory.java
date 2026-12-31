@@ -39,9 +39,13 @@
 //$$ public class ExtraObjectInventory extends SimpleContainer {
 //$$     public enum Kind {SHELF, CHISELED, LECTERN, JUKEBOX, POT, ARMOR_STAND, FURNACE_MINECART}
 //$$
+//$$     /**
+//$$      * 盔甲架界面两列三行的槽位顺序：左列自上而下 头盔、胸甲、副手（槽位 0..2），
+//$$      * 右列自上而下 护腿、靴子、主手（槽位 3..5）。与 ExtraGridLayout.ARMOR 的坐标和 ExtraGridMenu.armorIcon 对应。
+//$$      */
 //$$     public static final EquipmentSlot[] STAND_SLOTS = {
-//$$             EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS,
-//$$             EquipmentSlot.FEET, EquipmentSlot.OFFHAND, EquipmentSlot.MAINHAND
+//$$             EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.OFFHAND,
+//$$             EquipmentSlot.LEGS, EquipmentSlot.FEET, EquipmentSlot.MAINHAND
 //$$     };
 //$$
 //$$     /** 运行时字段：加入世界时这些位置/状态会被原版写入，不能跟着物品的 entity_data 走。 */
@@ -52,6 +56,10 @@
 //$$
 //$$     /** JukeboxBlockEntity 的唱片字段。直接写字段而不调用 setTheItem：临时方块实体没有 level，后者会走 songPlayer.play 并 NPE。 */
 //$$     private static final Field JUKEBOX_ITEM = jukeboxItemField();
+//$$     /** MinecartFurnace.fuel（当前剩余燃料 tick）。每份燃料 +3600，上限 32000。 */
+//$$     private static final Field FURNACE_FUEL = furnaceFuelField();
+//$$     private static final int FURNACE_FUEL_PER_ITEM = 3600;
+//$$     private static final int FURNACE_MAX_FUEL = 32000;
 //$$
 //$$     private final ItemStack stack;
 //$$     private final Object target;
@@ -139,8 +147,9 @@
 //$$             case LECTERN -> s.is(ItemTags.LECTERN_BOOKS) && s.getCount() == 1;
 //$$             case JUKEBOX -> s.get(DataComponents.JUKEBOX_PLAYABLE) != null && s.getCount() == 1;
 //$$             case POT -> s.getCount() == 1;
-//$$             case FURNACE_MINECART -> s.is(ItemTags.FURNACE_MINECART_FUEL);
-//$$             case ARMOR_STAND -> s.getCount() == 1 && (slot >= 4 || ((ArmorStand) target).getEquipmentSlotForItem(s) == STAND_SLOTS[slot]);
+//$$             case FURNACE_MINECART -> s.is(ItemTags.FURNACE_MINECART_FUEL) && furnaceFuel() + FURNACE_FUEL_PER_ITEM <= FURNACE_MAX_FUEL;
+//$$             // 副手（槽位 2）与主手（槽位 5）可放任意单件物品；头盔/胸甲/护腿/靴子槽位只收对应装备
+//$$             case ARMOR_STAND -> s.getCount() == 1 && (slot == 2 || slot == 5 || ((ArmorStand) target).getEquipmentSlotForItem(s) == STAND_SLOTS[slot]);
 //$$         };
 //$$     }
 //$$
@@ -181,8 +190,8 @@
 //$$
 //$$     private void saveArmorStand() {
 //$$         ArmorStand stand = (ArmorStand) target;
-//$$         // 主手或副手有物品 -> 伸出手臂显示手持物；两格都空 -> 恢复无手
-//$$         stand.setShowArms(!getItem(4).isEmpty() || !getItem(5).isEmpty());
+//$$         // 副手（槽位 2）或主手（槽位 5）有物品 -> 伸出手臂显示手持物；两格都空 -> 恢复无手
+//$$         stand.setShowArms(!getItem(2).isEmpty() || !getItem(5).isEmpty());
 //$$         TagValueOutput out = TagValueOutput.createWithContext(ProblemReporter.DISCARDING, registries);
 //$$         stand.saveWithoutId(out);
 //$$         CompoundTag clean = out.buildResult();
@@ -216,6 +225,24 @@
 //$$     private static Field jukeboxItemField() {
 //$$         try {
 //$$             Field field = JukeboxBlockEntity.class.getDeclaredField("item");
+//$$             field.setAccessible(true);
+//$$             return field;
+//$$         } catch (ReflectiveOperationException e) {
+//$$             throw new ExceptionInInitializerError(e);
+//$$         }
+//$$     }
+//$$
+//$$     private int furnaceFuel() {
+//$$         try {
+//$$             return FURNACE_FUEL.getInt(target);
+//$$         } catch (ReflectiveOperationException e) {
+//$$             throw new IllegalStateException("Cannot read MinecartFurnace.fuel", e);
+//$$         }
+//$$     }
+//$$
+//$$     private static Field furnaceFuelField() {
+//$$         try {
+//$$             Field field = MinecartFurnace.class.getDeclaredField("fuel");
 //$$             field.setAccessible(true);
 //$$             return field;
 //$$         } catch (ReflectiveOperationException e) {

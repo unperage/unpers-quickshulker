@@ -9,6 +9,9 @@
 //$$ import net.minecraft.network.chat.Component;
 //$$ import net.minecraft.util.Mth;
 //$$ import net.minecraft.world.SimpleContainer;
+//$$ import net.minecraft.world.level.block.Blocks;
+//$$ import net.minecraft.world.level.block.LayeredCauldronBlock;
+//$$ import net.minecraft.world.level.block.state.BlockState;
 //$$ import net.minecraft.world.inventory.ContainerData;
 //$$ import net.minecraft.world.item.ItemStack;
 //$$ import net.minecraft.world.item.Items;
@@ -70,6 +73,20 @@
 //$$         if (!stack.is(Items.POTION)) return false;
 //$$         PotionContents contents = stack.getComponents().get(DataComponents.POTION_CONTENTS);
 //$$         return contents != null && contents.potion().map(potion -> potion.value() == Potions.WATER.value()).orElse(false);
+//$$     }
+//$$
+//$$     /**
+//$$      * 放置时对应的方块状态：含水（1..3 级）→ 装水炼药锅；岩浆 → 岩浆炼药锅；细雪（1..3 级）→ 细雪炼药锅。
+//$$      * 空锅或没有本模组状态返回 null（保持普通空炼药锅）。
+//$$      */
+//$$     public static BlockState placedState(ItemStack stack) {
+//$$         int[] state = readState(stack);
+//$$         return switch (state[0]) {
+//$$             case WATER -> Blocks.WATER_CAULDRON.defaultBlockState().setValue(LayeredCauldronBlock.LEVEL, state[1]);
+//$$             case LAVA -> Blocks.LAVA_CAULDRON.defaultBlockState();
+//$$             case POWDER_SNOW -> Blocks.POWDER_SNOW_CAULDRON.defaultBlockState().setValue(LayeredCauldronBlock.LEVEL, state[1]);
+//$$             default -> null;
+//$$         };
 //$$     }
 //$$
 //$$     public static ItemStack waterBottle(int count) {

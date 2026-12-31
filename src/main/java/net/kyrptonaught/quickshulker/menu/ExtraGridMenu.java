@@ -57,7 +57,7 @@
 //$$             int x = GRID_X + layout.column(i) * SLOT_SIZE;
 //$$             int y = GRID_Y + layout.row(i) * SLOT_SIZE;
 //$$             Identifier icon = layout.isArmor() ? armorIcon(i) : null;
-//$$             addSlot(icon == null ? new Slot(container, i, x, y) : new ArmorStandSlot(container, i, x, y, icon));
+//$$             addSlot(icon == null ? new FilteredSlot(container, i, x, y) : new ArmorStandSlot(container, i, x, y, icon));
 //$$         }
 //$$         // 未注册的虚拟格（27 格中没被 layout 使用的）：放一个只读屏障占位槽，显示屏障图标；不可拿取、不可放入、不参与 Shift 移动。
 //$$         boolean[][] used = new boolean[GRID_ROWS][GRID_COLUMNS];
@@ -89,14 +89,17 @@
 //$$         return containerSlots;
 //$$     }
 //$$
-//$$     /** 盔甲架槽位图标：0 头、1 胸、2 腿、3 脚、4 副手（原版用盾牌图标占位）、5 主手（普通槽，无图标）。 */
+//$$     /**
+//$$      * 盔甲架槽位图标：左列 0 头盔、1 胸甲、2 副手（原版用盾牌图标占位）；右列 3 护腿、4 靴子、5 主手（普通槽，无图标）。
+//$$      * 与 {@link ExtraGridLayout} 的两列三行坐标（左列 col 3、右列 col 5，自上而下）及 ExtraObjectInventory.STAND_SLOTS 顺序一致。
+//$$      */
 //$$     private static Identifier armorIcon(int slot) {
 //$$         return switch (slot) {
 //$$             case 0 -> InventoryMenu.EMPTY_ARMOR_SLOT_HELMET;
 //$$             case 1 -> InventoryMenu.EMPTY_ARMOR_SLOT_CHESTPLATE;
-//$$             case 2 -> InventoryMenu.EMPTY_ARMOR_SLOT_LEGGINGS;
-//$$             case 3 -> InventoryMenu.EMPTY_ARMOR_SLOT_BOOTS;
-//$$             case 4 -> InventoryMenu.EMPTY_ARMOR_SLOT_SHIELD;
+//$$             case 2 -> InventoryMenu.EMPTY_ARMOR_SLOT_SHIELD;
+//$$             case 3 -> InventoryMenu.EMPTY_ARMOR_SLOT_LEGGINGS;
+//$$             case 4 -> InventoryMenu.EMPTY_ARMOR_SLOT_BOOTS;
 //$$             default -> null;
 //$$         };
 //$$     }
@@ -145,8 +148,23 @@
 //$$         return result;
 //$$     }
 //$$
+//$$     /**
+//$$      * 26.3 的 {@code Slot.mayPlace} 基类恒返回 true，不再询问 {@code Container.canPlaceItem}，
+//$$      * 所以这里必须显式转交，否则展示架/雕纹书架/讲台/唱片机/饰纹陶罐/盔甲架/动力矿车的放入过滤全部失效。
+//$$      */
+//$$     private static class FilteredSlot extends Slot {
+//$$         FilteredSlot(Container container, int slot, int x, int y) {
+//$$             super(container, slot, x, y);
+//$$         }
+//$$
+//$$         @Override
+//$$         public boolean mayPlace(ItemStack stack) {
+//$$             return this.container.canPlaceItem(this.getContainerSlot(), stack);
+//$$         }
+//$$     }
+//$$
 //$$     /** 盔甲架装备槽：重写 getNoItemIcon() 让原版界面在空槽上画装备占位图标。 */
-//$$     private static final class ArmorStandSlot extends Slot {
+//$$     private static final class ArmorStandSlot extends FilteredSlot {
 //$$         private final Identifier icon;
 //$$
 //$$         ArmorStandSlot(Container container, int slot, int x, int y, Identifier icon) {
