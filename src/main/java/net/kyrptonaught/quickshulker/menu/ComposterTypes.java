@@ -9,7 +9,7 @@
 //$$ import net.minecraft.core.registries.BuiltInRegistries;
 //$$ import net.minecraft.resources.Identifier;
 //$$ import net.minecraft.world.SimpleContainer;
-//$$ import net.minecraft.world.SimpleContainerData;
+//$$ import net.minecraft.world.inventory.SimpleContainerData;
 //$$ import net.minecraft.world.flag.FeatureFlags;
 //$$ import net.minecraft.world.inventory.MenuType;
 //$$
