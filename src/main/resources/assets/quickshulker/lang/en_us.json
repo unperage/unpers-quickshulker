@@ -112,5 +112,6 @@
   "key.quickshulker.config.quickChiseledBookshelf": "Chiseled Bookshelf",
   "key.quickshulker.config.quickJukebox": "Jukebox",
   "key.quickshulker.config.quickDecoratedPot": "Decorated Pot",
-  "key.quickshulker.config.quickArmorStand": "Armor Stand"
+  "key.quickshulker.config.quickArmorStand": "Armor Stand",
+  "key.quickshulker.config.quickFurnaceMinecart": "Powered Minecart"
 }

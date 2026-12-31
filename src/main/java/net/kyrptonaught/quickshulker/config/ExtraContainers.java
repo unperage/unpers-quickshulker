@@ -188,6 +188,7 @@ public final class ExtraContainers {
     //$$     registerObject(() -> options.quickJukebox, net.minecraft.world.item.Items.JUKEBOX, Blocks.JUKEBOX, net.kyrptonaught.quickshulker.api.ExtraObjectInventory.Kind.JUKEBOX);
     //$$     registerObject(() -> options.quickDecoratedPot, net.minecraft.world.item.Items.DECORATED_POT, Blocks.DECORATED_POT, net.kyrptonaught.quickshulker.api.ExtraObjectInventory.Kind.POT);
     //$$     registerObject(() -> options.quickArmorStand, net.minecraft.world.item.Items.ARMOR_STAND, null, net.kyrptonaught.quickshulker.api.ExtraObjectInventory.Kind.ARMOR_STAND);
+//$$     registerObject(() -> options.quickFurnaceMinecart, net.minecraft.world.item.Items.FURNACE_MINECART, null, net.kyrptonaught.quickshulker.api.ExtraObjectInventory.Kind.FURNACE_MINECART);
     //$$ }
     //$$
     //$$ /** 按对象种类选虚拟网格布局：讲台/唱片机/饰纹陶罐 = SINGLE，展示架 = SHELF(3 格)，雕纹书架 = BOOKS(6 格)，盔甲架 = ARMOR(6 格)；不再是 HopperMenu / ChestMenu(GENERIC_9x1)。 */
@@ -234,6 +235,7 @@ public final class ExtraContainers {
         //$$ if (type == null) return null;
         //$$ if (item == net.minecraft.world.item.Items.HOPPER_MINECART) return new net.minecraft.world.entity.vehicle.minecart.MinecartHopper(type, level);
         //$$ if (item == net.minecraft.world.item.Items.CHEST_MINECART) return new net.minecraft.world.entity.vehicle.minecart.MinecartChest(type, level);
+//$$ if (item == net.minecraft.world.item.Items.FURNACE_MINECART) return new net.minecraft.world.entity.vehicle.minecart.MinecartFurnace(type, level);
         //$$ if (id.getPath().endsWith("_chest_raft")) return new net.minecraft.world.entity.vehicle.boat.ChestRaft(type, level, () -> item);
         //$$ return new net.minecraft.world.entity.vehicle.boat.ChestBoat(type, level, () -> item);
         //#else
@@ -266,6 +268,7 @@ public final class ExtraContainers {
         //$$ group.addConfigItem(ModConfigMenu.live(new BooleanItem(Component.translatable("key.quickshulker.config.quickJukebox"), options.quickJukebox, true), value -> options.quickJukebox = value).setToolTip(tip));
         //$$ group.addConfigItem(ModConfigMenu.live(new BooleanItem(Component.translatable("key.quickshulker.config.quickDecoratedPot"), options.quickDecoratedPot, true), value -> options.quickDecoratedPot = value).setToolTip(tip));
         //$$ group.addConfigItem(ModConfigMenu.live(new BooleanItem(Component.translatable("key.quickshulker.config.quickArmorStand"), options.quickArmorStand, true), value -> options.quickArmorStand = value).setToolTip(tip));
+//$$ group.addConfigItem(ModConfigMenu.live(new BooleanItem(Component.translatable("key.quickshulker.config.quickFurnaceMinecart"), options.quickFurnaceMinecart, true), value -> options.quickFurnaceMinecart = value).setToolTip(tip));
         //#endif
     }
 }

@@ -114,6 +114,8 @@ public class ConfigOptions implements AbstractConfigFile {
     public boolean quickDecoratedPot = true;
     @Comment("Extra (creative only): enable opening Armor Stand")
     public boolean quickArmorStand = true;
+    @Comment("Extra (creative only): enable charging Powered Minecart (fuel slot)")
+    public boolean quickFurnaceMinecart = true;
 
     // Easter egg: set to true by /uqs UnperGG when it fires. Put it back to false by hand in this file to allow
     // the command to trigger again - there is no menu switch for it.
@@ -132,7 +134,7 @@ public class ConfigOptions implements AbstractConfigFile {
                 quickSmithingTable, quickLoom, quickAnvil, quickGrindstone, quickCartographyTable,
                 quickChest, quickTrappedChest, quickHopper, quickDropper, quickDispenser, quickBarrel,
                 quickCopperChest, quickHopperMinecart, quickChestMinecart, quickChestBoat,
-                quickShelf, quickLectern, quickChiseledBookshelf, quickJukebox, quickDecoratedPot, quickArmorStand
+                quickShelf, quickLectern, quickChiseledBookshelf, quickJukebox, quickDecoratedPot, quickArmorStand, quickFurnaceMinecart
         };
     }
 }

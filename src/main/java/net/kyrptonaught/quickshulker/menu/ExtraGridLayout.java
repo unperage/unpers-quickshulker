@@ -73,7 +73,7 @@
 //$$     /** 第三批对象的种类 → 布局：讲台/唱片机/饰纹陶罐单格，展示架 3 格，雕纹书架 6 格，盔甲架 6 格带图标。 */
 //$$     public static ExtraGridLayout forKind(net.kyrptonaught.quickshulker.api.ExtraObjectInventory.Kind kind) {
 //$$         return switch (kind) {
-//$$             case LECTERN, JUKEBOX, POT -> SINGLE;
+//$$             case LECTERN, JUKEBOX, POT, FURNACE_MINECART -> SINGLE;
 //$$             case SHELF -> SHELF;
 //$$             case CHISELED -> BOOKS;
 //$$             case ARMOR_STAND -> ARMOR;

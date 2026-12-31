@@ -29,10 +29,10 @@
 //$$
 //$$ /** 第三批“游戏内没有 UI 的对象”的界面库存：把菜单槽位映射到真实方块实体/实体，改动写回物品的 block_entity_data / entity_data。 */
 //$$ public class ExtraObjectInventory extends SimpleContainer {
-//$$     public enum Kind {SHELF, CHISELED, LECTERN, JUKEBOX, POT, ARMOR_STAND}
+//$$     public enum Kind {SHELF, CHISELED, LECTERN, JUKEBOX, POT, ARMOR_STAND, FURNACE_MINECART}
 //$$     public static final EquipmentSlot[] STAND_SLOTS = {EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET, EquipmentSlot.OFFHAND, EquipmentSlot.MAINHAND};
 //$$     private final ItemStack stack; private final Object target; private final Kind kind; private final int realSize;
-//$$     private final RegistryAccess registries; private final Runnable afterSave; private boolean loading = true;
+//$$     private final RegistryAccess registries; private final Runnable afterSave; private boolean loading = true; private boolean consuming = false;
 //$$
 //$$     public ExtraObjectInventory(int menuSize, ItemStack stack, Object target, Kind kind, RegistryAccess registries, Runnable afterSave) {
 //$$         super(menuSize);
@@ -65,6 +65,7 @@
 //$$         case JUKEBOX -> ((JukeboxBlockEntity) target).getTheItem().copy();
 //$$         case POT -> ((DecoratedPotBlockEntity) target).getTheItem().copy();
 //$$         case ARMOR_STAND -> ((ArmorStand) target).getItemBySlot(STAND_SLOTS[i]).copy();
+//$$         case FURNACE_MINECART -> ItemStack.EMPTY;
 //$$     }; }
 //$$     private void write(int i, ItemStack s) { switch (kind) {
 //$$         case SHELF -> ((ShelfBlockEntity) target).getItems().set(i, s.copy());
@@ -73,6 +74,7 @@
 //$$         case JUKEBOX -> ((JukeboxBlockEntity) target).setTheItem(s.copy());
 //$$         case POT -> ((DecoratedPotBlockEntity) target).setTheItem(s.copy());
 //$$         case ARMOR_STAND -> ((ArmorStand) target).setItemSlot(STAND_SLOTS[i], s.copy());
+//$$         case FURNACE_MINECART -> { if (!s.isEmpty()) ((net.minecraft.world.entity.vehicle.minecart.MinecartFurnace) target).addFuel(((net.minecraft.world.entity.Entity) target).position(), s.copyWithCount(1)); }
 //$$     } }
 //$$     @Override public boolean canPlaceItem(int slot, ItemStack s) {
 //$$         if (slot >= realSize || s.isEmpty()) return false;
@@ -82,15 +84,24 @@
 //$$             case LECTERN -> s.is(ItemTags.LECTERN_BOOKS) && s.getCount() == 1;
 //$$             case JUKEBOX -> s.get(DataComponents.JUKEBOX_PLAYABLE) != null && s.getCount() == 1;
 //$$             case POT -> s.getCount() == 1;
+//$$             case FURNACE_MINECART -> !s.isEmpty();
 //$$             case ARMOR_STAND -> s.getCount() == 1 && (slot >= 4 || ((ArmorStand) target).getEquipmentSlotForItem(s) == STAND_SLOTS[slot]);
 //$$         };
 //$$     }
 //$$     @Override public void setChanged() {
 //$$         super.setChanged();
-//$$         if (loading || stack.isEmpty()) return;
+//$$         if (loading || consuming || stack.isEmpty()) return;
 //$$         try {
 //$$             for (int i = 0; i < Math.min(realSize, getContainerSize()); i++) write(i, getItem(i));
-//$$             if (kind == Kind.ARMOR_STAND) {
+//$$             if (kind == Kind.FURNACE_MINECART) { consuming = true; super.setItem(0, ItemStack.EMPTY); consuming = false; }
+//$$             if (kind == Kind.FURNACE_MINECART) {
+//$$                 net.minecraft.world.entity.Entity ve = (net.minecraft.world.entity.Entity) target;
+//$$                 TagValueOutput out = TagValueOutput.createWithContext(ProblemReporter.DISCARDING, registries);
+//$$                 ve.saveWithoutId(out);
+//$$                 CompoundTag full = out.buildResult(), clean = new CompoundTag();
+//$$                 Tag fuelTag = full.get("Fuel"); if (fuelTag != null) clean.put("Fuel", fuelTag.copy());
+//$$                 stack.set(DataComponents.ENTITY_DATA, TypedEntityData.of(ve.getType(), clean));
+//$$             } else if (kind == Kind.ARMOR_STAND) {
 //$$                 ArmorStand stand = (ArmorStand) target;
 //$$                 // 主手或副手有物品 -> 伸出手臂显示手持物；两格都空 -> 恢复无手
 //$$                 stand.setShowArms(!getItem(4).isEmpty() || !getItem(5).isEmpty());
