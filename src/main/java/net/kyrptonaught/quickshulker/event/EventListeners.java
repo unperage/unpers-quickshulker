@@ -21,6 +21,7 @@ import net.minecraft.server.level.ServerPlayer;
 public class EventListeners {
 
 
+    public static void registerEventListeners() {
         // Log in
         ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> EnderChestSyncHandler.syncEnderChestContent(handler.player));
 
