@@ -141,7 +141,7 @@
 //$$                 produced = new ItemStack(Items.WATER_BUCKET);
 //$$             } else if (fluid == CauldronInventory.LAVA) {
 //$$                 produced = new ItemStack(Items.LAVA_BUCKET);
-//$$             } else if (fluid == CauldronInventory.POWDER_SNOW) {
+//$$             } else if (fluid == CauldronInventory.POWDER_SNOW && level >= CauldronInventory.MAX_WATER_LEVEL) {
 //$$                 produced = new ItemStack(Items.POWDER_SNOW_BUCKET);
 //$$             } else {
 //$$                 return false;
@@ -175,7 +175,8 @@
 //$$             cauldron.updateState(CauldronInventory.LAVA, 1);
 //$$         } else if (source.is(Items.POWDER_SNOW_BUCKET)) {
 //$$             source.shrink(1);
-//$$             cauldron.updateState(CauldronInventory.POWDER_SNOW, 1);
+//$$             // 与原版一致：细雪桶把炼药锅填满到 3 级
+//$$             cauldron.updateState(CauldronInventory.POWDER_SNOW, CauldronInventory.MAX_WATER_LEVEL);
 //$$         } else {
 //$$             return false;
 //$$         }

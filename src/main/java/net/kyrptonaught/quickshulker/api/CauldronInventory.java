@@ -66,6 +66,8 @@
 //$$         };
 //$$         if (fluid == NONE) return new int[]{NONE, 0};
 //$$         if (fluid == WATER) return new int[]{WATER, Mth.clamp(sub.getInt(LEVEL_KEY).orElse(1), 1, MAX_WATER_LEVEL)};
+//$$         // 细雪与原版一致只有满锅（3 级）形态：旧版本把细雪存成 1 级的物品也按满锅读取
+//$$         if (fluid == POWDER_SNOW) return new int[]{POWDER_SNOW, MAX_WATER_LEVEL};
 //$$         return new int[]{fluid, 1};
 //$$     }
 //$$
@@ -104,13 +106,14 @@
 //$$         return readState(this.ownerStack)[1];
 //$$     }
 //$$
-//$$     /** 写入新状态（0 / 空）或阶段并立刻同步到界面。 */
+//$$     /** 写入新状态（0 / 空）或阶段并立刻同步到界面；阶段 <= 0 或 NONE 表示空锅（移除状态标签，真正归零）。 */
 //$$     public void updateState(int fluid, int level) {
 //$$         if (!this.ownerStack.isEmpty()) {
-//$$             if (fluid == NONE) {
+//$$             if (fluid == NONE || level <= 0) {
 //$$                 CustomData.update(DataComponents.CUSTOM_DATA, this.ownerStack, tag -> tag.remove(DATA_KEY));
 //$$             } else {
-//$$                 int storedLevel = fluid == WATER ? Mth.clamp(level, 1, MAX_WATER_LEVEL) : 1;
+//$$                 // 水与细雪都是 1..3 级分层：细雪桶倒满是 3 级（与原版一致）
+//$$                 int storedLevel = (fluid == WATER || fluid == POWDER_SNOW) ? Mth.clamp(level, 1, MAX_WATER_LEVEL) : 1;
 //$$                 String fluidName = switch (fluid) {
 //$$                     case WATER -> "water";
 //$$                     case LAVA -> "lava";
@@ -128,7 +131,7 @@
 //$$         if (this.afterSave != null) this.afterSave.run();
 //$$     }
 //$$
-//$$     /** 槽位显示：水仅在 3 阶段显示水占位；岩浆、细雪各自显示占位。 */
+//$$     /** 槽位显示：水与细雪仅在满锅（3 级）显示占位；岩浆始终显示占位。 */
 //$$     @Override
 //$$     public ItemStack getItem(int slot) {
 //$$         if (slot != 0) return ItemStack.EMPTY;
@@ -137,7 +140,7 @@
 //$$         // 冰/岩浆块/雪块加本地化名称（水/岩浆/细雪），不是水桶/岩浆桶/细雪桶，也不可被取出。
 //$$         if (fluid == WATER && level() >= MAX_WATER_LEVEL) return display("water", "item.quickshulker.water");
 //$$         if (fluid == LAVA) return display("lava", "item.quickshulker.lava");
-//$$         if (fluid == POWDER_SNOW) return display("powder_snow", "item.quickshulker.powder_snow");
+//$$         if (fluid == POWDER_SNOW && level() >= MAX_WATER_LEVEL) return display("powder_snow", "item.quickshulker.powder_snow");
 //$$         return ItemStack.EMPTY;
 //$$     }
 //$$
