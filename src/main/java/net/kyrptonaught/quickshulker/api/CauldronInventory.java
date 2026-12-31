@@ -6,6 +6,7 @@
 //$$
 //$$ import net.minecraft.core.component.DataComponents;
 //$$ import net.minecraft.nbt.CompoundTag;
+//$$ import net.minecraft.network.chat.Component;
 //$$ import net.minecraft.util.Mth;
 //$$ import net.minecraft.world.SimpleContainer;
 //$$ import net.minecraft.world.inventory.ContainerData;
@@ -115,10 +116,18 @@
 //$$     public ItemStack getItem(int slot) {
 //$$         if (slot != 0) return ItemStack.EMPTY;
 //$$         int fluid = fluid();
-//$$         if (fluid == WATER && level() >= MAX_WATER_LEVEL) return new ItemStack(ExtraFluidItems.WATER);
-//$$         if (fluid == LAVA) return new ItemStack(ExtraFluidItems.LAVA);
-//$$         if (fluid == POWDER_SNOW) return new ItemStack(ExtraFluidItems.POWDER_SNOW);
+//$$         // 占位显示用原版物品（不注册任何自定义物品，避免未装模组的客户端在 registry sync 被踢）：
+//$$         // 冰/岩浆块/雪块加本地化名称（水/岩浆/细雪），不是水桶/岩浆桶/细雪桶，也不可被取出。
+//$$         if (fluid == WATER && level() >= MAX_WATER_LEVEL) return display(Items.ICE, "item.quickshulker.water");
+//$$         if (fluid == LAVA) return display(Items.MAGMA_BLOCK, "item.quickshulker.lava");
+//$$         if (fluid == POWDER_SNOW) return display(Items.SNOW_BLOCK, "item.quickshulker.powder_snow");
 //$$         return ItemStack.EMPTY;
+//$$     }
+//$$
+//$$     private static ItemStack display(net.minecraft.world.item.Item item, String nameKey) {
+//$$         ItemStack stack = new ItemStack(item);
+//$$         stack.set(DataComponents.CUSTOM_NAME, Component.translatable(nameKey));
+//$$         return stack;
 //$$     }
 //$$
 //$$     @Override

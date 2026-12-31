@@ -28,8 +28,8 @@
 //$$
 //$$     private final ContainerData data;
 //$$
-//$$     public ComposterMenu(MenuType<?> type, int syncId, Inventory playerInventory, Container container, ContainerData data) {
-//$$         super(type, syncId);
+//$$     public ComposterMenu(int syncId, Inventory playerInventory, Container container, ContainerData data) {
+//$$         super(MenuType.GENERIC_9x3, syncId);
 //$$         this.data = data;
 //$$         int slotX = ExtraGridMenu.GRID_X + ExtraGridLayout.SINGLE.column(0) * ExtraGridMenu.SLOT_SIZE;
 //$$         int slotY = ExtraGridMenu.GRID_Y + ExtraGridLayout.SINGLE.row(0) * ExtraGridMenu.SLOT_SIZE;

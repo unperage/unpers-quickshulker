@@ -5,9 +5,7 @@
 //$$ package net.kyrptonaught.quickshulker.client;
 //$$
 //$$ import net.kyrptonaught.quickshulker.menu.ComposterMenu;
-//$$ import net.kyrptonaught.quickshulker.menu.ComposterTypes;
 //$$ import net.minecraft.client.gui.GuiGraphicsExtractor;
-//$$ import net.minecraft.client.gui.screens.MenuScreens;
 //$$ import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 //$$ import net.minecraft.client.renderer.RenderPipelines;
 //$$ import net.minecraft.network.chat.Component;
@@ -29,10 +27,6 @@
 //$$
 //$$     public ComposterScreen(ComposterMenu menu, Inventory playerInventory, Component title) {
 //$$         super(menu, playerInventory, title, ComposterMenu.IMAGE_WIDTH, ComposterMenu.IMAGE_HEIGHT);
-//$$     }
-//$$
-//$$     public static void register() {
-//$$         MenuScreens.register(ComposterTypes.COMPOSTER, ComposterScreen::new);
 //$$     }
 //$$
 //$$     @Override

@@ -6,9 +6,7 @@
 //$$
 //$$ import net.kyrptonaught.quickshulker.api.CauldronInventory;
 //$$ import net.kyrptonaught.quickshulker.menu.CauldronMenu;
-//$$ import net.kyrptonaught.quickshulker.menu.CauldronTypes;
 //$$ import net.minecraft.client.gui.GuiGraphicsExtractor;
-//$$ import net.minecraft.client.gui.screens.MenuScreens;
 //$$ import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 //$$ import net.minecraft.client.renderer.RenderPipelines;
 //$$ import net.minecraft.network.chat.Component;
@@ -29,10 +27,6 @@
 //$$
 //$$     public CauldronScreen(CauldronMenu menu, Inventory playerInventory, Component title) {
 //$$         super(menu, playerInventory, title, CauldronMenu.IMAGE_WIDTH, CauldronMenu.IMAGE_HEIGHT);
-//$$     }
-//$$
-//$$     public static void register() {
-//$$         MenuScreens.register(CauldronTypes.CAULDRON, CauldronScreen::new);
 //$$     }
 //$$
 //$$     @Override

@@ -31,8 +31,8 @@
 //$$     private final Container container;
 //$$     private final ContainerData data;
 //$$
-//$$     public CauldronMenu(MenuType<?> type, int syncId, Inventory playerInventory, Container container, ContainerData data) {
-//$$         super(type, syncId);
+//$$     public CauldronMenu(int syncId, Inventory playerInventory, Container container, ContainerData data) {
+//$$         super(MenuType.GENERIC_9x3, syncId);
 //$$         this.container = container;
 //$$         this.data = data;
 //$$         int slotX = ExtraGridMenu.GRID_X + ExtraGridLayout.SINGLE.column(0) * ExtraGridMenu.SLOT_SIZE;

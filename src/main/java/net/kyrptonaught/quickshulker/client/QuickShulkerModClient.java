@@ -137,19 +137,18 @@ public class QuickShulkerModClient implements ClientModInitializer {
         ClientTickEvents.START_WORLD_TICK.register(ModKeyCallback::onKeyPressed);
         //#endif
         //#if MC >= 26.1
-        //$$ // 第三批额外容器的自建网格界面（ExtraGridMenu 的四种菜单类型 → ExtraGridScreen）
-        //$$ ExtraGridScreen.register();
         //$$ // 物品形式唱片机的播放 / 停止包与客户端跟随音效
         //$$ net.kyrptonaught.quickshulker.network.ItemJukeboxPacket.registerClientReceiver();
         //$$ net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents.DISCONNECT.register(
         //$$         (handler, client) -> ItemJukeboxSoundPlayer.stopAll());
         //#endif
+        //#if MC >= 26.1 && MC < 26.3
+        //$$ // 26.1/26.2 的第三批虚拟网格仍用自建菜单类型
+        //$$ ExtraGridScreenLegacy.register();
+        //#endif
         //#if MC >= 26.3
-        //$$ // 第四批：堆肥桶、炼药锅界面
-        //$$ ComposterScreen.register();
-        //$$ CauldronScreen.register();
-        //$$ // 收纳袋：接收服务端界面包，把原版临时菜单换成收纳袋界面
-        //$$ net.kyrptonaught.quickshulker.bundle.BundleOpenPacket.registerClientReceiver();
+        //$$ // 自定义界面包（收纳袋 / 第三批虚拟网格 / 堆肥桶 / 炼药锅）：把原版临时菜单换成对应界面
+        //$$ net.kyrptonaught.quickshulker.network.OpenCustomScreenPacket.registerClientReceiver();
         //#endif
         KeybindManager.refresh();
         // 客户端命令（本地执行，不发给服务端）：/uqs client ... 与彩蛋 /uqs UnperGG 共用同一棵 /uqs 树，只在这里注册一次
@@ -169,8 +168,8 @@ public class QuickShulkerModClient implements ClientModInitializer {
             // Drives the "reopen the anvil after the server swapped it" delay.
             AnvilDamageClient.tick(client);
             //#if MC >= 26.3
-            //$$ // 收纳袋界面包早于原版 OpenScreen 处理完时的重试
-            //$$ BundleScreenOpener.tick(client);
+            //$$ // 自定义界面包早于原版 OpenScreen 处理完时的重试
+            //$$ CustomScreenOpener.tick(client);
             //#endif
         });
 

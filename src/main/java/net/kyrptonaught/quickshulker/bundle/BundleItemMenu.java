@@ -21,7 +21,7 @@
 //$$  * 关键点：<b>不再注册自定义 MenuType</b>（上游 3.0.0 的 {@code quickshulker:bundle_item} 会进入
 //$$  * {@code minecraft:menu} 注册表，Fabric 的 registry sync 会把这条注册项发给客户端，没装本模组的客户端
 //$$  * 因此被踢出“Registry entry is missing”）。这里直接借用原版已有的 {@link MenuType#GENERIC_9x6} 作为
-//$$  * 菜单类型：服务端打开后立刻给装了我们模组的客户端发 {@code BundleOpenPacket}，客户端把自己的菜单与
+//$$  * 菜单类型：服务端打开后立刻给装了我们模组的客户端发 {@code OpenCustomScreenPacket}，客户端把自己的菜单与
 //$$  * 界面换成 {@link BundleItemMenu} / BundleItemScreen；非本模组客户端永远不会收到这个打开流程。
 //$$  */
 //$$ public class BundleItemMenu extends AbstractContainerMenu {

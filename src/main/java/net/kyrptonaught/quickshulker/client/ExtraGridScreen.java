@@ -5,9 +5,7 @@
 //$$ package net.kyrptonaught.quickshulker.client;
 //$$
 //$$ import net.kyrptonaught.quickshulker.menu.ExtraGridMenu;
-//$$ import net.kyrptonaught.quickshulker.menu.ExtraGridTypes;
 //$$ import net.minecraft.client.gui.GuiGraphicsExtractor;
-//$$ import net.minecraft.client.gui.screens.MenuScreens;
 //$$ import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 //$$ import net.minecraft.client.renderer.RenderPipelines;
 //$$ import net.minecraft.network.chat.Component;
@@ -34,14 +32,6 @@
 //$$
 //$$     public ExtraGridScreen(ExtraGridMenu menu, Inventory playerInventory, Component title) {
 //$$         super(menu, playerInventory, title, ExtraGridMenu.IMAGE_WIDTH, ExtraGridMenu.IMAGE_HEIGHT);
-//$$     }
-//$$
-//$$     /** 把四种自建菜单类型注册到 MenuScreens；只在客户端初始化时调用一次。 */
-//$$     public static void register() {
-//$$         MenuScreens.register(ExtraGridTypes.SINGLE, ExtraGridScreen::new);
-//$$         MenuScreens.register(ExtraGridTypes.SHELF, ExtraGridScreen::new);
-//$$         MenuScreens.register(ExtraGridTypes.BOOKS, ExtraGridScreen::new);
-//$$         MenuScreens.register(ExtraGridTypes.ARMOR, ExtraGridScreen::new);
 //$$     }
 //$$
 //$$     @Override

@@ -7,7 +7,7 @@
 //$$ /**
 //$$  * 第三批“游戏内没有容器 UI”的对象在统一的三行虚拟网格（9 列 × 3 行，格子坐标见 {@link ExtraGridMenu}）里的摆放方式。
 //$$  * <p>
-//$$  * 每个枚举值对应一个自建菜单类型（{@link ExtraGridTypes}）：客户端只能从 MenuType 得知布局，
+//$$  * 每个枚举值对应一种固定布局（26.3 起通过自定义界面包把此枚举序号发给客户端，不再注册自定义 MenuType）：
 //$$  * 所以同一种布局的槽位数必须固定。展示架实测固定 3 格（{@code ShelfBlockEntity.MAX_ITEMS = 3}，
 //$$  * 其构造器用 {@code NonNullList.withSize(3, EMPTY)} 分配），雕纹书架固定 6 格（{@code MAX_BOOKS_IN_STORAGE = 6}）。
 //$$  * 只有布局里列出的格子会生成真实 Slot，其余格子只是箱子背景上的空白，不是锁定槽。

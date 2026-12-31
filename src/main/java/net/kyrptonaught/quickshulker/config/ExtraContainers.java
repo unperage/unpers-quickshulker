@@ -32,7 +32,6 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 //$$ import net.kyrptonaught.quickshulker.api.ItemCrafterBlockEntity;
 //$$ import net.kyrptonaught.quickshulker.menu.ExtraGridLayout;
 //$$ import net.kyrptonaught.quickshulker.menu.ExtraGridMenu;
-//$$ import net.kyrptonaught.quickshulker.menu.ExtraGridTypes;
 //$$ import net.minecraft.core.registries.BuiltInRegistries;
 //$$ import net.minecraft.resources.Identifier;
 //$$ import net.minecraft.world.entity.Entity;
@@ -47,14 +46,15 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 //$$ import net.minecraft.world.item.BlockItem;
 //$$ import net.minecraft.world.item.Items;
 //#endif
+//#if MC >= 26.1 && MC < 26.3
+//$$ import net.kyrptonaught.quickshulker.menu.ExtraGridTypes;
+//#endif
 //#if MC >= 26.3
 //$$ import net.kyrptonaught.quickshulker.api.CauldronInventory;
 //$$ import net.kyrptonaught.quickshulker.api.ComposterInventory;
-//$$ import net.kyrptonaught.quickshulker.api.ExtraFluidItems;
 //$$ import net.kyrptonaught.quickshulker.menu.CauldronMenu;
-//$$ import net.kyrptonaught.quickshulker.menu.CauldronTypes;
 //$$ import net.kyrptonaught.quickshulker.menu.ComposterMenu;
-//$$ import net.kyrptonaught.quickshulker.menu.ComposterTypes;
+//$$ import net.kyrptonaught.quickshulker.network.OpenCustomScreenPacket;
 //$$ import net.minecraft.server.level.ServerLevel;
 //#endif
 
@@ -115,16 +115,17 @@ public final class ExtraContainers {
 
         //#if MC >= 26.1
         //$$ registerSecondBatch(options);
-        //$$ registerThirdBatch(options);
-        //$$ // 第三批自建菜单类型必须在 mod 初始化阶段就注册进 BuiltInRegistries.MENU（不能等到第一次打开界面，否则注册表同步/冻结时还没有它们）
-        //$$ net.kyrptonaught.quickshulker.menu.ExtraGridTypes.init();
         //$$ registerCrafter(options);
         //#endif
+        //#if MC >= 26.1 && MC < 26.3
+        //$$ // 26.1/26.2 的第三批虚拟网格仍用自建菜单类型注册
+        //$$ net.kyrptonaught.quickshulker.menu.ExtraGridTypes.init();
+        //$$ registerThirdBatch(options);
+        //#endif
         //#if MC >= 26.3
-        //$$ ExtraFluidItems.init();
-        //$$ ComposterTypes.init();
+        //$$ // 26.3 起不再注册任何自定义 MenuType，改用原版菜单 + 自定义界面包（修复未装模组客户端进服失败）
+        //$$ registerThirdBatch(options);
         //$$ registerComposter(options);
-        //$$ CauldronTypes.init();
         //$$ registerCauldron(options);
         //#endif
     }
@@ -213,22 +214,6 @@ public final class ExtraContainers {
     //$$     }
     //$$ }
     //$$
-    //$$ /** 第三批：展示架（全部变体）、讲台、雕纹书架、唱片机、饰纹陶罐、盔甲架、动力矿车 —— 用自建虚拟网格界面承载。 */
-    //$$ private static void registerThirdBatch(ConfigOptions options) {
-    //$$     for (Item item : BuiltInRegistries.ITEM) {
-    //$$         Identifier id = BuiltInRegistries.ITEM.getKey(item);
-    //$$         if (id == null || !id.getPath().endsWith("_shelf")) continue;
-    //$$         if (!(item instanceof BlockItem blockItem) || !(blockItem.getBlock() instanceof EntityBlock)) continue;
-    //$$         registerObject(() -> options.quickShelf, item, blockItem.getBlock(), ExtraObjectInventory.Kind.SHELF);
-    //$$     }
-    //$$     registerObject(() -> options.quickLectern, Items.LECTERN, Blocks.LECTERN, ExtraObjectInventory.Kind.LECTERN);
-    //$$     registerObject(() -> options.quickChiseledBookshelf, Items.CHISELED_BOOKSHELF, Blocks.CHISELED_BOOKSHELF, ExtraObjectInventory.Kind.CHISELED);
-    //$$     registerObject(() -> options.quickJukebox, Items.JUKEBOX, Blocks.JUKEBOX, ExtraObjectInventory.Kind.JUKEBOX);
-    //$$     registerObject(() -> options.quickDecoratedPot, Items.DECORATED_POT, Blocks.DECORATED_POT, ExtraObjectInventory.Kind.POT);
-    //$$     registerObject(() -> options.quickArmorStand, Items.ARMOR_STAND, null, ExtraObjectInventory.Kind.ARMOR_STAND);
-    //$$     registerObject(() -> options.quickFurnaceMinecart, Items.FURNACE_MINECART, null, ExtraObjectInventory.Kind.FURNACE_MINECART);
-    //$$ }
-    //$$
     //$$ /** 第四批：合成器（Crafter）—— 沿用原版 CrafterMenu / CrafterScreen，物品组件持久化见 ItemCrafterBlockEntity。 */
     //$$ private static void registerCrafter(ConfigOptions options) {
     //$$     new QuickOpenableRegistry.Builder()
@@ -246,8 +231,25 @@ public final class ExtraContainers {
     //$$             })
     //$$             .register();
     //$$ }
+    //#endif
+
+    //#if MC >= 26.1 && MC < 26.3
+    //$$ /** 第三批（26.1/26.2 旧路径）：展示架（全部变体）、讲台、雕纹书架、唱片机、饰纹陶罐、盔甲架、动力矿车 —— 用自建虚拟网格界面承载。 */
+    //$$ private static void registerThirdBatch(ConfigOptions options) {
+    //$$     for (Item item : BuiltInRegistries.ITEM) {
+    //$$         Identifier id = BuiltInRegistries.ITEM.getKey(item);
+    //$$         if (id == null || !id.getPath().endsWith("_shelf")) continue;
+    //$$         if (!(item instanceof BlockItem blockItem) || !(blockItem.getBlock() instanceof EntityBlock)) continue;
+    //$$         registerObject(() -> options.quickShelf, item, blockItem.getBlock(), ExtraObjectInventory.Kind.SHELF);
+    //$$     }
+    //$$     registerObject(() -> options.quickLectern, Items.LECTERN, Blocks.LECTERN, ExtraObjectInventory.Kind.LECTERN);
+    //$$     registerObject(() -> options.quickChiseledBookshelf, Items.CHISELED_BOOKSHELF, Blocks.CHISELED_BOOKSHELF, ExtraObjectInventory.Kind.CHISELED);
+    //$$     registerObject(() -> options.quickJukebox, Items.JUKEBOX, Blocks.JUKEBOX, ExtraObjectInventory.Kind.JUKEBOX);
+    //$$     registerObject(() -> options.quickDecoratedPot, Items.DECORATED_POT, Blocks.DECORATED_POT, ExtraObjectInventory.Kind.POT);
+    //$$     registerObject(() -> options.quickArmorStand, Items.ARMOR_STAND, null, ExtraObjectInventory.Kind.ARMOR_STAND);
+    //$$     registerObject(() -> options.quickFurnaceMinecart, Items.FURNACE_MINECART, null, ExtraObjectInventory.Kind.FURNACE_MINECART);
+    //$$ }
     //$$
-    //$$ /** 按对象种类选虚拟网格布局并把菜单槽位映射到真实对象；物品组件持久化见 ExtraObjectInventory。 */
     //$$ private static void registerObject(BooleanSupplier enabled, Item item, Block block, ExtraObjectInventory.Kind kind) {
     //$$     new QuickOpenableRegistry.Builder()
     //$$             .setItemInstance(item)
@@ -286,6 +288,43 @@ public final class ExtraContainers {
     //#endif
 
     //#if MC >= 26.3
+    //$$ /** 第三批（26.3+）：展示架、讲台、雕纹书架、唱片机、饰纹陶罐、盔甲架、动力矿车 —— 自建虚拟网格菜单/界面，菜单类型借用原版 GENERIC_9x3。 */
+    //$$ private static void registerThirdBatch(ConfigOptions options) {
+    //$$     for (Item item : BuiltInRegistries.ITEM) {
+    //$$         Identifier id = BuiltInRegistries.ITEM.getKey(item);
+    //$$         if (id == null || !id.getPath().endsWith("_shelf")) continue;
+    //$$         if (!(item instanceof BlockItem blockItem) || !(blockItem.getBlock() instanceof EntityBlock)) continue;
+    //$$         registerObject(() -> options.quickShelf, item, blockItem.getBlock(), ExtraObjectInventory.Kind.SHELF);
+    //$$     }
+    //$$     registerObject(() -> options.quickLectern, Items.LECTERN, Blocks.LECTERN, ExtraObjectInventory.Kind.LECTERN);
+    //$$     registerObject(() -> options.quickChiseledBookshelf, Items.CHISELED_BOOKSHELF, Blocks.CHISELED_BOOKSHELF, ExtraObjectInventory.Kind.CHISELED);
+    //$$     registerObject(() -> options.quickJukebox, Items.JUKEBOX, Blocks.JUKEBOX, ExtraObjectInventory.Kind.JUKEBOX);
+    //$$     registerObject(() -> options.quickDecoratedPot, Items.DECORATED_POT, Blocks.DECORATED_POT, ExtraObjectInventory.Kind.POT);
+    //$$     registerObject(() -> options.quickArmorStand, Items.ARMOR_STAND, null, ExtraObjectInventory.Kind.ARMOR_STAND);
+    //$$     registerObject(() -> options.quickFurnaceMinecart, Items.FURNACE_MINECART, null, ExtraObjectInventory.Kind.FURNACE_MINECART);
+    //$$ }
+    //$$
+    //$$ /** 按对象种类选虚拟网格布局并把菜单槽位映射到真实对象；打开后用原版 GENERIC_9x3 作菜单载体 + 自定义界面包。 */
+    //$$ private static void registerObject(BooleanSupplier enabled, Item item, Block block, ExtraObjectInventory.Kind kind) {
+    //$$     new QuickOpenableRegistry.Builder()
+    //$$             .setItemInstance(item)
+    //$$             .canOpen(enabled)
+    //$$             .creativeOnly()
+    //$$             .supportsBundleing(false)
+    //$$             .setOpenAction((player, stack) -> {
+    //$$                 if (!(player instanceof ServerPlayer sp) || !sp.isCreative()) return;
+    //$$                 ExtraGridLayout layout = ExtraGridLayout.forKind(kind);
+    //$$                 sp.openMenu(new SimpleMenuProvider((syncId, inv, p) -> {
+    //$$                     RegistryAccess reg = p.level().registryAccess();
+    //$$                     Object target = createObjectTarget(item, block, kind, p);
+    //$$                     ExtraObjectInventory owned = new ExtraObjectInventory(layout.slotCount(), stack, target, kind, reg, () -> syncBack(sp), sp);
+    //$$                     return new ExtraGridMenu(net.minecraft.world.inventory.MenuType.GENERIC_9x3, syncId, inv, owned, layout);
+    //$$                 }, stack.getHoverName()));
+    //$$                 OpenCustomScreenPacket.sendStack(sp, sp.containerMenu.containerId, OpenCustomScreenPacket.KIND_EXTRA_GRID, layout.ordinal(), stack);
+    //$$             })
+    //$$             .register();
+    //$$ }
+    //$$
     //$$ /** 第四批：堆肥桶（仅 26.3+：可堆肥判定走 26.3 的数据驱动 compostable 组件）。 */
     //$$ private static void registerComposter(ConfigOptions options) {
     //$$     new QuickOpenableRegistry.Builder()
@@ -298,8 +337,9 @@ public final class ExtraContainers {
     //$$                 sp.openMenu(new SimpleMenuProvider((syncId, inv, p) -> {
     //$$                     ServerLevel level = sp.level();
     //$$                     ComposterInventory composter = new ComposterInventory(stack, level, sp, () -> syncBack(sp));
-    //$$                     return new ComposterMenu(ComposterTypes.COMPOSTER, syncId, inv, composter, composter);
+    //$$                     return new ComposterMenu(syncId, inv, composter, composter);
     //$$                 }, stack.getHoverName()));
+    //$$                 OpenCustomScreenPacket.sendStack(sp, sp.containerMenu.containerId, OpenCustomScreenPacket.KIND_COMPOSTER, 0, stack);
     //$$             })
     //$$             .register();
     //$$ }
@@ -315,10 +355,27 @@ public final class ExtraContainers {
     //$$                 if (!(player instanceof ServerPlayer sp) || !sp.isCreative()) return;
     //$$                 sp.openMenu(new SimpleMenuProvider((syncId, inv, p) -> {
     //$$                     CauldronInventory cauldron = new CauldronInventory(stack, () -> syncBack(sp));
-    //$$                     return new CauldronMenu(CauldronTypes.CAULDRON, syncId, inv, cauldron, cauldron);
+    //$$                     return new CauldronMenu(syncId, inv, cauldron, cauldron);
     //$$                 }, stack.getHoverName()));
+    //$$                 OpenCustomScreenPacket.sendStack(sp, sp.containerMenu.containerId, OpenCustomScreenPacket.KIND_CAULDRON, 0, stack);
     //$$             })
     //$$             .register();
+    //$$ }
+    //$$ /** 菜单用的临时目标对象（不加入世界）：盔甲架/矿车/船用实体，方块容器用方块实体。 */
+    //$$ @SuppressWarnings({"rawtypes", "unchecked"})
+    //$$ private static Object createObjectTarget(Item item, Block block, ExtraObjectInventory.Kind kind, Player player) {
+    //$$     if (block == null && kind == ExtraObjectInventory.Kind.ARMOR_STAND) {
+    //$$         EntityType type = BuiltInRegistries.ENTITY_TYPE.getValue(Identifier.fromNamespaceAndPath("minecraft", "armor_stand"));
+    //$$         return new ArmorStand(type, player.level());
+    //$$     }
+    //$$     if (block == null) {
+    //$$         Entity target = createVehicle(item, player.level());
+    //$$         if (target == null) throw new IllegalStateException("No entity for " + item);
+    //$$         return target;
+    //$$     }
+    //$$     BlockEntity be = ((EntityBlock) block).newBlockEntity(BlockPos.ZERO, block.defaultBlockState());
+    //$$     if (be == null) throw new IllegalStateException("No block entity for " + item);
+    //$$     return be;
     //$$ }
     //#endif
 
