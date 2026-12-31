@@ -204,7 +204,6 @@ public final class ExtraContainers {
     //$$                 sp.openMenu(new SimpleMenuProvider((syncId, inv, p) -> {
     //$$                     RegistryAccess reg = p.level().registryAccess();
     //$$                     Object target;
-    //$$                     if (block == null) {
     //$$                     if (block == null && kind == net.kyrptonaught.quickshulker.api.ExtraObjectInventory.Kind.ARMOR_STAND) {
     //$$                         net.minecraft.world.entity.EntityType type = net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getValue(net.minecraft.resources.Identifier.fromNamespaceAndPath("minecraft", "armor_stand"));
     //$$                         target = new net.minecraft.world.entity.decoration.ArmorStand(type, p.level());
