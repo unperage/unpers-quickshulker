@@ -3,12 +3,15 @@
 
 package net.kyrptonaught.quickshulker.api;
 
+import net.kyrptonaught.quickshulker.QuickShulkerMod;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.NonNullList;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.world.Container;
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.component.ItemContainerContents;
 //#if MC >= 1.21.10
 import net.minecraft.world.item.component.TypedEntityData;
 //#else
@@ -20,13 +23,15 @@ import net.minecraft.world.level.block.entity.BlockEntityType;
 /**
  * 物品形式的方块容器（箱子、陷阱箱、漏斗、投掷器、发射器、木桶）的存储视图。
  * <p>
- * 内容不放在 {@code minecraft:container} 组件里（那是潜影盒的格式），而是存进物品的
- * {@code minecraft:block_entity_data} 组件 —— 也就是“相应方块的 NBT”。这样物品被放置成方块时，原版
+ * 内容存进物品的 {@code minecraft:block_entity_data} 组件 —— 也就是“相应方块的 NBT”。这样物品被放置成方块时，原版
  * {@code BlockItem.updateCustomBlockEntityTag} 会把这份 NBT 交给方块实体，箱子/漏斗等里面就带着刚才放进去的物品。
  * <p>
  * 借用对应类型的真实 {@link BlockEntity} 实例（{@link BlockEntityType#create}，不加入世界）做 NBT 编解码：
  * {@code Items} 列表、槽位编号、物品堆本身在 1.21.x 各版本的格式差异（1.21.5 起改过物品 NBT 结构）全部交给原版
  * 的 {@code saveWithFullMetadata} / {@code loadInto} 处理，这里不手写格式。
+ * <p>
+ * 另外同时写一份 {@code minecraft:container} 组件：物品悬停提示里的“容器内容”预览读的是它（原版对
+ * {@code block_entity_data} 不生成内容提示）；真正放置到地上用的仍是 {@code block_entity_data}。
  * <p>
  * 每次 {@link #setChanged()}（界面里每次改动槽位都会走到）都会把内容写回物品组件并发一次同步，所以玩家往容器里
  * 放东西的同时，物品栏里的那个容器物品就已经变成带 NBT 的容器了。
@@ -64,6 +69,8 @@ public class BlockNbtInventory extends SimpleContainer {
         } finally {
             this.loading = false;
         }
+        QuickShulkerMod.LOGGER.info("[QS-EXTRA] load {} size={} data={}",
+                stack.getItem(), getContainerSize(), stack.getComponents().get(DataComponents.BLOCK_ENTITY_DATA));
     }
 
     @Override
@@ -71,16 +78,28 @@ public class BlockNbtInventory extends SimpleContainer {
         super.setChanged();
         // 构造时把方块实体里的内容搬进 SimpleContainer 也会触发 setChanged，那一步不能反过来覆盖物品 NBT。
         if (loading || stack.isEmpty()) return;
-        Container target = (Container) blockEntity;
-        for (int i = 0; i < getContainerSize(); i++) {
-            target.setItem(i, getItem(i).copy());
+        try {
+            Container target = (Container) blockEntity;
+            for (int i = 0; i < getContainerSize(); i++) {
+                target.setItem(i, getItem(i).copy());
+            }
+            // 写回物品组件：放置时原版会把这串 NBT 加载进对应方块实体。
+            //#if MC >= 1.21.10
+            stack.set(DataComponents.BLOCK_ENTITY_DATA, TypedEntityData.of(type, blockEntity.saveWithFullMetadata(registries)));
+            //#else
+            //$$ stack.set(DataComponents.BLOCK_ENTITY_DATA, CustomData.of(blockEntity.saveWithFullMetadata(registries)));
+            //#endif
+            // 悬停提示用的容器内容预览（原版读 minecraft:container 组件）
+            NonNullList<ItemStack> preview = NonNullList.withSize(getContainerSize(), ItemStack.EMPTY);
+            for (int i = 0; i < getContainerSize(); i++) preview.set(i, getItem(i).copy());
+            stack.set(DataComponents.CONTAINER, ItemContainerContents.fromItems(preview));
+            QuickShulkerMod.LOGGER.info("[QS-EXTRA] save {} count={} -> block_entity_data={} container={}",
+                    stack.getItem(), stack.getCount(),
+                    stack.getComponents().get(DataComponents.BLOCK_ENTITY_DATA),
+                    stack.getComponents().get(DataComponents.CONTAINER));
+        } catch (Throwable t) {
+            QuickShulkerMod.LOGGER.error("[QS-EXTRA] save failed for " + stack.getItem(), t);
         }
-        // 写回物品组件：放置时原版会把这串 NBT 加载进对应方块实体。
-        //#if MC >= 1.21.10
-        stack.set(DataComponents.BLOCK_ENTITY_DATA, TypedEntityData.of(type, blockEntity.saveWithFullMetadata(registries)));
-        //#else
-        //$$ stack.set(DataComponents.BLOCK_ENTITY_DATA, CustomData.of(blockEntity.saveWithFullMetadata(registries)));
-        //#endif
         if (afterSave != null) afterSave.run();
     }
 
