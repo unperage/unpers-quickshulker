@@ -4,12 +4,14 @@
 //#if MC >= 26.3
 //$$ package net.kyrptonaught.quickshulker.menu;
 //$$
+//$$ import net.kyrptonaught.quickshulker.api.ComposterInventory;
 //$$ import net.minecraft.core.component.DataComponents;
 //$$ import net.minecraft.world.Container;
 //$$ import net.minecraft.world.entity.player.Inventory;
 //$$ import net.minecraft.world.entity.player.Player;
 //$$ import net.minecraft.world.inventory.AbstractContainerMenu;
 //$$ import net.minecraft.world.inventory.ContainerData;
+//$$ import net.minecraft.world.inventory.ContainerInput;
 //$$ import net.minecraft.world.inventory.MenuType;
 //$$ import net.minecraft.world.inventory.Slot;
 //$$ import net.minecraft.world.item.ItemStack;
@@ -26,10 +28,12 @@
 //$$     private static final int CONTAINER_SLOT = 0;
 //$$     private static final int PLAYER_SLOT_START = ExtraGridMenu.GRID_ROWS * ExtraGridMenu.GRID_COLUMNS;
 //$$
+//$$     private final Container container;
 //$$     private final ContainerData data;
 //$$
 //$$     public ComposterMenu(int syncId, Inventory playerInventory, Container container, ContainerData data) {
 //$$         super(MenuType.GENERIC_9x3, syncId);
+//$$         this.container = container;
 //$$         this.data = data;
 //$$         int slotX = ExtraGridMenu.GRID_X + ExtraGridLayout.SINGLE.column(0) * ExtraGridMenu.SLOT_SIZE;
 //$$         int slotY = ExtraGridMenu.GRID_Y + ExtraGridLayout.SINGLE.row(0) * ExtraGridMenu.SLOT_SIZE;
@@ -66,17 +70,45 @@
 //$$         return true;
 //$$     }
 //$$
+//$$     /** 槽位 0 完全接管：左键放入整叠（只扣除实际判定过的数量，剩余留在光标）、右键放入 1 个、8 阶段空手取出骨粉。 */
+//$$     @Override
+//$$     public void clicked(int slotId, int button, ContainerInput actionType, Player player) {
+//$$         if (slotId == CONTAINER_SLOT) {
+//$$             if (actionType == ContainerInput.PICKUP) this.handleSlotClick(button);
+//$$             return;
+//$$         }
+//$$         super.clicked(slotId, button, actionType, player);
+//$$     }
+//$$
+//$$     private void handleSlotClick(int button) {
+//$$         if (!(this.container instanceof ComposterInventory composter)) return;
+//$$         ItemStack carried = this.getCarried();
+//$$         if (composter.stage() == ComposterInventory.READY_LEVEL) {
+//$$             if (carried.isEmpty()) {
+//$$                 ItemStack bonemeal = composter.takeBonemeal();
+//$$                 if (!bonemeal.isEmpty()) this.setCarried(bonemeal);
+//$$             }
+//$$             return;
+//$$         }
+//$$         if (button != 0 && button != 1) return;
+//$$         if (carried.isEmpty()) return;
+//$$         int wanted = button == 1 ? 1 : carried.getCount();
+//$$         int consumed = composter.applyBatch(carried, wanted);
+//$$         if (consumed <= 0) return;
+//$$         carried.shrink(consumed);
+//$$         if (carried.isEmpty()) this.setCarried(ItemStack.EMPTY);
+//$$     }
+//$$
+//$$     /** Shift 点击玩家背包里的一叠：按同样规则判定，消耗掉判定过的数量，剩余留在原槽位。 */
 //$$     @Override
 //$$     public ItemStack quickMoveStack(Player player, int index) {
 //$$         Slot slot = this.slots.get(index);
-//$$         if (slot instanceof BarrierSlot || slot == null || !slot.hasItem()) return ItemStack.EMPTY;
+//$$         if (slot instanceof BarrierSlot || slot == null || !slot.hasItem() || index == CONTAINER_SLOT) return ItemStack.EMPTY;
+//$$         if (!(this.container instanceof ComposterInventory composter)) return ItemStack.EMPTY;
 //$$         ItemStack stack = slot.getItem();
 //$$         ItemStack result = stack.copy();
-//$$         if (index == CONTAINER_SLOT) {
-//$$             if (!this.moveItemStackTo(stack, PLAYER_SLOT_START, this.slots.size(), true)) return ItemStack.EMPTY;
-//$$         } else {
-//$$             if (!this.moveItemStackTo(stack, CONTAINER_SLOT, CONTAINER_SLOT + 1, false)) return ItemStack.EMPTY;
-//$$         }
+//$$         int consumed = composter.applyBatch(stack, stack.getCount());
+//$$         if (consumed <= 0) return ItemStack.EMPTY;
 //$$         if (stack.isEmpty()) {
 //$$             slot.setByPlayer(ItemStack.EMPTY);
 //$$         } else {

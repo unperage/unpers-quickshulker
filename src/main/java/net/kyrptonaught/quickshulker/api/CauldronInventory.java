@@ -118,14 +118,20 @@
 //$$         int fluid = fluid();
 //$$         // 占位显示用原版物品（不注册任何自定义物品，避免未装模组的客户端在 registry sync 被踢）：
 //$$         // 冰/岩浆块/雪块加本地化名称（水/岩浆/细雪），不是水桶/岩浆桶/细雪桶，也不可被取出。
-//$$         if (fluid == WATER && level() >= MAX_WATER_LEVEL) return display(Items.ICE, "item.quickshulker.water");
-//$$         if (fluid == LAVA) return display(Items.MAGMA_BLOCK, "item.quickshulker.lava");
-//$$         if (fluid == POWDER_SNOW) return display(Items.SNOW_BLOCK, "item.quickshulker.powder_snow");
+//$$         if (fluid == WATER && level() >= MAX_WATER_LEVEL) return display("water", "item.quickshulker.water");
+//$$         if (fluid == LAVA) return display("lava", "item.quickshulker.lava");
+//$$         if (fluid == POWDER_SNOW) return display("powder_snow", "item.quickshulker.powder_snow");
 //$$         return ItemStack.EMPTY;
 //$$     }
 //$$
-//$$     private static ItemStack display(net.minecraft.world.item.Item item, String nameKey) {
-//$$         ItemStack stack = new ItemStack(item);
+//$$     /**
+//$$      * 用原版物品作载体，但通过 minecraft:item_model 组件套上本模组资源里的平面液体模型
+//$$      * （water_still / lava_still / powder_snow 贴图，与之前图标样式一致）。这样不注册任何自定义物品，
+//$$      * 未装模组的客户端不会被 registry sync 影响。占位物品只是显示，不能被正常取出。
+//$$      */
+//$$     private static ItemStack display(String modelPath, String nameKey) {
+//$$         ItemStack stack = new ItemStack(Items.PAPER);
+//$$         stack.set(DataComponents.ITEM_MODEL, net.minecraft.resources.Identifier.fromNamespaceAndPath("quickshulker", modelPath));
 //$$         stack.set(DataComponents.CUSTOM_NAME, Component.translatable(nameKey));
 //$$         return stack;
 //$$     }

@@ -5,7 +5,6 @@
 //$$ package net.kyrptonaught.quickshulker.api;
 //$$
 //$$ import net.kyrptonaught.quickshulker.util.ComposterTimers;
-//$$ import net.kyrptonaught.quickshulker.util.CursorGive;
 //$$ import net.minecraft.core.component.DataComponents;
 //$$ import net.minecraft.server.level.ServerLevel;
 //$$ import net.minecraft.util.Mth;
@@ -97,48 +96,33 @@
 //$$     }
 //$$
 //$$     /**
-//$$      * 界面放入物品时走到这里：一次性按放置数量逐个计算判中次数，累加到阶段（上限 7），整批物品消耗；
-//$$      * 槽位不保留物品。8 阶段槽内为空视为骨粉被取走，回到 0 阶段。
+//$$      * 由菜单调用：从一批可堆肥物品里最多判定 maxCount 个，逐个累加判中次数到阶段（上限 7），
+//$$      * 返回实际被判定并应消耗的物品数量。到达 7 阶段后停止判定，剩下的数量不消耗、留在调用方（光标/原槽）里。
+//$$      * 真正的光标扣除由 ComposterMenu 处理，这样不会受原版 doClick 的 carried.split/setCarried 影响。
 //$$      */
-//$$     @Override
-//$$     public void setItem(int slot, ItemStack stack) {
-//$$         if (slot != 0) return;
-//$$         if (stage() == READY_LEVEL) {
-//$$             if (stack.isEmpty()) persistStage(0);
-//$$             return;
-//$$         }
-//$$         if (stack.isEmpty() || !canPlaceItem(0, stack)) return;
+//$$     public int applyBatch(ItemStack sample, int maxCount) {
+//$$         if (maxCount <= 0 || stage() >= MAX_COMPOST_LEVEL || !isCompostable(sample)) return 0;
 //$$         int current = stage();
-//$$         int count = stack.getCount();
 //$$         int gained = 0;
 //$$         int consumed = 0;
-//$$         for (int i = 0; i < count; i++) {
+//$$         for (int i = 0; i < maxCount; i++) {
 //$$             int probeStage = current + gained;
 //$$             if (probeStage >= MAX_COMPOST_LEVEL) break;
-//$$             gained += compostLayers(stack, probeStage);
+//$$             gained += compostLayers(sample, probeStage);
 //$$             consumed++;
 //$$         }
+//$$         if (consumed <= 0) return 0;
 //$$         int next = Math.min(MAX_COMPOST_LEVEL, current + gained);
 //$$         persistStage(next);
 //$$         if (next == MAX_COMPOST_LEVEL) ComposterTimers.schedule(this, this.level);
-//$$         // 到达 7 阶段后整批里没被判定过的剩余物品：优先返还光标，其次背包，溢出则掉落。
-//$$         int leftover = count - consumed;
-//$$         if (leftover > 0) CursorGive.give(this.player, stack.copyWithCount(leftover));
+//$$         return consumed;
 //$$     }
 //$$
 //$$     /** 取走 8 阶段的骨粉：返回一个骨粉并把阶段重置为 0。 */
-//$$     @Override
-//$$     public ItemStack removeItem(int slot, int amount) {
-//$$         if (slot == 0 && stage() == READY_LEVEL && amount > 0) {
-//$$             persistStage(0);
-//$$             return new ItemStack(Items.BONE_MEAL);
-//$$         }
-//$$         return ItemStack.EMPTY;
-//$$     }
-//$$
-//$$     @Override
-//$$     public ItemStack removeItemNoUpdate(int slot) {
-//$$         return removeItem(slot, 64);
+//$$     public ItemStack takeBonemeal() {
+//$$         if (stage() != READY_LEVEL) return ItemStack.EMPTY;
+//$$         persistStage(0);
+//$$         return new ItemStack(Items.BONE_MEAL);
 //$$     }
 //$$
 //$$     /** 20gt 定时器到点：7 -> 8。 */
