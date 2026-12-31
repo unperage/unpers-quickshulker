@@ -33,7 +33,7 @@ import org.jetbrains.annotations.NotNull;
 public record ClientSwitchesPacket(boolean[] switches) implements CustomPacketPayload {
 
     /** Number of switches carried; must match {@link net.kyrptonaught.quickshulker.config.ConfigOptions}' order. */
-    public static final int SIZE = 15;
+    public static final int SIZE = 19;
 
     //#if MC <= 1.20.6
     //$$ public static final ResourceLocation SWITCHES_ID = ResourceLocation.tryBuild("quickshulker", "client_switches");

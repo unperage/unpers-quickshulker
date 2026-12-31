@@ -102,5 +102,9 @@
   "key.quickshulker.command.client.notConnected": "Нет подключения к серверу",
   "key.quickshulker.command.client.useSound.accept": "Звуки взаимодействия с предметами от %s теперь принимаются",
   "key.quickshulker.command.client.useSound.deny": "Звуки взаимодействия с предметами от %s больше не принимаются",
-  "key.quickshulker.config.tooltip.creativeOnly": "Только творческий режим; положенные предметы сохраняются в NBT контейнера"
+  "key.quickshulker.config.tooltip.creativeOnly": "Только творческий режим; положенные предметы сохраняются в NBT контейнера",
+  "key.quickshulker.config.quickCopperChest": "Медные сундуки",
+  "key.quickshulker.config.quickHopperMinecart": "Вагонетка с воронкой",
+  "key.quickshulker.config.quickChestMinecart": "Вагонетка с сундуком",
+  "key.quickshulker.config.quickChestBoat": "Грузовые лодки"
 }

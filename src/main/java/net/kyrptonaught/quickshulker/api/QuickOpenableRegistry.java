@@ -7,6 +7,7 @@ import net.minecraft.sounds.SoundEvent;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.Container;
 import net.minecraft.world.item.BlockItem;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.level.ItemLike;
 import net.minecraft.world.item.ItemStack;
 
@@ -18,6 +19,8 @@ import java.util.function.BiFunction;
 
 public class QuickOpenableRegistry {
     private static final HashMap<Class<? extends ItemLike>, QuickShulkerData> quickies = new HashMap<>();
+    /** 按物品实例精确注册的条目（矿车/运输船/铜箱子等共享物品类或方块类的变体）。优先于按类查找。 */
+    private static final HashMap<Item, QuickShulkerData> ITEM_QUICKIES = new HashMap<>();
 
     public static QuickShulkerData getQuickie(ItemLike item) {
         // The enabled switches are read here, on every lookup, so toggling an item off in the config screen takes
@@ -36,6 +39,10 @@ public class QuickOpenableRegistry {
      * happily opens the menu the player disabled locally.
      */
     public static QuickShulkerData getQuickieRaw(ItemLike item) {
+        if (item instanceof Item exact) {
+            QuickShulkerData byItem = ITEM_QUICKIES.get(exact);
+            if (byItem != null) return byItem;
+        }
         if (item instanceof BlockItem) {
             QuickShulkerData byBlock = quickies.get(((BlockItem) item).getBlock().getClass());
             if (byBlock != null) return byBlock;
@@ -45,6 +52,11 @@ public class QuickOpenableRegistry {
 
     public static void register(Class<? extends ItemLike> quickItem, QuickShulkerData quickShulkerData) {
         quickies.put(quickItem, quickShulkerData);
+    }
+
+    /** 按物品实例精确注册一个可快捷打开的容器。 */
+    public static void register(Item quickItem, QuickShulkerData quickShulkerData) {
+        ITEM_QUICKIES.put(quickItem, quickShulkerData);
     }
 
     @Deprecated
@@ -72,6 +84,7 @@ public class QuickOpenableRegistry {
 
     public static class Builder {
         private final List<Class<? extends ItemLike>> quickItems = new ArrayList<>();
+        private final List<Item> quickItemInstances = new ArrayList<>();
         private final QuickShulkerData qsdata;
 
         public Builder() {
@@ -85,6 +98,15 @@ public class QuickOpenableRegistry {
         public void register() {
             for (Class<? extends ItemLike> quickItem : quickItems)
                 QuickOpenableRegistry.register(quickItem, qsdata);
+            for (Item quickItem : quickItemInstances)
+                QuickOpenableRegistry.register(quickItem, qsdata);
+        }
+
+        /** 按物品实例精确注册（不会波及同类的其它物品，例如矿车类里的普通矿车）。 */
+        @SafeVarargs
+        public final Builder setItemInstance(Item... items) {
+            this.quickItemInstances.addAll(List.of(items));
+            return this;
         }
 
         @SafeVarargs

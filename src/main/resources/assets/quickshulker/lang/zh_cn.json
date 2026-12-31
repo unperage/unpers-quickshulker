@@ -102,5 +102,9 @@
   "key.quickshulker.command.client.notConnected": "未连接到服务器",
   "key.quickshulker.command.client.useSound.accept": "已接受 %s 的物品交互音效",
   "key.quickshulker.command.client.useSound.deny": "已拒绝 %s 的物品交互音效",
-  "key.quickshulker.config.tooltip.creativeOnly": "仅创造模式可用；放入的物品会以 NBT 保存在容器中"
+  "key.quickshulker.config.tooltip.creativeOnly": "仅创造模式可用；放入的物品会以 NBT 保存在容器中",
+  "key.quickshulker.config.quickCopperChest": "铜箱子",
+  "key.quickshulker.config.quickHopperMinecart": "漏斗矿车",
+  "key.quickshulker.config.quickChestMinecart": "运输矿车",
+  "key.quickshulker.config.quickChestBoat": "运输船"
 }

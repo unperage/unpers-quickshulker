@@ -91,6 +91,16 @@ public class ConfigOptions implements AbstractConfigFile {
     @Comment("Extra (creative only): enable opening Barrel")
     public boolean quickBarrel = true;
 
+    // ---- 额外容器第二批（仅创造模式；26.1+）----
+    @Comment("Extra (creative only): enable opening all Copper Chests")
+    public boolean quickCopperChest = true;
+    @Comment("Extra (creative only): enable opening Hopper Minecart")
+    public boolean quickHopperMinecart = true;
+    @Comment("Extra (creative only): enable opening Minecart with Chest")
+    public boolean quickChestMinecart = true;
+    @Comment("Extra (creative only): enable opening all Chest Boats")
+    public boolean quickChestBoat = true;
+
     // Easter egg: set to true by /uqs UnperGG when it fires. Put it back to false by hand in this file to allow
     // the command to trigger again - there is no menu switch for it.
     public boolean unperGG = false;
@@ -106,7 +116,8 @@ public class ConfigOptions implements AbstractConfigFile {
         return new boolean[]{
                 quickShulkerBox, quickCraftingTables, quickStonecutter, quickEChest,
                 quickSmithingTable, quickLoom, quickAnvil, quickGrindstone, quickCartographyTable,
-                quickChest, quickTrappedChest, quickHopper, quickDropper, quickDispenser, quickBarrel
+                quickChest, quickTrappedChest, quickHopper, quickDropper, quickDispenser, quickBarrel,
+                quickCopperChest, quickHopperMinecart, quickChestMinecart, quickChestBoat
         };
     }
 }

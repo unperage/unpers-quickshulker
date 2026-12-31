@@ -6,8 +6,10 @@ package net.kyrptonaught.quickshulker.config;
 import net.kyrptonaught.kyrptconfig.config.screen.items.BooleanItem;
 import net.kyrptonaught.kyrptconfig.config.screen.items.SubItem;
 import net.kyrptonaught.quickshulker.api.BlockNbtInventory;
+import net.kyrptonaught.quickshulker.api.EntityNbtInventory;
 import net.kyrptonaught.quickshulker.api.QuickOpenableRegistry;
 import net.kyrptonaught.quickshulker.api.ServerRules;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
@@ -20,89 +22,87 @@ import net.minecraft.world.inventory.ChestMenu;
 import net.minecraft.world.inventory.DispenserMenu;
 import net.minecraft.world.inventory.HopperMenu;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.EntityBlock;
 import net.minecraft.world.level.block.entity.BlockEntity;
-import net.minecraft.world.level.block.entity.BlockEntityType;
-//#if MC >= 26.2
-//$$ import net.minecraft.world.level.block.entity.BlockEntityTypes;
-//#endif
 
 import java.util.function.BooleanSupplier;
+import java.util.function.Function;
 
 /**
  * Extra containers unlocked by the {@code /uqs UnperGG} easter egg.
  * <p>
- * Nothing here is available until the egg has fired ({@link ConfigOptions#unperGG}): the containers are only registered
- * (and only listed under 物品 → 额外) once that flag is set. This class is the single place holding the list, so the
- * registration in {@code QuickShulkerMod}, the menu rows built by {@link ModConfigMenu} and the switch indices all
- * grow from the same table.
+ * Nothing here is listed under 物品 → 额外 in the config menu until the egg has fired ({@link ConfigOptions#unperGG}).
+ * The containers themselves are registered on the common side unconditionally: the egg is a client command that only
+ * writes the client config, so a dedicated server would never see it. What a player may use is decided by the
+ * per-player switches synced from the client ({@code ClientSwitches}) and the creative-only rule.
  * <p>
- * 第一批（方块容器，全部仅创造模式可用）：
+ * 第一批（方块容器，仅创造模式）：
  * <ul>
  *   <li>箱子、陷阱箱、木桶：27 格，箱子界面</li>
  *   <li>漏斗：5 格，漏斗界面</li>
  *   <li>投掷器、发射器：9 格，发射器界面</li>
  * </ul>
- * 它们的共同特性：快捷打开后往里放物品，内容会写回物品的 {@code minecraft:block_entity_data} 组件
- * （{@link BlockNbtInventory}），也就是得到“带相应方块 NBT 的容器”——放置后里面的物品还在。
+ * 第二批（仅创造模式）：
+ * <ul>
+ *   <li>所有铜箱子（各氧化/打蜡变体）：27 格，箱子界面</li>
+ *   <li>漏斗矿车：5 格，漏斗界面；运输矿车、所有运输船：27 格，箱子界面</li>
+ * </ul>
+ * 共同特性：快捷打开后往里放物品，内容会写回物品组件 —— 方块容器写 {@code minecraft:block_entity_data}
+ * （{@link BlockNbtInventory}），矿车/运输船写 {@code minecraft:entity_data}（{@link EntityNbtInventory}）——
+ * 也就是得到“带相应 NBT 的容器”，放置后里面的物品还在。同时写一份 {@code minecraft:container} 组件用于悬停预览。
  */
 public final class ExtraContainers {
 
     private ExtraContainers() {
     }
 
-    /** 这六种方块物品各自对应的界面种类。 */
+    /** 这些容器物品各自对应的界面种类。 */
     private enum Kind {CHEST, HOPPER, DISPENSER}
 
-    // 26.2 起方块实体类型的静态常量从 BlockEntityType 搬到了 BlockEntityTypes；旧版本仍是 BlockEntityType.XXX。
-    //#if MC >= 26.2
-    //$$ private static final BlockEntityType<?> CHEST_TYPE = BlockEntityTypes.CHEST;
-    //$$ private static final BlockEntityType<?> TRAPPED_CHEST_TYPE = BlockEntityTypes.TRAPPED_CHEST;
-    //$$ private static final BlockEntityType<?> HOPPER_TYPE = BlockEntityTypes.HOPPER;
-    //$$ private static final BlockEntityType<?> DROPPER_TYPE = BlockEntityTypes.DROPPER;
-    //$$ private static final BlockEntityType<?> DISPENSER_TYPE = BlockEntityTypes.DISPENSER;
-    //$$ private static final BlockEntityType<?> BARREL_TYPE = BlockEntityTypes.BARREL;
-    //#else
-    private static final BlockEntityType<?> CHEST_TYPE = BlockEntityType.CHEST;
-    private static final BlockEntityType<?> TRAPPED_CHEST_TYPE = BlockEntityType.TRAPPED_CHEST;
-    private static final BlockEntityType<?> HOPPER_TYPE = BlockEntityType.HOPPER;
-    private static final BlockEntityType<?> DROPPER_TYPE = BlockEntityType.DROPPER;
-    private static final BlockEntityType<?> DISPENSER_TYPE = BlockEntityType.DISPENSER;
-    private static final BlockEntityType<?> BARREL_TYPE = BlockEntityType.BARREL;
-    //#endif
-
     /**
-     * Registers the first batch of extra containers. Called once from {@code QuickShulkerMod.registerProviders}, and only
-     * does anything when the egg has already fired.
+     * Registers the extra containers. Called once from {@code QuickShulkerMod.registerProviders}.
      */
     public static void registerProviders(ConfigOptions options) {
         // 这里故意不检查 options.unperGG：/uqs UnperGG 是客户端命令，只写客户端的配置；专用服务端自己的配置里
-        // unperGG 永远是 false（而且选项菜单里也没有彩蛋开关）。按它门控会让服务端根本不认识这六个容器，
-        // 客户端发出的打开请求被服务端静默丢弃 —— 表现就是“无法打开”。
+        // unperGG 永远是 false。按它门控会让服务端根本不认识这些容器，客户端发出的打开请求被服务端静默丢弃。
         // 彩蛋只负责客户端是否显示 物品 → 额外 的菜单行（见 ModConfigMenu）；
         // 某玩家能否使用由 per-player 开关同步（ClientSwitches）与 creativeOnly 限制决定，服务端只按这两者放行。
-        register(() -> options.quickChest, Blocks.CHEST, CHEST_TYPE, "block.minecraft.chest",
+        register(() -> options.quickChest, Blocks.CHEST, "block.minecraft.chest",
                 SoundEvents.CHEST_OPEN, SoundEvents.CHEST_CLOSE, Kind.CHEST);
-        register(() -> options.quickTrappedChest, Blocks.TRAPPED_CHEST, TRAPPED_CHEST_TYPE, "block.minecraft.trapped_chest",
+        register(() -> options.quickTrappedChest, Blocks.TRAPPED_CHEST, "block.minecraft.trapped_chest",
                 SoundEvents.CHEST_OPEN, SoundEvents.CHEST_CLOSE, Kind.CHEST);
-        register(() -> options.quickHopper, Blocks.HOPPER, HOPPER_TYPE, "block.minecraft.hopper",
+        register(() -> options.quickHopper, Blocks.HOPPER, "block.minecraft.hopper",
                 null, null, Kind.HOPPER);
-        register(() -> options.quickDropper, Blocks.DROPPER, DROPPER_TYPE, "block.minecraft.dropper",
+        register(() -> options.quickDropper, Blocks.DROPPER, "block.minecraft.dropper",
                 null, null, Kind.DISPENSER);
-        register(() -> options.quickDispenser, Blocks.DISPENSER, DISPENSER_TYPE, "block.minecraft.dispenser",
+        register(() -> options.quickDispenser, Blocks.DISPENSER, "block.minecraft.dispenser",
                 null, null, Kind.DISPENSER);
-        register(() -> options.quickBarrel, Blocks.BARREL, BARREL_TYPE, "block.minecraft.barrel",
+        register(() -> options.quickBarrel, Blocks.BARREL, "block.minecraft.barrel",
                 SoundEvents.BARREL_OPEN, SoundEvents.BARREL_CLOSE, Kind.CHEST);
+
+        //#if MC >= 26.1
+        //$$ registerSecondBatch(options);
+        //#endif
     }
 
-    private static void register(BooleanSupplier enabled, Block block, BlockEntityType<?> type, String titleKey,
+    /** 方块容器：按方块创建对应的方块实体（不加入世界）做 NBT 编解码。 */
+    private static void register(BooleanSupplier enabled, Block block, String titleKey,
                                  SoundEvent openSound, SoundEvent closeSound, Kind kind) {
-        Item item = block.asItem();
-        ServerRules.register(block, item);
+        register(enabled, block.asItem(), block, stack -> Component.translatable(titleKey), openSound, closeSound, kind);
+    }
+
+    /**
+     * @param item  按物品实例精确注册（矿车/船/铜箱子共享物品类或方块类，不能按类注册）
+     * @param block 方块容器传方块；实体容器（矿车/运输船）传 null
+     */
+    private static void register(BooleanSupplier enabled, Item item, Block block, Function<ItemStack, Component> title,
+                                 SoundEvent openSound, SoundEvent closeSound, Kind kind) {
+        if (block != null) ServerRules.register(block, item);
         new QuickOpenableRegistry.Builder()
-                // 按方块类注册（与工作台等普通容器一致）；六个方块类互不相同，不会互相覆盖
-                .setItem(block.getClass())
+                .setItemInstance(item)
                 .canOpen(enabled)
                 // 只允许创造模式：客户端 isOpenableItem 与服务端 Util.openItem* 都会检查该标志
                 .creativeOnly()
@@ -114,18 +114,27 @@ public final class ExtraContainers {
                     if (!(player instanceof ServerPlayer serverPlayer) || !serverPlayer.isCreative()) return;
                     serverPlayer.openMenu(new SimpleMenuProvider((syncId, playerInventory, p) -> {
                         RegistryAccess registries = p.level().registryAccess();
-                        BlockEntity blockEntity = BlockNbtInventory.create(type, block);
-                        if (blockEntity == null) throw new IllegalStateException("No block entity for " + titleKey);
-                        Container container = new BlockNbtInventory(stack, blockEntity, type, registries, () -> {
-                            // 物品的 NBT 改了，让当前界面里的那个槽位立刻把新物品同步给客户端（创造物品栏/背包里看到的就是带 NBT 的容器）
-                            if (!serverPlayer.hasDisconnected() && serverPlayer.containerMenu != null) {
-                                serverPlayer.containerMenu.broadcastChanges();
-                            }
-                        });
+                        Container container;
+                        if (block != null) {
+                            BlockEntity blockEntity = ((EntityBlock) block).newBlockEntity(BlockPos.ZERO, block.defaultBlockState());
+                            if (blockEntity == null) throw new IllegalStateException("No block entity for " + item);
+                            container = new BlockNbtInventory(stack, blockEntity, blockEntity.getType(), registries, () -> syncBack(serverPlayer));
+                        } else {
+                            net.minecraft.world.entity.Entity entity = createVehicle(item, p.level());
+                            if (entity == null) throw new IllegalStateException("No entity for " + item);
+                            container = new EntityNbtInventory(stack, entity, registries, () -> syncBack(serverPlayer));
+                        }
                         return createMenu(kind, syncId, playerInventory, container);
-                    }, Component.translatable(titleKey)));
+                    }, title.apply(stack)));
                 })
                 .register();
+    }
+
+    private static void syncBack(ServerPlayer serverPlayer) {
+        // 物品的 NBT 改了，让当前界面里的那个槽位立刻把新物品同步给客户端
+        if (!serverPlayer.hasDisconnected() && serverPlayer.containerMenu != null) {
+            serverPlayer.containerMenu.broadcastChanges();
+        }
     }
 
     private static AbstractContainerMenu createMenu(Kind kind, int syncId, net.minecraft.world.entity.player.Inventory inventory, Container container) {
@@ -136,16 +145,71 @@ public final class ExtraContainers {
         };
     }
 
+    //#if MC >= 26.1
+    //$$ /** 第二批：所有铜箱子（铜箱子的氧化/打蜡变体在 26.2 起是 WeatheringCopperCollection，26.1.2 还是单个方块；按注册表 id 扫描全都覆盖） */
+    //$$ private static void registerSecondBatch(ConfigOptions options) {
+    //$$     for (Item item : net.minecraft.core.registries.BuiltInRegistries.ITEM) {
+    //$$         net.minecraft.resources.Identifier id = net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(item);
+    //$$         if (id == null || !id.getPath().endsWith("copper_chest")) continue;
+    //$$         if (!(item instanceof net.minecraft.world.item.BlockItem blockItem)) continue;
+    //$$         Block block = blockItem.getBlock();
+    //$$         boolean oxidized = id.getPath().contains("oxidized");
+    //$$         boolean weathered = id.getPath().contains("weathered");
+    //$$         SoundEvent open = oxidized ? SoundEvents.COPPER_CHEST_OXIDIZED_OPEN : weathered ? SoundEvents.COPPER_CHEST_WEATHERED_OPEN : SoundEvents.COPPER_CHEST_OPEN;
+    //$$         SoundEvent close = oxidized ? SoundEvents.COPPER_CHEST_OXIDIZED_CLOSE : weathered ? SoundEvents.COPPER_CHEST_WEATHERED_CLOSE : SoundEvents.COPPER_CHEST_CLOSE;
+    //$$         register(() -> options.quickCopperChest, item, block, ItemStack::getHoverName, open, close, Kind.CHEST);
+    //$$     }
+    //$$     // 漏斗矿车（5 格，漏斗界面）、运输矿车与所有运输船（27 格，箱子界面）：实体容器，NBT 写 entity_data
+    //$$     register(() -> options.quickHopperMinecart, net.minecraft.world.item.Items.HOPPER_MINECART, null, ItemStack::getHoverName, null, null, Kind.HOPPER);
+    //$$     register(() -> options.quickChestMinecart, net.minecraft.world.item.Items.CHEST_MINECART, null, ItemStack::getHoverName, null, null, Kind.CHEST);
+    //$$     for (Item item : net.minecraft.core.registries.BuiltInRegistries.ITEM) {
+    //$$         net.minecraft.resources.Identifier id = net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(item);
+    //$$         if (id == null) continue;
+    //$$         String path = id.getPath();
+    //$$         if (!path.endsWith("_chest_boat") && !path.endsWith("_chest_raft")) continue;
+    //$$         register(() -> options.quickChestBoat, item, null, ItemStack::getHoverName, null, null, Kind.CHEST);
+    //$$     }
+    //$$ }
+    //#endif
+
+    /**
+     * 实体容器的空实体实例（不加入世界）：按物品 id 取同名的实体类型（hopper_minecart / chest_minecart / *_chest_boat / bamboo_chest_raft），
+     * 26.x 的实体包是 world.entity.vehicle.minecart / world.entity.vehicle.boat。旧版本没有这批容器，返回 null。
+     */
+    @SuppressWarnings({"rawtypes", "unchecked"})
+    private static net.minecraft.world.entity.Entity createVehicle(Item item, net.minecraft.world.level.Level level) {
+        //#if MC >= 26.1
+        //$$ net.minecraft.resources.Identifier id = net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(item);
+        //$$ if (id == null) return null;
+        //$$ net.minecraft.world.entity.EntityType type = net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getValue(net.minecraft.resources.Identifier.fromNamespaceAndPath(id.getNamespace(), id.getPath()));
+        //$$ if (type == null) return null;
+        //$$ if (item == net.minecraft.world.item.Items.HOPPER_MINECART) return new net.minecraft.world.entity.vehicle.minecart.MinecartHopper(type, level);
+        //$$ if (item == net.minecraft.world.item.Items.CHEST_MINECART) return new net.minecraft.world.entity.vehicle.minecart.MinecartChest(type, level);
+        //$$ if (id.getPath().endsWith("_chest_raft")) return new net.minecraft.world.entity.vehicle.boat.ChestRaft(type, level, () -> item);
+        //$$ return new net.minecraft.world.entity.vehicle.boat.ChestBoat(type, level, () -> item);
+        //#else
+        return null;
+        //#endif
+    }
+
     /**
      * Adds the switch rows of the extra containers to the 物品 → 额外 group. Called only when the egg has fired.
      */
     public static void addMenuItems(SubItem<Boolean> group, ConfigOptions options) {
         Component tip = Component.translatable("key.quickshulker.config.tooltip.creativeOnly");
+        // 第一批
         group.addConfigItem(ModConfigMenu.live(new BooleanItem(Component.translatable("block.minecraft.chest"), options.quickChest, true), value -> options.quickChest = value).setToolTip(tip));
         group.addConfigItem(ModConfigMenu.live(new BooleanItem(Component.translatable("block.minecraft.trapped_chest"), options.quickTrappedChest, true), value -> options.quickTrappedChest = value).setToolTip(tip));
         group.addConfigItem(ModConfigMenu.live(new BooleanItem(Component.translatable("block.minecraft.hopper"), options.quickHopper, true), value -> options.quickHopper = value).setToolTip(tip));
         group.addConfigItem(ModConfigMenu.live(new BooleanItem(Component.translatable("block.minecraft.dropper"), options.quickDropper, true), value -> options.quickDropper = value).setToolTip(tip));
         group.addConfigItem(ModConfigMenu.live(new BooleanItem(Component.translatable("block.minecraft.dispenser"), options.quickDispenser, true), value -> options.quickDispenser = value).setToolTip(tip));
         group.addConfigItem(ModConfigMenu.live(new BooleanItem(Component.translatable("block.minecraft.barrel"), options.quickBarrel, true), value -> options.quickBarrel = value).setToolTip(tip));
+        // 第二批
+        //#if MC >= 26.1
+        //$$ group.addConfigItem(ModConfigMenu.live(new BooleanItem(Component.translatable("key.quickshulker.config.quickCopperChest"), options.quickCopperChest, true), value -> options.quickCopperChest = value).setToolTip(tip));
+        //$$ group.addConfigItem(ModConfigMenu.live(new BooleanItem(Component.translatable("key.quickshulker.config.quickHopperMinecart"), options.quickHopperMinecart, true), value -> options.quickHopperMinecart = value).setToolTip(tip));
+        //$$ group.addConfigItem(ModConfigMenu.live(new BooleanItem(Component.translatable("key.quickshulker.config.quickChestMinecart"), options.quickChestMinecart, true), value -> options.quickChestMinecart = value).setToolTip(tip));
+        //$$ group.addConfigItem(ModConfigMenu.live(new BooleanItem(Component.translatable("key.quickshulker.config.quickChestBoat"), options.quickChestBoat, true), value -> options.quickChestBoat = value).setToolTip(tip));
+        //#endif
     }
 }

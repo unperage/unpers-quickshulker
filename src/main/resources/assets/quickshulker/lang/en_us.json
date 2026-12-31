@@ -102,5 +102,9 @@
   "key.quickshulker.command.client.notConnected": "Not connected to a server",
   "key.quickshulker.command.client.useSound.accept": "Now accepting item interaction sounds from %s",
   "key.quickshulker.command.client.useSound.deny": "No longer accepting item interaction sounds from %s",
-  "key.quickshulker.config.tooltip.creativeOnly": "Creative mode only; items placed inside are saved in the container's NBT"
+  "key.quickshulker.config.tooltip.creativeOnly": "Creative mode only; items placed inside are saved in the container's NBT",
+  "key.quickshulker.config.quickCopperChest": "Copper Chests",
+  "key.quickshulker.config.quickHopperMinecart": "Hopper Minecart",
+  "key.quickshulker.config.quickChestMinecart": "Minecart with Chest",
+  "key.quickshulker.config.quickChestBoat": "Chest Boats"
 }

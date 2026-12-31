@@ -102,5 +102,9 @@
   "key.quickshulker.command.client.notConnected": "서버에 연결되어 있지 않음",
   "key.quickshulker.command.client.useSound.accept": "%s 의 아이템 상호작용 소리를 받아들이기 시작함",
   "key.quickshulker.command.client.useSound.deny": "%s 의 아이템 상호작용 소리를 거부함",
-  "key.quickshulker.config.tooltip.creativeOnly": "크리에이티브 모드 전용; 넣은 아이템은 컨테이너의 NBT에 저장됨"
+  "key.quickshulker.config.tooltip.creativeOnly": "크리에이티브 모드 전용; 넣은 아이템은 컨테이너의 NBT에 저장됨",
+  "key.quickshulker.config.quickCopperChest": "구리 상자",
+  "key.quickshulker.config.quickHopperMinecart": "호퍼 카트",
+  "key.quickshulker.config.quickChestMinecart": "상자가 실린 카트",
+  "key.quickshulker.config.quickChestBoat": "상자 보트"
 }

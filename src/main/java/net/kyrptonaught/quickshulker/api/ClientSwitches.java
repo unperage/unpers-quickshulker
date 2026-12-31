@@ -42,6 +42,11 @@ public final class ClientSwitches {
     public static final int DROPPER = 12;
     public static final int DISPENSER = 13;
     public static final int BARREL = 14;
+    // 额外容器（第二批）
+    public static final int COPPER_CHEST = 15;
+    public static final int HOPPER_MINECART = 16;
+    public static final int CHEST_MINECART = 17;
+    public static final int CHEST_BOAT = 18;
 
     private static final Map<ServerPlayer, boolean[]> SWITCHES = new WeakHashMap<>();
 
@@ -79,6 +84,9 @@ public final class ClientSwitches {
 
     /** Which switch governs a given item, or -1 when the item has none (shulker box handled separately). */
     public static int switchFor(String itemId) {
+        // 动态变体：所有铜箱子（copper_chest / exposed_copper_chest / waxed_* 等）共用一个开关；所有运输船/竹筏共用一个开关
+        if (itemId.endsWith("copper_chest")) return COPPER_CHEST;
+        if (itemId.endsWith("_chest_boat") || itemId.endsWith("_chest_raft")) return CHEST_BOAT;
         return switch (itemId) {
             case "minecraft:shulker_box", "minecraft:white_shulker_box", "minecraft:orange_shulker_box",
                  "minecraft:magenta_shulker_box", "minecraft:light_blue_shulker_box", "minecraft:yellow_shulker_box",
@@ -100,6 +108,8 @@ public final class ClientSwitches {
             case "minecraft:dropper" -> DROPPER;
             case "minecraft:dispenser" -> DISPENSER;
             case "minecraft:barrel" -> BARREL;
+            case "minecraft:hopper_minecart" -> HOPPER_MINECART;
+            case "minecraft:chest_minecart" -> CHEST_MINECART;
             default -> -1;
         };
     }

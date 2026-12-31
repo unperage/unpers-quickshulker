@@ -69,8 +69,6 @@ public class BlockNbtInventory extends SimpleContainer {
         } finally {
             this.loading = false;
         }
-        QuickShulkerMod.LOGGER.info("[QS-EXTRA] load {} size={} data={}",
-                stack.getItem(), getContainerSize(), stack.getComponents().get(DataComponents.BLOCK_ENTITY_DATA));
     }
 
     @Override
@@ -93,10 +91,6 @@ public class BlockNbtInventory extends SimpleContainer {
             NonNullList<ItemStack> preview = NonNullList.withSize(getContainerSize(), ItemStack.EMPTY);
             for (int i = 0; i < getContainerSize(); i++) preview.set(i, getItem(i).copy());
             stack.set(DataComponents.CONTAINER, ItemContainerContents.fromItems(preview));
-            QuickShulkerMod.LOGGER.info("[QS-EXTRA] save {} count={} -> block_entity_data={} container={}",
-                    stack.getItem(), stack.getCount(),
-                    stack.getComponents().get(DataComponents.BLOCK_ENTITY_DATA),
-                    stack.getComponents().get(DataComponents.CONTAINER));
         } catch (Throwable t) {
             QuickShulkerMod.LOGGER.error("[QS-EXTRA] save failed for " + stack.getItem(), t);
         }
