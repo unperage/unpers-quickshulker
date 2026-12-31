@@ -84,7 +84,7 @@
   "key.quickshulker.config.tooltip.crossContainerOpen": "다른 컨테이너 안의 컨테이너를 엶",
   "key.quickshulker.config.tooltip.enabled": "이 기능을 켬",
   "key.quickshulker.config.tooltip.nestedKey": "이 키를 누른 채 단축키로 중첩 컨테이너를 엶",
-  "key.quickshulker.config.tooltip.nestedScreens": "컨테이너를 닫으면\n이전 컨테이너로 돌아감",
+  "key.quickshulker.config.tooltip.nestedScreens": "컨테이너를 닫으면;이전 컨테이너로 돌아감",
   "key.quickshulker.config.tooltip.nestedMode": "누름 유지 닫을 때 키를 누른 채 유지\n전환 한 번 눌러 전환",
   "key.quickshulker.config.tooltip.memoryKey": "누름 유지 모드는 닫을 때 누른 채 유지\n전환 모드는 한 번 눌러 전환",
   "key.quickshulker.config.tooltip.cursorFollow": "커서 위치 자동 정렬",

@@ -84,7 +84,7 @@
   "key.quickshulker.config.tooltip.crossContainerOpen": "Открывать контейнеры внутри других контейнеров",
   "key.quickshulker.config.tooltip.enabled": "Включить эту функцию",
   "key.quickshulker.config.tooltip.nestedKey": "Удерживайте при нажатии клавиши для вложенного контейнера",
-  "key.quickshulker.config.tooltip.nestedScreens": "Закрытие контейнера\nвозвращает к предыдущему",
+  "key.quickshulker.config.tooltip.nestedScreens": "Закрытие контейнера; возвращает к предыдущему",
   "key.quickshulker.config.tooltip.nestedMode": "Удержание держите при закрытии\nПереключение нажмите один раз",
   "key.quickshulker.config.tooltip.memoryKey": "Режим удержания держите при закрытии\nРежим переключения нажмите один раз",
   "key.quickshulker.config.tooltip.cursorFollow": "Самовыравнивание позиции курсора",

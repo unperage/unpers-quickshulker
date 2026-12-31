@@ -84,7 +84,7 @@
   "key.quickshulker.config.tooltip.crossContainerOpen": "Open containers held inside other containers",
   "key.quickshulker.config.tooltip.enabled": "Enable this feature",
   "key.quickshulker.config.tooltip.nestedKey": "Hold while pressing the shortcut to open a nested container",
-  "key.quickshulker.config.tooltip.nestedScreens": "Closing a container\nreturns to the previous one",
+  "key.quickshulker.config.tooltip.nestedScreens": "Closing a container; returns to the previous one",
   "key.quickshulker.config.tooltip.nestedMode": "Hold hold the key while closing\nToggle press once to switch",
   "key.quickshulker.config.tooltip.memoryKey": "Hold mode hold while closing\nToggle mode press once to switch",
   "key.quickshulker.config.tooltip.cursorFollow": "Cursor position self-correction",
