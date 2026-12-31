@@ -22,7 +22,7 @@ public class EventListeners {
 
     public static void registerEventListeners() {
         // 动力矿车：放置进世界的那一刻取放置玩家（最近的玩家）朝向作为推力方向；物品 entity_data 只带 Fuel，不带方向
-        net.fabricmc.fabric.api.entity.event.v1.ServerEntityEvents.ENTITY_LOAD.register((entity, world) -> {
+        net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents.ENTITY_LOAD.register((entity, world) -> {
             if (entity instanceof net.minecraft.world.entity.vehicle.minecart.MinecartFurnace furnace) {
                 net.kyrptonaught.quickshulker.mixin.minecraft.MinecartFurnaceAccessor acc = (net.kyrptonaught.quickshulker.mixin.minecraft.MinecartFurnaceAccessor) (Object) furnace;
                 if (acc.QS$getFuel() > 0) {
