@@ -232,14 +232,19 @@ public class Util {
         net.minecraft.world.phys.Vec3 to = from.add(player.calculateViewVector(player.getXRot(), player.getYRot()).scale(player.blockInteractionRange()));
         net.minecraft.world.phys.BlockHitResult hit = player.level().clip(new net.minecraft.world.level.ClipContext(from, to,
                 net.minecraft.world.level.ClipContext.Block.OUTLINE, net.minecraft.world.level.ClipContext.Fluid.ANY, player));
-        if (hit == null || hit.getType() != net.minecraft.world.phys.HitResult.Type.BLOCK) return false;
+        boolean hitBlock = hit != null && hit.getType() == net.minecraft.world.phys.HitResult.Type.BLOCK;
         var id = net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(stack.getItem());
-        if (id != null && id.getPath().endsWith("_minecart")) {
-            // 矿车只有对着铁轨时原版才会放置
-            return player.level().getBlockState(hit.getBlockPos()).getBlock() instanceof net.minecraft.world.level.block.BaseRailBlock;
-        }
+        boolean minecart = id != null && id.getPath().endsWith("_minecart");
+        // 矿车只有对着铁轨时原版才会放置
+        boolean rail = hitBlock && player.level().getBlockState(hit.getBlockPos()).getBlock() instanceof net.minecraft.world.level.block.BaseRailBlock;
         // 运输船：对着方块或水面即交给原版
-        return true;
+        boolean result = hitBlock && (!minecart || rail);
+        // TEMPORARY 诊断：确认右键时双端各自看到了什么（定位“船/矿车放不出来”）
+        net.kyrptonaught.quickshulker.QuickShulkerMod.LOGGER.info("[QS-PLACE] side={} item={} reach={} rot=({},{}) eye={} to={} hit={} minecart={} rail={} -> {}",
+                player.level().isClientSide() ? "client" : "server", id, player.blockInteractionRange(),
+                player.getXRot(), player.getYRot(), from, to,
+                hit == null ? "null" : (hit.getType() + "@" + hit.getBlockPos()), minecart, rail, result);
+        return result;
     }
 
     /** 该物品是仅创造模式可用的容器，而玩家此刻不在创造模式：它应像普通物品一样工作（不打开、不吞右键）。 */
