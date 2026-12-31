@@ -76,7 +76,7 @@
 //$$             return;
 //$$         }
 //$$         stopFor(player, true);
-//$$         ServerLevel level = player.serverLevel();
+//$$         ServerLevel level = player.level();
 //$$         long endTick = level.getGameTime() + holder.value().lengthInTicks() + SONG_END_PADDING_TICKS;
 //$$         Session session = new Session(player, level, soundId, player.getId(), endTick);
 //$$         ACTIVE.put(player.getUUID(), session);

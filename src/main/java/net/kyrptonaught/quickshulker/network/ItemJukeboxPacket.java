@@ -37,7 +37,7 @@
 //$$             buf -> new ItemJukeboxPacket(buf.readVarInt(), buf.readBoolean(), buf.readUtf()));
 //$$
 //$$     public static void register() {
-//$$         PayloadTypeRegistry.playS2C().register(TYPE, CODEC);
+//$$         PayloadTypeRegistry.clientboundPlay().register(TYPE, CODEC);
 //$$     }
 //$$
 //$$     @Environment(EnvType.CLIENT)
