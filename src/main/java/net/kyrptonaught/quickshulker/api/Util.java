@@ -198,9 +198,8 @@ public class Util {
             }
             return false;
         }
-        // Default: only a lone item can be opened in place. /uqs info AllowMaxNum changes that: 0 = any stack,
-        // 1..max = stacks up to that size, -1 = the single-item rule (see AllowMaxNum#allows).
-        boolean result = AllowMaxNum.allows(stack.getCount());
+        // 硬编码规则：只有单个物品的堆叠才能快捷打开（1 件，不可配置、不可用命令放宽）
+        boolean result = stack.getCount() == 1;
         if (DEBUG_GUARD) {
             System.out.println("[QS-GUARD] isOpenableItem " + stack.getItem()
                     + " count=" + stack.getCount() + " -> " + result);

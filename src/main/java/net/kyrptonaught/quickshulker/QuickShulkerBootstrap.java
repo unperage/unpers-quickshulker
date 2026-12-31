@@ -43,12 +43,9 @@ final class QuickShulkerBootstrap {
         net.kyrptonaught.quickshulker.network.AnvilDebugSyncPacket.register();
         // 物品交互音效按接收者逐个下发，由各客户端自行按 /uqs client UseSound 过滤
         net.kyrptonaught.quickshulker.network.PlayItemSoundPacket.register();
-        // Same for the hand-open stack limit: also decided on the client, also persisted.
-        net.kyrptonaught.quickshulker.api.AllowMaxNum.load();
-        net.kyrptonaught.quickshulker.network.AllowMaxNumSyncPacket.register();
+        // 手持快捷打开只允许单件堆叠：硬编码规则，不再有服务端可调 / 同步的堆叠上限
         ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> {
             net.kyrptonaught.quickshulker.api.AnvilDebug.send(handler.player);
-            net.kyrptonaught.quickshulker.api.AllowMaxNum.send(handler.player);
         });
         // Anvil breaks are applied one tick after the report, so the take that caused them finishes first.
         net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents.END_SERVER_TICK.register(

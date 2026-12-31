@@ -33,6 +33,5 @@ public final class DebugKnobs {
     /** Registers the knobs this mod ships with. Call once, before the command tree is built. */
     public static void registerBuiltins() {
         register(new AnvilBrokenKnob());
-        register(new AllowMaxNumKnob());
     }
 }

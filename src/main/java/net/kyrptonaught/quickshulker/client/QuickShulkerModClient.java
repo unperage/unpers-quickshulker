@@ -177,7 +177,6 @@ public class QuickShulkerModClient implements ClientModInitializer {
         PayloadTypeRegistry.playC2S().register(OpenInventoryPacket.OPEN_INV_ID, OpenInventoryPacket.CODEC);
         // Break-chance override pushed by /uqs info AnvilBroken; the roll itself is client-side.
         net.kyrptonaught.quickshulker.network.AnvilDebugSyncPacket.registerClientReceiver();
-        net.kyrptonaught.quickshulker.network.AllowMaxNumSyncPacket.registerClientReceiver();
         net.kyrptonaught.quickshulker.network.PlayItemSoundPacket.registerClientReceiver();
         ClientPlayNetworking.registerGlobalReceiver(OpenInventoryPacket.OPEN_INV_ID, (payload, context) ->
                 context.client().execute(() -> {
