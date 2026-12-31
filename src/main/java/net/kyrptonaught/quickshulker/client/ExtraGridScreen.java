@@ -62,7 +62,11 @@
 //$$                     if (slot.x == sx && slot.y == sy) { used = true; break; }
 //$$                 }
 //$$                 if (!used) {
-//$$                     graphics.fill(x + sx - 1, y + sy - 1, x + sx + 17, y + sy + 17, 0xFFC6C6C6);
+//$$                     // 不用写死的颜色：从当前材质包的同一张箱子贴图里取一段无槽位的纯面板底色带（标题栏内部 u=20,v=4,18×6），
+//$$                     // 每格竖向平铺 3 次盖住 18×18 的凹槽区域，材质包换色时这里跟着变。
+//$$                     for (int ty = 0; ty < 18; ty += 6) {
+//$$                         graphics.blit(RenderPipelines.GUI_TEXTURED, BACKGROUND, x + sx - 1, y + sy - 1 + ty, 20.0F, 4.0F, 18, 6, TEXTURE_SIZE, TEXTURE_SIZE);
+//$$                     }
 //$$                 }
 //$$             }
 //$$         }

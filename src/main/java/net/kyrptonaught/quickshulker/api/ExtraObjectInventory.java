@@ -45,7 +45,6 @@
 //$$         };
 //$$         for (int i = 0; i < Math.min(realSize, menuSize); i++) super.setItem(i, read(i));
 //$$         this.loading = false;
-//$$         net.kyrptonaught.quickshulker.QuickShulkerMod.LOGGER.info("[QS-EXTRA3] load kind={} item={} realSize={} comps={} first={}", kind, stack.getItem(), realSize, stack.getComponents(), getContainerSize() > 0 ? getItem(0) : ItemStack.EMPTY);
 //$$     }//$$     public int realSize() { return realSize; }
 //$$     /** 单格对象（讲台/唱片机/饰纹陶罐/雕纹书架/盔甲架的每个装备格）每格最多 1 个；否则快速移动/合并会按 SimpleContainer 的默认上限把两个同物品叠进一格，绕过 canPlaceItem。展示架仍可正常堆叠。 */
 //$$     @Override public int getMaxStackSize() { return kind == Kind.SHELF ? 64 : 1; }
@@ -87,8 +86,8 @@
 //$$                 stand.setShowArms(!getItem(4).isEmpty() || !getItem(5).isEmpty());
 //$$                 TagValueOutput out = TagValueOutput.createWithContext(ProblemReporter.DISCARDING, registries);
 //$$                 stand.saveWithoutId(out);
-//$$                 CompoundTag full = out.buildResult(), clean = new CompoundTag();
-//$$                 for (String k : new String[]{"ArmorItems", "HandItems", "ShowArms"}) { Tag t = full.get(k); if (t != null) clean.put(k, t.copy()); }
+//$$                 CompoundTag full = out.buildResult(), clean = full.copy();
+//$$                 for (String k : new String[]{"Pos", "Motion", "Rotation", "UUID", "FallDistance", "Fire", "Air", "OnGround", "PortalCooldown", "Dimension"}) clean.remove(k);
 //$$                 stack.set(DataComponents.ENTITY_DATA, TypedEntityData.of(stand.getType(), clean));
 //$$             } else {
 //$$                 BlockEntity be = (BlockEntity) target;
@@ -99,7 +98,6 @@
 //$$             NonNullList<ItemStack> preview = NonNullList.withSize(realSize, ItemStack.EMPTY);
 //$$             for (int i = 0; i < realSize; i++) preview.set(i, getItem(i).copy());
 //$$             stack.set(DataComponents.CONTAINER, ItemContainerContents.fromItems(preview));
-//$$             net.kyrptonaught.quickshulker.QuickShulkerMod.LOGGER.info("[QS-EXTRA3] save kind={} item={} beData={} clean={}", kind, stack.getItem(), stack.getComponents().get(DataComponents.BLOCK_ENTITY_DATA), stack.getComponents().get(DataComponents.ENTITY_DATA));
 //$$         } catch (Throwable t) { QuickShulkerMod.LOGGER.error("[QS-EXTRA] save failed for " + stack.getItem(), t); }
 //$$         if (afterSave != null) afterSave.run();
 //$$     }
