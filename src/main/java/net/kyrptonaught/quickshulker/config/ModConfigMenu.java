@@ -113,27 +113,29 @@ public class ModConfigMenu {
         subItem.addConfigItem(live(new BooleanItem(Component.translatable("key.quickshulker.config.supportsBundlingExtract"), options.supportsBundlingExtract, true), (Boolean value) -> options.supportsBundlingExtract = value).setToolTip(tip("supportsBundlingExtract")));
         subItem.addConfigItem(live(new BooleanItem(Component.translatable("key.quickshulker.config.supportsMouseDragged"), options.supportsMouseDragged, true), (Boolean value) -> options.supportsMouseDragged = value).setToolTip(tip("supportsMouseDragged")));
 
-        // ---- 物品 ----
+        // ---- 物品：常规 / 额外 / 创造（均无注释）----
         ConfigSection enabledSection = new ConfigSection(configScreen, Component.translatable("key.quickshulker.config.category.enabled"));
-        enabledSection.addConfigItem(live(new BooleanItem(Component.translatable("key.quickshulker.config.quickShulkerBox"), options.quickShulkerBox, true), (Boolean value) -> options.quickShulkerBox = value));
-        enabledSection.addConfigItem(live(new BooleanItem(Component.translatable("key.quickshulker.config.quickCraftingTable"), options.quickCraftingTables, true), (Boolean value) -> options.quickCraftingTables = value));
-        enabledSection.addConfigItem(live(new BooleanItem(Component.translatable("key.quickshulker.config.quickStonecutter"), options.quickStonecutter, true), (Boolean value) -> options.quickStonecutter = value));
-        enabledSection.addConfigItem(live(new BooleanItem(Component.translatable("key.quickshulker.config.quickEChest"), options.quickEChest, true), (Boolean value) -> options.quickEChest = value));
-        enabledSection.addConfigItem(live(new BooleanItem(Component.translatable("key.quickshulker.config.quickSmithingTable"), options.quickSmithingTable, true), (Boolean value) -> options.quickSmithingTable = value));
-        enabledSection.addConfigItem(live(new BooleanItem(Component.translatable("key.quickshulker.config.quickLoom"), options.quickLoom, true), (Boolean value) -> options.quickLoom = value));
-        enabledSection.addConfigItem(live(new BooleanItem(Component.translatable("key.quickshulker.config.quickAnvil"), options.quickAnvil, true), (Boolean value) -> options.quickAnvil = value));
-        enabledSection.addConfigItem(live(new BooleanItem(Component.translatable("key.quickshulker.config.quickGrindstone"), options.quickGrindstone, true), (Boolean value) -> options.quickGrindstone = value));
-        enabledSection.addConfigItem(live(new BooleanItem(Component.translatable("key.quickshulker.config.quickCartographyTable"), options.quickCartographyTable, true), (Boolean value) -> options.quickCartographyTable = value));
-        enabledSection.addConfigItem(live(new BooleanItem(Component.translatable("key.quickshulker.config.quickBundle"), options.quickBundle, true), (Boolean value) -> options.quickBundle = value));
+        @SuppressWarnings("unchecked")
+        SubItem<Boolean> regularGroup = (SubItem<Boolean>) enabledSection.addConfigItem(new SubItem<>(Component.translatable("key.quickshulker.config.category.regular")));
+        regularGroup.addConfigItem(live(new BooleanItem(Component.translatable("key.quickshulker.config.quickShulkerBox"), options.quickShulkerBox, true), (Boolean value) -> options.quickShulkerBox = value));
+        regularGroup.addConfigItem(live(new BooleanItem(Component.translatable("key.quickshulker.config.quickEChest"), options.quickEChest, true), (Boolean value) -> options.quickEChest = value));
+        regularGroup.addConfigItem(live(new BooleanItem(Component.translatable("key.quickshulker.config.quickBundle"), options.quickBundle, true), (Boolean value) -> options.quickBundle = value));
+        regularGroup.addConfigItem(live(new BooleanItem(Component.translatable("key.quickshulker.config.quickCraftingTable"), options.quickCraftingTables, true), (Boolean value) -> options.quickCraftingTables = value));
+        regularGroup.addConfigItem(live(new BooleanItem(Component.translatable("key.quickshulker.config.quickAnvil"), options.quickAnvil, true), (Boolean value) -> options.quickAnvil = value));
+        regularGroup.addConfigItem(live(new BooleanItem(Component.translatable("key.quickshulker.config.quickStonecutter"), options.quickStonecutter, true), (Boolean value) -> options.quickStonecutter = value));
 
+        @SuppressWarnings("unchecked")
+        SubItem<Boolean> extraGroup = (SubItem<Boolean>) enabledSection.addConfigItem(new SubItem<>(Component.translatable("key.quickshulker.config.category.extra")));
+        extraGroup.addConfigItem(live(new BooleanItem(Component.translatable("key.quickshulker.config.quickSmithingTable"), options.quickSmithingTable, true), (Boolean value) -> options.quickSmithingTable = value));
+        extraGroup.addConfigItem(live(new BooleanItem(Component.translatable("key.quickshulker.config.quickGrindstone"), options.quickGrindstone, true), (Boolean value) -> options.quickGrindstone = value));
+        extraGroup.addConfigItem(live(new BooleanItem(Component.translatable("key.quickshulker.config.quickLoom"), options.quickLoom, true), (Boolean value) -> options.quickLoom = value));
+        extraGroup.addConfigItem(live(new BooleanItem(Component.translatable("key.quickshulker.config.quickCartographyTable"), options.quickCartographyTable, true), (Boolean value) -> options.quickCartographyTable = value));
 
-        // ---- 物品：额外（彩蛋解锁后才出现）----
-        // Only once /uqs UnperGG has fired: the extra containers it unlocks get their switches here. Items, their
-        // config fields and their registrations are added to the list in ExtraContainers and wired up here.
+        // 彩蛋解锁后才出现：额外区追加彩蛋容器（唱片机/堆肥桶/炼药锅），并出现创造区
         if (options.unperGG) {
             @SuppressWarnings("unchecked")
-            SubItem<Boolean> extraGroup = (SubItem<Boolean>) enabledSection.addConfigItem(new SubItem<>(Component.translatable("key.quickshulker.config.category.extra")));
-            ExtraContainers.addMenuItems(extraGroup, options);
+            SubItem<Boolean> creativeGroup = (SubItem<Boolean>) enabledSection.addConfigItem(new SubItem<>(Component.translatable("key.quickshulker.config.category.creative")));
+            ExtraContainers.addMenuItems(extraGroup, creativeGroup, options);
         }
 
         return configScreen;

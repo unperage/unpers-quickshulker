@@ -403,39 +403,58 @@ public final class ExtraContainers {
         //#endif
     }
 
+    /** 开关行辅助：无注释。 */
+    private static void addSwitch(SubItem<Boolean> group, String translationKey, boolean current, java.util.function.Consumer<Boolean> setter) {
+        group.addConfigItem(ModConfigMenu.live(new BooleanItem(Component.translatable(translationKey), current, true), setter));
+    }
+
     /**
-     * Adds the switch rows of the extra containers to the 物品 → 额外 group. Called only when the egg has fired.
+     * 物品 → 额外（追加彩蛋容器）/ 创造 区的开关行（均无注释）；仅在 /uqs UnperGG 触发后调用。
      */
-    public static void addMenuItems(SubItem<Boolean> group, ConfigOptions options) {
-        Component tip = Component.translatable("key.quickshulker.config.tooltip.creativeOnly");
-        // 第一批
-        group.addConfigItem(ModConfigMenu.live(new BooleanItem(Component.translatable("block.minecraft.chest"), options.quickChest, true), value -> options.quickChest = value).setToolTip(tip));
-        group.addConfigItem(ModConfigMenu.live(new BooleanItem(Component.translatable("block.minecraft.trapped_chest"), options.quickTrappedChest, true), value -> options.quickTrappedChest = value).setToolTip(tip));
-        group.addConfigItem(ModConfigMenu.live(new BooleanItem(Component.translatable("block.minecraft.hopper"), options.quickHopper, true), value -> options.quickHopper = value).setToolTip(tip));
-        group.addConfigItem(ModConfigMenu.live(new BooleanItem(Component.translatable("block.minecraft.dropper"), options.quickDropper, true), value -> options.quickDropper = value).setToolTip(tip));
-        group.addConfigItem(ModConfigMenu.live(new BooleanItem(Component.translatable("block.minecraft.dispenser"), options.quickDispenser, true), value -> options.quickDispenser = value).setToolTip(tip));
-        group.addConfigItem(ModConfigMenu.live(new BooleanItem(Component.translatable("block.minecraft.barrel"), options.quickBarrel, true), value -> options.quickBarrel = value).setToolTip(tip));
-        // 第二批
+    public static void addMenuItems(SubItem<Boolean> extraGroup, SubItem<Boolean> creativeGroup, ConfigOptions options) {
         //#if MC >= 26.1
-        //$$ group.addConfigItem(ModConfigMenu.live(new BooleanItem(Component.translatable("key.quickshulker.config.quickCopperChest"), options.quickCopperChest, true), value -> options.quickCopperChest = value).setToolTip(tip));
-        //$$ group.addConfigItem(ModConfigMenu.live(new BooleanItem(Component.translatable("key.quickshulker.config.quickHopperMinecart"), options.quickHopperMinecart, true), value -> options.quickHopperMinecart = value).setToolTip(tip));
-        //$$ group.addConfigItem(ModConfigMenu.live(new BooleanItem(Component.translatable("key.quickshulker.config.quickChestMinecart"), options.quickChestMinecart, true), value -> options.quickChestMinecart = value).setToolTip(tip));
-        //$$ group.addConfigItem(ModConfigMenu.live(new BooleanItem(Component.translatable("key.quickshulker.config.quickChestBoat"), options.quickChestBoat, true), value -> options.quickChestBoat = value).setToolTip(tip));
-        //$$ // 第三批：游戏内没有容器 UI 的对象（自建箱子式界面）
-        //$$ group.addConfigItem(ModConfigMenu.live(new BooleanItem(Component.translatable("key.quickshulker.config.quickShelf"), options.quickShelf, true), value -> options.quickShelf = value).setToolTip(tip));
-        //$$ group.addConfigItem(ModConfigMenu.live(new BooleanItem(Component.translatable("key.quickshulker.config.quickLectern"), options.quickLectern, true), value -> options.quickLectern = value).setToolTip(tip));
-        //$$ group.addConfigItem(ModConfigMenu.live(new BooleanItem(Component.translatable("key.quickshulker.config.quickChiseledBookshelf"), options.quickChiseledBookshelf, true), value -> options.quickChiseledBookshelf = value).setToolTip(tip));
-        //$$ group.addConfigItem(ModConfigMenu.live(new BooleanItem(Component.translatable("key.quickshulker.config.quickJukebox"), options.quickJukebox, true), value -> options.quickJukebox = value));
-        //$$ group.addConfigItem(ModConfigMenu.live(new BooleanItem(Component.translatable("key.quickshulker.config.quickDecoratedPot"), options.quickDecoratedPot, true), value -> options.quickDecoratedPot = value).setToolTip(tip));
-        //$$ group.addConfigItem(ModConfigMenu.live(new BooleanItem(Component.translatable("key.quickshulker.config.quickArmorStand"), options.quickArmorStand, true), value -> options.quickArmorStand = value).setToolTip(tip));
-        //$$ group.addConfigItem(ModConfigMenu.live(new BooleanItem(Component.translatable("key.quickshulker.config.quickFurnaceMinecart"), options.quickFurnaceMinecart, true), value -> options.quickFurnaceMinecart = value).setToolTip(tip));
-        //$$ // 第四批：合成器
-        //$$ group.addConfigItem(ModConfigMenu.live(new BooleanItem(Component.translatable("key.quickshulker.config.quickCrafter"), options.quickCrafter, true), value -> options.quickCrafter = value).setToolTip(tip));
+        //$$ addSwitch(extraGroup, "key.quickshulker.config.quickJukebox", options.quickJukebox, value -> options.quickJukebox = value);
         //#endif
         //#if MC >= 26.3
-        //$$ // 第四批：堆肥桶、炼药锅
-        //$$ group.addConfigItem(ModConfigMenu.live(new BooleanItem(Component.translatable("key.quickshulker.config.quickComposter"), options.quickComposter, true), value -> options.quickComposter = value));
-        //$$ group.addConfigItem(ModConfigMenu.live(new BooleanItem(Component.translatable("key.quickshulker.config.quickCauldron"), options.quickCauldron, true), value -> options.quickCauldron = value));
+        //$$ addSwitch(extraGroup, "key.quickshulker.config.quickComposter", options.quickComposter, value -> options.quickComposter = value);
+        //$$ addSwitch(extraGroup, "key.quickshulker.config.quickCauldron", options.quickCauldron, value -> options.quickCauldron = value);
+        //$$ // 创造区顺序：箱子，木桶，铜箱子，陷阱箱，漏斗，投掷器，发射器，合成器，讲台，展示架，雕纹书架，饰纹陶罐，盔甲架，漏斗矿车，运输矿车，运输船
+        //$$ addSwitch(creativeGroup, "block.minecraft.chest", options.quickChest, value -> options.quickChest = value);
+        //$$ addSwitch(creativeGroup, "block.minecraft.barrel", options.quickBarrel, value -> options.quickBarrel = value);
+        //$$ addSwitch(creativeGroup, "key.quickshulker.config.quickCopperChest", options.quickCopperChest, value -> options.quickCopperChest = value);
+        //$$ addSwitch(creativeGroup, "block.minecraft.trapped_chest", options.quickTrappedChest, value -> options.quickTrappedChest = value);
+        //$$ addSwitch(creativeGroup, "block.minecraft.hopper", options.quickHopper, value -> options.quickHopper = value);
+        //$$ addSwitch(creativeGroup, "block.minecraft.dropper", options.quickDropper, value -> options.quickDropper = value);
+        //$$ addSwitch(creativeGroup, "block.minecraft.dispenser", options.quickDispenser, value -> options.quickDispenser = value);
+        //$$ addSwitch(creativeGroup, "key.quickshulker.config.quickCrafter", options.quickCrafter, value -> options.quickCrafter = value);
+        //$$ addSwitch(creativeGroup, "key.quickshulker.config.quickLectern", options.quickLectern, value -> options.quickLectern = value);
+        //$$ addSwitch(creativeGroup, "key.quickshulker.config.quickShelf", options.quickShelf, value -> options.quickShelf = value);
+        //$$ addSwitch(creativeGroup, "key.quickshulker.config.quickChiseledBookshelf", options.quickChiseledBookshelf, value -> options.quickChiseledBookshelf = value);
+        //$$ addSwitch(creativeGroup, "key.quickshulker.config.quickDecoratedPot", options.quickDecoratedPot, value -> options.quickDecoratedPot = value);
+        //$$ addSwitch(creativeGroup, "key.quickshulker.config.quickArmorStand", options.quickArmorStand, value -> options.quickArmorStand = value);
+        //$$ addSwitch(creativeGroup, "key.quickshulker.config.quickHopperMinecart", options.quickHopperMinecart, value -> options.quickHopperMinecart = value);
+        //$$ addSwitch(creativeGroup, "key.quickshulker.config.quickChestMinecart", options.quickChestMinecart, value -> options.quickChestMinecart = value);
+        //$$ addSwitch(creativeGroup, "key.quickshulker.config.quickChestBoat", options.quickChestBoat, value -> options.quickChestBoat = value);
+        //#else
+        addSwitch(creativeGroup, "block.minecraft.chest", options.quickChest, value -> options.quickChest = value);
+        addSwitch(creativeGroup, "block.minecraft.trapped_chest", options.quickTrappedChest, value -> options.quickTrappedChest = value);
+        addSwitch(creativeGroup, "block.minecraft.hopper", options.quickHopper, value -> options.quickHopper = value);
+        addSwitch(creativeGroup, "block.minecraft.dropper", options.quickDropper, value -> options.quickDropper = value);
+        addSwitch(creativeGroup, "block.minecraft.dispenser", options.quickDispenser, value -> options.quickDispenser = value);
+        addSwitch(creativeGroup, "block.minecraft.barrel", options.quickBarrel, value -> options.quickBarrel = value);
+        //#if MC >= 26.1
+        //$$ addSwitch(creativeGroup, "key.quickshulker.config.quickCopperChest", options.quickCopperChest, value -> options.quickCopperChest = value);
+        //$$ addSwitch(creativeGroup, "key.quickshulker.config.quickHopperMinecart", options.quickHopperMinecart, value -> options.quickHopperMinecart = value);
+        //$$ addSwitch(creativeGroup, "key.quickshulker.config.quickChestMinecart", options.quickChestMinecart, value -> options.quickChestMinecart = value);
+        //$$ addSwitch(creativeGroup, "key.quickshulker.config.quickChestBoat", options.quickChestBoat, value -> options.quickChestBoat = value);
+        //$$ addSwitch(creativeGroup, "key.quickshulker.config.quickShelf", options.quickShelf, value -> options.quickShelf = value);
+        //$$ addSwitch(creativeGroup, "key.quickshulker.config.quickLectern", options.quickLectern, value -> options.quickLectern = value);
+        //$$ addSwitch(creativeGroup, "key.quickshulker.config.quickChiseledBookshelf", options.quickChiseledBookshelf, value -> options.quickChiseledBookshelf = value);
+        //$$ addSwitch(creativeGroup, "key.quickshulker.config.quickDecoratedPot", options.quickDecoratedPot, value -> options.quickDecoratedPot = value);
+        //$$ addSwitch(creativeGroup, "key.quickshulker.config.quickArmorStand", options.quickArmorStand, value -> options.quickArmorStand = value);
+        //$$ addSwitch(creativeGroup, "key.quickshulker.config.quickFurnaceMinecart", options.quickFurnaceMinecart, value -> options.quickFurnaceMinecart = value);
+        //$$ addSwitch(creativeGroup, "key.quickshulker.config.quickCrafter", options.quickCrafter, value -> options.quickCrafter = value);
+        //#endif
         //#endif
     }
 }
