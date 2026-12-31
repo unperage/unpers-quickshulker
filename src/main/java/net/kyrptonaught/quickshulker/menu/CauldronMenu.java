@@ -160,6 +160,8 @@
 //$$             if (add <= 0) return false;
 //$$             source.shrink(add);
 //$$             cauldron.updateState(CauldronInventory.WATER, level + add);
+//$$             // 倒进水里的水瓶变成空瓶返还（每瓶一个）
+//$$             CursorGive.give(player, new ItemStack(Items.GLASS_BOTTLE, add));
 //$$             return true;
 //$$         }
 //$$
