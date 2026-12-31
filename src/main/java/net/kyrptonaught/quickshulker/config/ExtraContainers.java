@@ -24,6 +24,9 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
+//#if MC >= 26.2
+//$$ import net.minecraft.world.level.block.entity.BlockEntityTypes;
+//#endif
 
 import java.util.function.BooleanSupplier;
 
@@ -52,23 +55,40 @@ public final class ExtraContainers {
     /** 这六种方块物品各自对应的界面种类。 */
     private enum Kind {CHEST, HOPPER, DISPENSER}
 
+    // 26.2 起方块实体类型的静态常量从 BlockEntityType 搬到了 BlockEntityTypes；旧版本仍是 BlockEntityType.XXX。
+    //#if MC >= 26.2
+    //$$ private static final BlockEntityType<?> CHEST_TYPE = BlockEntityTypes.CHEST;
+    //$$ private static final BlockEntityType<?> TRAPPED_CHEST_TYPE = BlockEntityTypes.TRAPPED_CHEST;
+    //$$ private static final BlockEntityType<?> HOPPER_TYPE = BlockEntityTypes.HOPPER;
+    //$$ private static final BlockEntityType<?> DROPPER_TYPE = BlockEntityTypes.DROPPER;
+    //$$ private static final BlockEntityType<?> DISPENSER_TYPE = BlockEntityTypes.DISPENSER;
+    //$$ private static final BlockEntityType<?> BARREL_TYPE = BlockEntityTypes.BARREL;
+    //#else
+    private static final BlockEntityType<?> CHEST_TYPE = BlockEntityType.CHEST;
+    private static final BlockEntityType<?> TRAPPED_CHEST_TYPE = BlockEntityType.TRAPPED_CHEST;
+    private static final BlockEntityType<?> HOPPER_TYPE = BlockEntityType.HOPPER;
+    private static final BlockEntityType<?> DROPPER_TYPE = BlockEntityType.DROPPER;
+    private static final BlockEntityType<?> DISPENSER_TYPE = BlockEntityType.DISPENSER;
+    private static final BlockEntityType<?> BARREL_TYPE = BlockEntityType.BARREL;
+    //#endif
+
     /**
      * Registers the first batch of extra containers. Called once from {@code QuickShulkerMod.registerProviders}, and only
      * does anything when the egg has already fired.
      */
     public static void registerProviders(ConfigOptions options) {
         if (!options.unperGG) return;
-        register(() -> options.quickChest, Blocks.CHEST, BlockEntityType.CHEST, "block.minecraft.chest",
+        register(() -> options.quickChest, Blocks.CHEST, CHEST_TYPE, "block.minecraft.chest",
                 SoundEvents.CHEST_OPEN, SoundEvents.CHEST_CLOSE, Kind.CHEST);
-        register(() -> options.quickTrappedChest, Blocks.TRAPPED_CHEST, BlockEntityType.TRAPPED_CHEST, "block.minecraft.trapped_chest",
+        register(() -> options.quickTrappedChest, Blocks.TRAPPED_CHEST, TRAPPED_CHEST_TYPE, "block.minecraft.trapped_chest",
                 SoundEvents.CHEST_OPEN, SoundEvents.CHEST_CLOSE, Kind.CHEST);
-        register(() -> options.quickHopper, Blocks.HOPPER, BlockEntityType.HOPPER, "block.minecraft.hopper",
+        register(() -> options.quickHopper, Blocks.HOPPER, HOPPER_TYPE, "block.minecraft.hopper",
                 null, null, Kind.HOPPER);
-        register(() -> options.quickDropper, Blocks.DROPPER, BlockEntityType.DROPPER, "block.minecraft.dropper",
+        register(() -> options.quickDropper, Blocks.DROPPER, DROPPER_TYPE, "block.minecraft.dropper",
                 null, null, Kind.DISPENSER);
-        register(() -> options.quickDispenser, Blocks.DISPENSER, BlockEntityType.DISPENSER, "block.minecraft.dispenser",
+        register(() -> options.quickDispenser, Blocks.DISPENSER, DISPENSER_TYPE, "block.minecraft.dispenser",
                 null, null, Kind.DISPENSER);
-        register(() -> options.quickBarrel, Blocks.BARREL, BlockEntityType.BARREL, "block.minecraft.barrel",
+        register(() -> options.quickBarrel, Blocks.BARREL, BARREL_TYPE, "block.minecraft.barrel",
                 SoundEvents.BARREL_OPEN, SoundEvents.BARREL_CLOSE, Kind.CHEST);
     }
 
