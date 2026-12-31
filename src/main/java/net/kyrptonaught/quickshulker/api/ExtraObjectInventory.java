@@ -99,7 +99,7 @@
 //$$             NonNullList<ItemStack> preview = NonNullList.withSize(realSize, ItemStack.EMPTY);
 //$$             for (int i = 0; i < realSize; i++) preview.set(i, getItem(i).copy());
 //$$             stack.set(DataComponents.CONTAINER, ItemContainerContents.fromItems(preview));
-//$$             net.kyrptonaught.quickshulker.QuickShulkerMod.LOGGER.info("[QS-EXTRA3] save kind={} item={} beData={} clean={}", kind, stack.getItem(), stack.getComponents().get(DataComponents.BLOCK_ENTITY_DATA), full == null ? "" : "");
+//$$             net.kyrptonaught.quickshulker.QuickShulkerMod.LOGGER.info("[QS-EXTRA3] save kind={} item={} beData={} clean={}", kind, stack.getItem(), stack.getComponents().get(DataComponents.BLOCK_ENTITY_DATA), stack.getComponents().get(DataComponents.ENTITY_DATA));
 //$$         } catch (Throwable t) { QuickShulkerMod.LOGGER.error("[QS-EXTRA] save failed for " + stack.getItem(), t); }
 //$$         if (afterSave != null) afterSave.run();
 //$$     }
