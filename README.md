@@ -11,7 +11,7 @@
 
 ### 下载
 
-[**Releases**](https://github.com/unperage/unpers-quickshulker/releases) — 选和你 Minecraft 版本对应的 jar。
+[**Releases**](https://github.com/unperage/unpers-quickshulker/releases) — 选择对应版本 Minecraft 的 jar。
 
 ### 可用物品（来自 quickshulker-multi）
 
@@ -26,7 +26,7 @@
 | 允许嵌套容器 | `左 Shift` |
 | 允许记忆容器 | `左 Ctrl` |
 
-### 添加功能（相较于原版）
+### 添加功能（相较于上游）
 
 - **允许嵌套容器** — 非背包内容器可被打开
 - **允许记忆容器** — 记忆打开过的多层嵌套容器 按住快捷键不执行
