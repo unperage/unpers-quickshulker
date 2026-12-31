@@ -47,6 +47,8 @@
 //$$         this.loading = false;
 //$$     }
 //$$     public int realSize() { return realSize; }
+//$$     /** 单格对象（讲台/唱片机/饰纹陶罐/雕纹书架/盔甲架的每个装备格）每格最多 1 个；否则快速移动/合并会按 SimpleContainer 的默认上限把两个同物品叠进一格，绕过 canPlaceItem。展示架仍可正常堆叠。 */
+//$$     @Override public int getMaxStackSize() { return kind == Kind.SHELF ? 64 : 1; }
 //$$     private ItemStack read(int i) { return switch (kind) {
 //$$         case SHELF -> ((ShelfBlockEntity) target).getItems().get(i).copy();
 //$$         case CHISELED -> ((ChiseledBookShelfBlockEntity) target).getItems().get(i).copy();

@@ -86,6 +86,8 @@ public final class ExtraContainers {
         //#if MC >= 26.1
         //$$ registerSecondBatch(options);
         //$$ registerThirdBatch(options);
+        //$$ // 第三批自建菜单类型必须在 mod 初始化阶段就注册进 BuiltInRegistries.MENU（不能等到第一次打开界面，否则注册表同步/冻结时还没有它们）
+        //$$ net.kyrptonaught.quickshulker.menu.ExtraGridTypes.init();
         //#endif
     }
 
@@ -173,7 +175,7 @@ public final class ExtraContainers {
     //$$         register(() -> options.quickChestBoat, item, null, ItemStack::getHoverName, null, null, Kind.CHEST);
     //$$     }
     //$$ }
-    //$$ /** 第三批：展示架（全部变体）、讲台、雕纹书架、唱片机、饰纹陶罐、盔甲架 —— 游戏内没有容器 UI 的对象，用原版漏斗/箱子一行界面承载我们的适配库存 */
+    //$$ /** 第三批：展示架（全部变体）、讲台、雕纹书架、唱片机、饰纹陶罐、盔甲架 —— 游戏内没有容器 UI 的对象，统一用自建的 176×166 箱子尺寸三行虚拟网格菜单承载（只按实际格数生成真实槽位，其余格子纯背景空白） */
     //$$ private static void registerThirdBatch(ConfigOptions options) {
     //$$     for (Item item : net.minecraft.core.registries.BuiltInRegistries.ITEM) {
     //$$         net.minecraft.resources.Identifier id = net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(item);
@@ -188,6 +190,7 @@ public final class ExtraContainers {
     //$$     registerObject(() -> options.quickArmorStand, net.minecraft.world.item.Items.ARMOR_STAND, null, net.kyrptonaught.quickshulker.api.ExtraObjectInventory.Kind.ARMOR_STAND);
     //$$ }
     //$$
+    //$$ /** 按对象种类选虚拟网格布局：讲台/唱片机/饰纹陶罐 = SINGLE，展示架 = SHELF(3 格)，雕纹书架 = BOOKS(6 格)，盔甲架 = ARMOR(6 格)；不再是 HopperMenu / ChestMenu(GENERIC_9x1)。 */
     //$$ @SuppressWarnings({"rawtypes", "unchecked"})
     //$$ private static void registerObject(BooleanSupplier enabled, Item item, Block block, net.kyrptonaught.quickshulker.api.ExtraObjectInventory.Kind kind) {
     //$$     new QuickOpenableRegistry.Builder()
@@ -200,26 +203,18 @@ public final class ExtraContainers {
     //$$                 sp.openMenu(new SimpleMenuProvider((syncId, inv, p) -> {
     //$$                     RegistryAccess reg = p.level().registryAccess();
     //$$                     Object target;
-    //$$                     int real;
     //$$                     if (block == null) {
     //$$                         net.minecraft.world.entity.EntityType type = net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getValue(net.minecraft.resources.Identifier.fromNamespaceAndPath("minecraft", "armor_stand"));
     //$$                         target = new net.minecraft.world.entity.decoration.ArmorStand(type, p.level());
-    //$$                         real = 6;
     //$$                     } else {
     //$$                         BlockEntity be = ((EntityBlock) block).newBlockEntity(BlockPos.ZERO, block.defaultBlockState());
     //$$                         if (be == null) throw new IllegalStateException("No block entity for " + item);
     //$$                         target = be;
-    //$$                         real = switch (kind) {
-    //$$                             case SHELF -> ((net.minecraft.world.level.block.entity.ShelfBlockEntity) be).getItems().size();
-    //$$                             case CHISELED -> 6;
-    //$$                             default -> 1;
-    //$$                         };
     //$$                     }
-    //$$                     int menuSize = real <= 5 ? 5 : real <= 9 ? 9 : 27;
-    //$$                     Container container = new net.kyrptonaught.quickshulker.api.ExtraObjectInventory(menuSize, stack, target, kind, reg, () -> syncBack(sp));
-    //$$                     if (menuSize == 5) return new HopperMenu(syncId, inv, container);
-    //$$                     if (menuSize == 9) return new ChestMenu(net.minecraft.world.inventory.MenuType.GENERIC_9x1, syncId, inv, container, 1);
-    //$$                     return ChestMenu.threeRows(syncId, inv, container);
+    //$$                     net.kyrptonaught.quickshulker.menu.ExtraGridLayout layout = net.kyrptonaught.quickshulker.menu.ExtraGridLayout.forKind(kind);
+    //$$                     // 菜单容量与布局的真实槽位数一致：ExtraObjectInventory 装载前 layout.slotCount() 格（展示架实测 3、雕纹书架 6、单格对象 1、盔甲架 6），写回也只遍历这些真实槽位
+    //$$                     Container container = new net.kyrptonaught.quickshulker.api.ExtraObjectInventory(layout.slotCount(), stack, target, kind, reg, () -> syncBack(sp));
+    //$$                     return new net.kyrptonaught.quickshulker.menu.ExtraGridMenu(net.kyrptonaught.quickshulker.menu.ExtraGridTypes.typeFor(layout), syncId, inv, container, layout);
     //$$                 }, stack.getHoverName()));
     //$$             })
     //$$             .register();

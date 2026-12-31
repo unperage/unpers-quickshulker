@@ -155,6 +155,10 @@ public class QuickShulkerModClient implements ClientModInitializer {
         //#else
         ClientTickEvents.START_WORLD_TICK.register(ModKeyCallback::onKeyPressed);
         //#endif
+        //#if MC >= 26.1
+        //$$ // 第三批额外容器的自建网格界面（ExtraGridMenu 的四种菜单类型 → ExtraGridScreen）
+        //$$ ExtraGridScreen.register();
+        //#endif
         KeybindManager.refresh();
         // 客户端命令（本地执行，不发给服务端）：/uqs client ... 与彩蛋 /uqs UnperGG 共用同一棵 /uqs 树，只在这里注册一次
         UqsClientCommand.register();

@@ -1,0 +1,154 @@
+// SPDX-License-Identifier: MIT
+// Copyright (c) 2019 kyrptonaught, 2024 Haocen2004, 2025 MoRanpcy, 2025 EnderPhantomWing
+
+//#if MC >= 26.1
+//$$ package net.kyrptonaught.quickshulker.menu;
+//$$
+//$$ import net.minecraft.resources.Identifier;
+//$$ import net.minecraft.world.Container;
+//$$ import net.minecraft.world.entity.player.Inventory;
+//$$ import net.minecraft.world.entity.player.Player;
+//$$ import net.minecraft.world.inventory.AbstractContainerMenu;
+//$$ import net.minecraft.world.inventory.InventoryMenu;
+//$$ import net.minecraft.world.inventory.MenuType;
+//$$ import net.minecraft.world.inventory.Slot;
+//$$ import net.minecraft.world.item.ItemStack;
+//$$
+//$$ /**
+//$$  * 第三批额外容器（展示架、讲台、雕纹书架、唱片机、饰纹陶罐、盔甲架）统一使用的自建菜单。
+//$$  * <p>
+//$$  * 界面尺寸是普通箱子的 176×166：容器区域是三行虚拟网格（9 列 × 3 行，格子 (col,row) 的左上角 = (8 + col*18, 18 + row*18)），
+//$$  * 按 {@link ExtraGridLayout} 只为对象实际可用的格子生成真实 {@link Slot}，其余格子只是背景空白、不是锁定槽。
+//$$  * 玩家物品栏 36 格与原版箱子界面同坐标：背包三行 y=84/102/120，快捷栏 y=142，x=8+col*18。
+//$$  * <p>
+//$$  * 服务端用真实库存（{@code ExtraObjectInventory}，写回物品的 block_entity_data / entity_data），
+//$$  * 客户端由菜单类型工厂用同尺寸的 {@code SimpleContainer} 占位；两边槽位数量与顺序必须完全一致，
+//$$  * 所以布局连同槽位数由注册用的 {@link MenuType} 决定，不能每局变化。
+//$$  */
+//$$ public class ExtraGridMenu extends AbstractContainerMenu {
+//$$     public static final int IMAGE_WIDTH = 176;
+//$$     public static final int IMAGE_HEIGHT = 166;
+//$$     /** 虚拟网格：9 列 × 3 行，覆盖整个箱子容器区域。 */
+//$$     public static final int GRID_COLUMNS = 9;
+//$$     public static final int GRID_ROWS = 3;
+//$$     /** 虚拟网格第一格 (col 0, row 0) 的左上角；与原版箱子容器槽位坐标一致。 */
+//$$     public static final int GRID_X = 8;
+//$$     public static final int GRID_Y = 18;
+//$$     public static final int SLOT_SIZE = 18;
+//$$     /** 玩家背包第一行 y；与原版箱子界面一致（84/102/120，快捷栏 142）。 */
+//$$     public static final int PLAYER_INV_Y = 84;
+//$$     public static final int HOTBAR_Y = 142;
+//$$     public static final int PLAYER_INV_ROWS = 3;
+//$$     public static final int COLUMNS = 9;
+//$$
+//$$     private final Container container;
+//$$     private final ExtraGridLayout layout;
+//$$     private final int containerSlots;
+//$$
+//$$     public ExtraGridMenu(MenuType<?> type, int syncId, Inventory playerInventory, Container container, ExtraGridLayout layout) {
+//$$         super(type, syncId);
+//$$         this.container = container;
+//$$         this.layout = layout;
+//$$         this.containerSlots = layout.slotCount();
+//$$         if (container.getContainerSize() < this.containerSlots) {
+//$$             throw new IllegalArgumentException("Container size " + container.getContainerSize() + " is smaller than layout " + layout + " (" + this.containerSlots + " slots)");
+//$$         }
+//$$         for (int i = 0; i < this.containerSlots; i++) {
+//$$             int x = GRID_X + layout.column(i) * SLOT_SIZE;
+//$$             int y = GRID_Y + layout.row(i) * SLOT_SIZE;
+//$$             Identifier icon = layout.isArmor() ? armorIcon(i) : null;
+//$$             addSlot(icon == null ? new Slot(container, i, x, y) : new ArmorStandSlot(container, i, x, y, icon));
+//$$         }
+//$$         // 原版玩家背包：3 行 × 9 列
+//$$         for (int row = 0; row < PLAYER_INV_ROWS; row++) {
+//$$             for (int col = 0; col < COLUMNS; col++) {
+//$$                 addSlot(new Slot(playerInventory, col + row * COLUMNS + COLUMNS, GRID_X + col * SLOT_SIZE, PLAYER_INV_Y + row * SLOT_SIZE));
+//$$             }
+//$$         }
+//$$         // 原版快捷栏：1 行 × 9 列
+//$$         for (int col = 0; col < COLUMNS; col++) {
+//$$             addSlot(new Slot(playerInventory, col, GRID_X + col * SLOT_SIZE, HOTBAR_Y));
+//$$         }
+//$$     }
+//$$
+//$$     /** 本菜单使用的虚拟网格布局。 */
+//$$     public ExtraGridLayout layout() {
+//$$         return layout;
+//$$     }
+//$$
+//$$     /** 容器槽位（不含玩家背包）的数量；容器槽位在 slots 里的索引是 0..containerSlots-1。 */
+//$$     public int containerSlots() {
+//$$         return containerSlots;
+//$$     }
+//$$
+//$$     /** 盔甲架槽位图标：0 头、1 胸、2 腿、3 脚、4 副手（原版用盾牌图标占位）、5 主手（普通槽，无图标）。 */
+//$$     private static Identifier armorIcon(int slot) {
+//$$         return switch (slot) {
+//$$             case 0 -> InventoryMenu.EMPTY_ARMOR_SLOT_HELMET;
+//$$             case 1 -> InventoryMenu.EMPTY_ARMOR_SLOT_CHESTPLATE;
+//$$             case 2 -> InventoryMenu.EMPTY_ARMOR_SLOT_LEGGINGS;
+//$$             case 3 -> InventoryMenu.EMPTY_ARMOR_SLOT_BOOTS;
+//$$             case 4 -> InventoryMenu.EMPTY_ARMOR_SLOT_SHIELD;
+//$$             default -> null;
+//$$         };
+//$$     }
+//$$
+//$$     /** 库存镜像自物品组件，菜单开着时始终有效；关闭/死亡/切维由原版负责。 */
+//$$     @Override
+//$$     public boolean stillValid(Player player) {
+//$$         return true;
+//$$     }
+//$$
+//$$     /** 与原版箱子菜单相同的快速移动：容器槽位 ↔ 玩家背包/快捷栏；目标槽位必须 mayPlace 通过（即 ExtraObjectInventory.canPlaceItem 的过滤）且未满。 */
+//$$     @Override
+//$$     public ItemStack quickMoveStack(Player player, int index) {
+//$$         ItemStack result = ItemStack.EMPTY;
+//$$         Slot slot = this.slots.get(index);
+//$$         if (slot != null && slot.hasItem()) {
+//$$             ItemStack stack = slot.getItem();
+//$$             result = stack.copy();
+//$$             if (index < this.containerSlots) {
+//$$                 // 容器 → 玩家背包：倒序（先快捷栏，再背包三行）
+//$$                 if (!this.moveItemStackTo(stack, this.containerSlots, this.slots.size(), true)) {
+//$$                     return ItemStack.EMPTY;
+//$$                 }
+//$$             } else {
+//$$                 // 玩家背包/快捷栏 → 容器
+//$$                 boolean moved;
+//$$                 if (this.layout.singleItemPerSlot() && stack.getCount() > 1) {
+//$$                     // 单格对象每格只收 1 个（canPlaceItem 要求 count==1）：快速移动一整叠时只送 1 个进真实槽位，剩下的留在原格
+//$$                     ItemStack single = stack.copyWithCount(1);
+//$$                     moved = this.moveItemStackTo(single, 0, this.containerSlots, false);
+//$$                     if (moved) stack.shrink(1);
+//$$                 } else {
+//$$                     moved = this.moveItemStackTo(stack, 0, this.containerSlots, false);
+//$$                 }
+//$$                 if (!moved) {
+//$$                     return ItemStack.EMPTY;
+//$$                 }
+//$$             }
+//$$             if (stack.isEmpty()) {
+//$$                 slot.setByPlayer(ItemStack.EMPTY);
+//$$             } else {
+//$$                 slot.setChanged();
+//$$             }
+//$$         }
+//$$         return result;
+//$$     }
+//$$
+//$$     /** 盔甲架装备槽：重写 getNoItemIcon() 让原版界面在空槽上画装备占位图标。 */
+//$$     private static final class ArmorStandSlot extends Slot {
+//$$         private final Identifier icon;
+//$$
+//$$         ArmorStandSlot(Container container, int slot, int x, int y, Identifier icon) {
+//$$             super(container, slot, x, y);
+//$$             this.icon = icon;
+//$$         }
+//$$
+//$$         @Override
+//$$         public Identifier getNoItemIcon() {
+//$$             return this.icon;
+//$$         }
+//$$     }
+//$$ }
+//#endif
