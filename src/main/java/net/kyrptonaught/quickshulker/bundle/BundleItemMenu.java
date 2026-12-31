@@ -122,7 +122,7 @@
 //$$         return Mth.clamp((float) row / this.getOverflowRows(), 0.0F, 1.0F);
 //$$     }
 //$$
-//$$     protected float getScrollPosition(float current, double amount) {
+//$$     public float getScrollPosition(float current, double amount) {
 //$$         return Mth.clamp(current - (float) (amount / this.getOverflowRows()), 0.0F, 1.0F);
 //$$     }
 //$$
