@@ -21,7 +21,7 @@ import net.minecraft.world.inventory.Slot;
 public class ClientUtil {
 
     public static boolean CheckAndSend(ItemStack stack, int slot) {
-        if (Util.isOpenableItem(stack)) {
+        if (Util.isOpenableItem(Minecraft.getInstance().player, stack)) {
             requestOpenSound(stack);
             SendOpenPacket(slot);
             return true;
@@ -34,7 +34,7 @@ public class ClientUtil {
      * the server can tell it apart from an inventory slot and read the stack from the open menu instead.
      */
     public static boolean CheckAndSendMenuSlot(ItemStack stack, int menuSlotIndex) {
-        if (Util.isOpenableItem(stack)) {
+        if (Util.isOpenableItem(Minecraft.getInstance().player, stack)) {
             requestOpenSound(stack);
             SendOpenPacket(ItemInventoryContainer.encodeMenuSlot(menuSlotIndex));
             return true;

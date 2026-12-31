@@ -123,6 +123,12 @@ public class QuickOpenableRegistry {
             return this;
         }
 
+        /** 该容器只在创造模式可用；生存模式下客户端与服务端都不响应打开。 */
+        public Builder creativeOnly() {
+            qsdata.creativeOnly = true;
+            return this;
+        }
+
         /** Predicate read on every lookup; return false to make the item behave as if it were not registered. */
         public Builder canOpen(java.util.function.BooleanSupplier canOpen) {
             qsdata.canOpen = canOpen;

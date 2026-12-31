@@ -104,5 +104,6 @@
   "key.quickshulker.command.client.unknownPlayer": "Игрок не в сети: %s",
   "key.quickshulker.command.client.notConnected": "Нет подключения к серверу",
   "key.quickshulker.command.client.useSound.accept": "Звуки взаимодействия с предметами от %s теперь принимаются",
-  "key.quickshulker.command.client.useSound.deny": "Звуки взаимодействия с предметами от %s больше не принимаются"
+  "key.quickshulker.command.client.useSound.deny": "Звуки взаимодействия с предметами от %s больше не принимаются",
+  "key.quickshulker.config.tooltip.creativeOnly": "Только творческий режим; положенные предметы сохраняются в NBT контейнера"
 }

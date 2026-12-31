@@ -36,6 +36,8 @@ public class QuickShulkerData {
     public java.util.function.BooleanSupplier canOpen = () -> true;
 
     public boolean canOpenInHand = true;
+    /** 仅创造模式可用（额外容器：打开后把物品写入 NBT 的方块容器）。打开入口统一检查此标志。 */
+    public boolean creativeOnly = false;
     BiFunction<Player, ItemStack, Container> bundleInvGetter;
     BiFunction<ItemStack, Boolean, SoundEvent> soundGetter;
     CanBundleInsertItemFunction canBundleInsertItem;

@@ -13,6 +13,7 @@ import net.kyrptonaught.quickshulker.compat.ModIds;
 import net.kyrptonaught.quickshulker.compat.ModUtils;
 import net.kyrptonaught.quickshulker.compat.reinfshulker.ReinfshulkerOpenableRegistry;
 import net.kyrptonaught.quickshulker.config.ConfigOptions;
+import net.kyrptonaught.quickshulker.config.ExtraContainers;
 import net.kyrptonaught.quickshulker.command.QuickShulkerCommand;
 import net.kyrptonaught.quickshulker.client.ClientUtil;
 import net.kyrptonaught.quickshulker.event.EventListeners;
@@ -79,7 +80,8 @@ public class QuickShulkerMod implements ModInitializer, RegisterQuickShulker {
 
         UseItemCallback.EVENT.register((player, world, hand) -> {
             ItemStack stack = player.getItemInHand(hand);
-            boolean openable = Util.isOpenableItem(stack);
+            // 带玩家判断：仅创造模式可用的容器（额外容器）在生存模式下不可打开
+            boolean openable = Util.isOpenableItem(player, stack);
             boolean inHand = Util.canOpenInHand(stack);
             // Shortcut 2 is a real binding (right mouse button by default). This callback only ever fires for the
             // right button, so right-click opening follows the binding; any other binding is polled on the client tick.
@@ -115,7 +117,9 @@ public class QuickShulkerMod implements ModInitializer, RegisterQuickShulker {
             // never sends the use-item packet. Without this the server - reading its own config - would still open
             // the menu, which is exactly how a disabled item kept opening.
             if (world.isClientSide() && shortcut2IsRightClick && !openable
-                    && QuickOpenableRegistry.getQuickieRaw(stack.getItem()) != null) {
+                    && QuickOpenableRegistry.getQuickieRaw(stack.getItem()) != null
+                    // 仅创造模式的容器在生存模式下不算“被关掉”，不能吞右键：要让箱子等物品照常放置/使用
+                    && !Util.creativeOnlyBlocked(player, stack)) {
                 //#if MC >= 1.21.2
                 return InteractionResult.SUCCESS;
                 //#else
@@ -246,6 +250,8 @@ public class QuickShulkerMod implements ModInitializer, RegisterQuickShulker {
                 Component.translatable("container.loom"),               LoomMenu::new);
         registerMenuBlock(() -> getConfig().quickCartographyTable, Blocks.CARTOGRAPHY_TABLE,
                 Component.translatable("container.cartography_table"),  (i, inv, access) -> new CartographyTableMenu(i, inv));
+        // 额外容器（第一批：箱子/陷阱箱/漏斗/投掷器/发射器/木桶）：只有 /uqs UnperGG 触发过才注册；全部仅创造模式可用
+        ExtraContainers.registerProviders(getConfig());
         // Runs last so every provider is already registered: catches the dyed shulker boxes, the two extra anvil
         // items, and anything a compatible mod registered under an existing block class.
         ServerRules.scanRegistry();

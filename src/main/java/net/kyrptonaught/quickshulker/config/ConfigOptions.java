@@ -77,6 +77,20 @@ public class ConfigOptions implements AbstractConfigFile {
     @Comment("Enable opening Cartography Table")
     public boolean quickCartographyTable = true;
 
+    // ---- 额外容器（仅 /uqs UnperGG 触发后注册；全部仅创造模式可用）----
+    @Comment("Extra (creative only): enable opening Chest")
+    public boolean quickChest = true;
+    @Comment("Extra (creative only): enable opening Trapped Chest")
+    public boolean quickTrappedChest = true;
+    @Comment("Extra (creative only): enable opening Hopper")
+    public boolean quickHopper = true;
+    @Comment("Extra (creative only): enable opening Dropper")
+    public boolean quickDropper = true;
+    @Comment("Extra (creative only): enable opening Dispenser")
+    public boolean quickDispenser = true;
+    @Comment("Extra (creative only): enable opening Barrel")
+    public boolean quickBarrel = true;
+
     // Easter egg: set to true by /uqs UnperGG when it fires. Put it back to false by hand in this file to allow
     // the command to trigger again - there is no menu switch for it.
     public boolean unperGG = false;
@@ -91,7 +105,8 @@ public class ConfigOptions implements AbstractConfigFile {
     public boolean[] switchArray() {
         return new boolean[]{
                 quickShulkerBox, quickCraftingTables, quickStonecutter, quickEChest,
-                quickSmithingTable, quickLoom, quickAnvil, quickGrindstone, quickCartographyTable
+                quickSmithingTable, quickLoom, quickAnvil, quickGrindstone, quickCartographyTable,
+                quickChest, quickTrappedChest, quickHopper, quickDropper, quickDispenser, quickBarrel
         };
     }
 }

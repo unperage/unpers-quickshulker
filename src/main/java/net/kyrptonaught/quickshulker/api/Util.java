@@ -64,6 +64,10 @@ public class Util {
         if (qsData == null) {
             return;
         }
+        // 仅创造模式可用的容器（额外容器）：生存模式直接拒绝打开
+        if (qsData.creativeOnly && !player.isCreative()) {
+            return;
+        }
         if (player instanceof ServerPlayer serverPlayer) {
             // 一次 getKey/toString 供两项校验共用（高频打开时不再重复分配标识符字符串）
             String itemId = net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(stack.getItem()).toString();
@@ -110,6 +114,7 @@ public class Util {
         if (stack.isEmpty()) return;
         QuickShulkerData qsData = QuickOpenableRegistry.getQuickie(stack.getItem());
         if (qsData == null) return;
+        if (qsData.creativeOnly && !player.isCreative()) return;
         if (!restoring) NestedMenus.captureCurrent(player, true, true);
         NestedMenus.beginOpening(player);
         try {
@@ -160,6 +165,10 @@ public class Util {
                     + " serverAllowed=" + ServerRules.isAllowed(stack));
         }
         if (qsData != null) {
+            // 仅创造模式可用的容器（额外容器）：生存模式直接拒绝打开（不能继续去标记菜单与挂监听器）
+            if (qsData.creativeOnly && !player.isCreative()) {
+                return;
+            }
             if (player instanceof ServerPlayer sp) {
                 if (nest) {
                     NestedMenus.captureCurrent(sp, nest, fromScreen);
@@ -197,6 +206,20 @@ public class Util {
                     + " count=" + stack.getCount() + " -> " + result);
         }
         return result;
+    }
+
+    /**
+     * 带玩家判断的可打开检查：{@code creativeOnly} 的容器只在创造模式可用。客户端所有“按键/点击打开”的入口都走这里。
+     */
+    public static boolean isOpenableItem(Player player, ItemStack stack) {
+        if (!Boolean.TRUE.equals(isOpenableItem(stack))) return false;
+        return !creativeOnlyBlocked(player, stack);
+    }
+
+    /** 该物品是仅创造模式可用的容器，而玩家此刻不在创造模式：它应像普通物品一样工作（不打开、不吞右键）。 */
+    public static boolean creativeOnlyBlocked(Player player, ItemStack stack) {
+        QuickShulkerData data = QuickOpenableRegistry.getQuickieRaw(stack.getItem());
+        return data != null && data.creativeOnly && (player == null || !player.isCreative());
     }
 
     public static Container getQuickItemInventory(Player player, ItemStack stack) {

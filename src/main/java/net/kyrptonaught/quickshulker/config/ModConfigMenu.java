@@ -25,7 +25,7 @@ public class ModConfigMenu {
      * {@code setValueUpdatedEvent} fires on every value change. Everything here is wired to the latter, so flipping a
      * switch in the menu is written to disk immediately and the player never has to remember to save on exit.
      */
-    private static <T> ConfigItem<T> live(ConfigItem<T> item, Consumer<T> setter) {
+    static <T> ConfigItem<T> live(ConfigItem<T> item, Consumer<T> setter) {
         item.setValueUpdatedEvent(value -> {
             setter.accept(value);
             QuickShulkerMod.config.save();

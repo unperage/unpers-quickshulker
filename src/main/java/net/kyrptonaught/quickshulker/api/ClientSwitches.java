@@ -35,6 +35,13 @@ public final class ClientSwitches {
     public static final int ANVIL = 6;
     public static final int GRINDSTONE = 7;
     public static final int CARTOGRAPHY_TABLE = 8;
+    // 额外容器（第一批）：索引必须与 ConfigOptions.switchArray() 的顺序一致
+    public static final int CHEST = 9;
+    public static final int TRAPPED_CHEST = 10;
+    public static final int HOPPER = 11;
+    public static final int DROPPER = 12;
+    public static final int DISPENSER = 13;
+    public static final int BARREL = 14;
 
     private static final Map<ServerPlayer, boolean[]> SWITCHES = new WeakHashMap<>();
 
@@ -87,6 +94,12 @@ public final class ClientSwitches {
             case "minecraft:anvil", "minecraft:chipped_anvil", "minecraft:damaged_anvil" -> ANVIL;
             case "minecraft:grindstone" -> GRINDSTONE;
             case "minecraft:cartography_table" -> CARTOGRAPHY_TABLE;
+            case "minecraft:chest" -> CHEST;
+            case "minecraft:trapped_chest" -> TRAPPED_CHEST;
+            case "minecraft:hopper" -> HOPPER;
+            case "minecraft:dropper" -> DROPPER;
+            case "minecraft:dispenser" -> DISPENSER;
+            case "minecraft:barrel" -> BARREL;
             default -> -1;
         };
     }
