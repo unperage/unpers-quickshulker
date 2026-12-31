@@ -151,6 +151,12 @@ public class QuickOpenableRegistry {
             return this;
         }
 
+        /** 右键放置优先：准星对着可放置目标时让原版放置（运输船/矿车），否则才快捷打开。 */
+        public Builder placementFirst() {
+            qsdata.placementFirst = true;
+            return this;
+        }
+
         /** Predicate read on every lookup; return false to make the item behave as if it were not registered. */
         public Builder canOpen(java.util.function.BooleanSupplier canOpen) {
             qsdata.canOpen = canOpen;

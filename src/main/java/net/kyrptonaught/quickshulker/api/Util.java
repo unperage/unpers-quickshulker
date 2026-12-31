@@ -215,6 +215,31 @@ public class Util {
         return !creativeOnlyBlocked(player, stack);
     }
 
+    /**
+     * 仅对 {@code placementFirst} 的实体容器（运输船、矿车）生效：玩家准星当前是否正对着原版能够放置的目标。
+     * <ul>
+     *   <li>运输船：对着方块或水面（射线命中 BLOCK）—— 原版会把船放到地面/水里；</li>
+     *   <li>矿车：命中的方块是铁轨 —— 原版会把矿车放到铁轨上。</li>
+     * </ul>
+     * 返回 true 时右键必须交还原版放置，不能快捷打开；两边判定一致（客户端 let vanilla 执行，服务端收到 use 包同样放行）。
+     */
+    public static boolean vanillaPlacementAvailable(Player player, ItemStack stack) {
+        QuickShulkerData data = QuickOpenableRegistry.getQuickieRaw(stack.getItem());
+        if (data == null || !data.placementFirst || player == null) return false;
+        net.minecraft.world.phys.Vec3 from = player.getEyePosition();
+        net.minecraft.world.phys.Vec3 to = from.add(player.getViewVector(1.0F).scale(5.0D));
+        net.minecraft.world.phys.BlockHitResult hit = player.level().clip(new net.minecraft.world.level.ClipContext(from, to,
+                net.minecraft.world.level.ClipContext.Block.OUTLINE, net.minecraft.world.level.ClipContext.Fluid.ANY, player));
+        if (hit == null || hit.getType() != net.minecraft.world.phys.HitResult.Type.BLOCK) return false;
+        var id = net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(stack.getItem());
+        if (id != null && id.getPath().endsWith("_minecart")) {
+            // 矿车只有对着铁轨时原版才会放置
+            return player.level().getBlockState(hit.getBlockPos()).getBlock() instanceof net.minecraft.world.level.block.BaseRailBlock;
+        }
+        // 运输船：对着方块或水面即交给原版
+        return true;
+    }
+
     /** 该物品是仅创造模式可用的容器，而玩家此刻不在创造模式：它应像普通物品一样工作（不打开、不吞右键）。 */
     public static boolean creativeOnlyBlocked(Player player, ItemStack stack) {
         QuickShulkerData data = QuickOpenableRegistry.getQuickieRaw(stack.getItem());

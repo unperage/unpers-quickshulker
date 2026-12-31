@@ -101,7 +101,7 @@ public final class ExtraContainers {
     private static void register(BooleanSupplier enabled, Item item, Block block, Function<ItemStack, Component> title,
                                  SoundEvent openSound, SoundEvent closeSound, Kind kind) {
         if (block != null) ServerRules.register(block, item);
-        new QuickOpenableRegistry.Builder()
+        QuickOpenableRegistry.Builder builder = new QuickOpenableRegistry.Builder()
                 .setItemInstance(item)
                 .canOpen(enabled)
                 // 只允许创造模式：客户端 isOpenableItem 与服务端 Util.openItem* 都会检查该标志
@@ -126,8 +126,10 @@ public final class ExtraContainers {
                         }
                         return createMenu(kind, syncId, playerInventory, container);
                     }, title.apply(stack)));
-                })
-                .register();
+                });
+        // 实体容器（矿车、运输船）：右键瞄准可放置目标时优先让原版放置，而不是抢着打开界面
+        if (block == null) builder.placementFirst();
+        builder.register();
     }
 
     private static void syncBack(ServerPlayer serverPlayer) {

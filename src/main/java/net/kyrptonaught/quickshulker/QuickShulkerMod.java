@@ -88,6 +88,15 @@ public class QuickShulkerMod implements ModInitializer, RegisterQuickShulker {
             boolean shortcut2IsRightClick = "key.mouse.right".equals(QuickShulkerMod.getConfig().keybinding2)
                     || "key.mouse.right".equals(QuickShulkerMod.getConfig().keybinding);
             if (shortcut2IsRightClick && openable && inHand) {
+                // 放置优先：运输船/矿车这类实体容器，准星对着可放置目标（方块/水面、铁轨）时交给原版执行放置，
+                // 不打开界面也不播音效。客户端与服务端各自按同一几何判定，服务端收到 use 包时同样放行。
+                if (Util.vanillaPlacementAvailable(player, stack)) {
+                    //#if MC >= 1.21.2
+                    return InteractionResult.PASS;
+                    //#else
+                    //$$ return InteractionResultHolder.pass(stack);
+                    //#endif
+                }
                 if (world.isClientSide()) {
                     ClientUtil.requestOpenSound(stack);
                     // The client has to agree with the server, otherwise it runs vanilla's "use item" for the same

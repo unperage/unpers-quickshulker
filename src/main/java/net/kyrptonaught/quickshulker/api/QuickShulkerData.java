@@ -38,6 +38,11 @@ public class QuickShulkerData {
     public boolean canOpenInHand = true;
     /** 仅创造模式可用（额外容器：打开后把物品写入 NBT 的方块容器）。打开入口统一检查此标志。 */
     public boolean creativeOnly = false;
+    /**
+     * 放置优先（实体容器：运输船、矿车）。右键时如果准星正对着原版可放置的目标（船对着方块/水面、矿车对着铁轨），
+     * 让原版执行放置而不是快捷打开界面；只有没有可放置目标时右键才打开界面。
+     */
+    public boolean placementFirst = false;
     BiFunction<Player, ItemStack, Container> bundleInvGetter;
     BiFunction<ItemStack, Boolean, SoundEvent> soundGetter;
     CanBundleInsertItemFunction canBundleInsertItem;
