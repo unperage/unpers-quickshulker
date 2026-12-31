@@ -146,6 +146,7 @@ public final class ExtraContainers {
         QuickOpenableRegistry.Builder builder = new QuickOpenableRegistry.Builder()
                 .setItemInstance(item)
                 .canOpen(enabled)
+                .extraContainer()
                 // 只允许创造模式：客户端 isOpenableItem 与服务端 Util.openItem* 都会检查该标志
                 .creativeOnly()
                 // 只做“打开界面后放物品”的 NBT 容器，不参与右键快捷打包 / 拖拽存取
@@ -219,6 +220,7 @@ public final class ExtraContainers {
     //$$     new QuickOpenableRegistry.Builder()
     //$$             .setItemInstance(Items.CRAFTER)
     //$$             .canOpen(() -> options.quickCrafter)
+    //$$             .extraContainer()
     //$$             .creativeOnly()
     //$$             .supportsBundleing(false)
     //$$             .setOpenAction((player, stack) -> {
@@ -256,6 +258,7 @@ public final class ExtraContainers {
     //$$     QuickOpenableRegistry.Builder builder = new QuickOpenableRegistry.Builder()
     //$$             .setItemInstance(item)
     //$$             .canOpen(enabled)
+    //$$             .extraContainer()
     //$$             .supportsBundleing(false);
     //$$     if (!survival) builder.creativeOnly();
     //$$     builder.setOpenAction((player, stack) -> {
@@ -313,6 +316,7 @@ public final class ExtraContainers {
     //$$     QuickOpenableRegistry.Builder builder = new QuickOpenableRegistry.Builder()
     //$$             .setItemInstance(item)
     //$$             .canOpen(enabled)
+    //$$             .extraContainer()
     //$$             .supportsBundleing(false);
     //$$     if (!survival) builder.creativeOnly();
     //$$     builder.setOpenAction((player, stack) -> {
@@ -335,6 +339,7 @@ public final class ExtraContainers {
     //$$     new QuickOpenableRegistry.Builder()
     //$$             .setItemInstance(Items.COMPOSTER)
     //$$             .canOpen(() -> options.quickComposter)
+    //$$             .extraContainer()
     //$$             .supportsBundleing(false)
     //$$             .setOpenAction((player, stack) -> {
     //$$                 if (!(player instanceof ServerPlayer sp)) return;
@@ -353,6 +358,7 @@ public final class ExtraContainers {
     //$$     new QuickOpenableRegistry.Builder()
     //$$             .setItemInstance(Items.CAULDRON)
     //$$             .canOpen(() -> options.quickCauldron)
+    //$$             .extraContainer()
     //$$             .supportsBundleing(false)
     //$$             .setOpenAction((player, stack) -> {
     //$$                 if (!(player instanceof ServerPlayer sp)) return;
@@ -458,4 +464,3 @@ public final class ExtraContainers {
         //#endif
     }
 }
-

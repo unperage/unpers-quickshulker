@@ -64,6 +64,12 @@ public final class ClientSwitches {
     private static final Map<UUID, boolean[]> SWITCHES = new ConcurrentHashMap<>();
 
     /**
+     * 以玩家 UUID 为键的服务器端副本：该玩家客户端配置里的 {@code unperGG} 是否为 true。
+     * 未上报（原版客户端/旧客户端）按 false 处理：彩蛋额外容器一律不开放。
+     */
+    private static final Set<UUID> UNPER_GG = ConcurrentHashMap.newKeySet();
+
+    /**
      * Players whose client is this branch - known because only this branch's client sends the switches packet on
      * join. Used to decide who owns the anvil break roll: our client rolls it locally, everyone else is handled by
      * the server fallback.
@@ -73,14 +79,22 @@ public final class ClientSwitches {
     private ClientSwitches() {
     }
 
-    public static void update(ServerPlayer player, boolean[] values) {
+    public static void update(ServerPlayer player, boolean[] values, boolean unperGG) {
         SWITCHES.put(player.getUUID(), values.clone());
         BRANCH_CLIENTS.add(player.getUUID());
+        if (unperGG) UNPER_GG.add(player.getUUID());
+        else UNPER_GG.remove(player.getUUID());
     }
 
     public static void clear(ServerPlayer player) {
         SWITCHES.remove(player.getUUID());
         BRANCH_CLIENTS.remove(player.getUUID());
+        UNPER_GG.remove(player.getUUID());
+    }
+
+    /** 该玩家客户端是否已解锁彩蛋额外容器（unperGG）。 */
+    public static boolean isUnperGG(ServerPlayer player) {
+        return player != null && UNPER_GG.contains(player.getUUID());
     }
 
     /** True when this player runs a client build of this branch (it reported its switches on join). */

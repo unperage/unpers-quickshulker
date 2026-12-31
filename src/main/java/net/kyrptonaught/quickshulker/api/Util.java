@@ -61,6 +61,9 @@ public class Util {
         if (qsData == null) {
             return;
         }
+        if (unperGGLocked(player, stack)) {
+            return;
+        }
         // 仅创造模式可用的容器（额外容器）：生存模式直接拒绝打开
         if (qsData.creativeOnly && !player.isCreative()) {
             return;
@@ -112,6 +115,7 @@ public class Util {
         if (stack.isEmpty()) return;
         QuickShulkerData qsData = QuickOpenableRegistry.getQuickie(stack.getItem());
         if (qsData == null) return;
+        if (unperGGLocked(player, stack)) return;
         if (qsData.creativeOnly && !player.isCreative()) return;
         if (qsData.requiresOurClient && !ClientSwitches.isOurClient(player)) return;
         if (!restoring) NestedMenus.captureCurrent(player, true, true);
@@ -148,6 +152,10 @@ public class Util {
         // server obey its own copy of the client's switches, which is why a client-disabled item still opened.
         QuickShulkerData qsData = QuickOpenableRegistry.getQuickieRaw(stack.getItem());
         if (qsData != null) {
+            // 彩蛋额外容器：unperGG 为 false 时任何游戏模式都不能打开
+            if (unperGGLocked(player, stack)) {
+                return;
+            }
             // 仅创造模式可用的容器（额外容器）：生存模式直接拒绝打开（不能继续去标记菜单与挂监听器）
             if (qsData.creativeOnly && !player.isCreative()) {
                 return;
@@ -187,7 +195,7 @@ public class Util {
      */
     public static boolean isOpenableItem(Player player, ItemStack stack) {
         if (!Boolean.TRUE.equals(isOpenableItem(stack))) return false;
-        return !creativeOnlyBlocked(player, stack);
+        return !creativeOnlyBlocked(player, stack) && !unperGGLocked(player, stack);
     }
 
     /**
@@ -221,6 +229,17 @@ public class Util {
     public static boolean creativeOnlyBlocked(Player player, ItemStack stack) {
         QuickShulkerData data = QuickOpenableRegistry.getQuickieRaw(stack.getItem());
         return data != null && data.creativeOnly && (player == null || !player.isCreative());
+    }
+
+    /**
+     * 彩蛋额外容器被 unperGG 锁住：物品属于额外容器批次，且该玩家尚未解锁（unperGG 为 false）。
+     * 与游戏模式无关。客户端读客户端配置，服务端读该玩家客户端在进服/改动时同步上来的 unperGG 状态。
+     */
+    public static boolean unperGGLocked(Player player, ItemStack stack) {
+        QuickShulkerData data = QuickOpenableRegistry.getQuickieRaw(stack.getItem());
+        if (data == null || !data.extraContainer) return false;
+        if (player instanceof ServerPlayer serverPlayer) return !ClientSwitches.isUnperGG(serverPlayer);
+        return !QuickShulkerMod.getConfig().unperGG;
     }
 
     public static Container getQuickItemInventory(Player player, ItemStack stack) {

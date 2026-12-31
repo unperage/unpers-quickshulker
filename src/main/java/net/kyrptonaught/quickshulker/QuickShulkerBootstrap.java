@@ -31,7 +31,7 @@ final class QuickShulkerBootstrap {
         ServerPlayNetworking.registerGlobalReceiver(
                 ClientSwitchesPacket.TYPE,
                 (payload, context) -> context.server().execute(() ->
-                        ClientSwitches.update(context.player(), payload.switches())));
+                        ClientSwitches.update(context.player(), payload.switches(), payload.unperGG())));
         // The anvil break is reported by the client (the anvil is an item, so there is no block state to damage) and
         // only applied here.
         net.kyrptonaught.quickshulker.network.AnvilDamagePacket.registerReceivePacket();

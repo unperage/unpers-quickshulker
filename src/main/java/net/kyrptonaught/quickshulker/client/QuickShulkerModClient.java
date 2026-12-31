@@ -42,8 +42,9 @@ public class QuickShulkerModClient implements ClientModInitializer {
     /** Sends the current per-item switches to the server. Called on join and after every config change. */
     public static void sendSwitches() {
         if (net.minecraft.client.Minecraft.getInstance().player == null) return;
+        net.kyrptonaught.quickshulker.config.ConfigOptions options = QuickShulkerMod.getConfig();
         net.kyrptonaught.quickshulker.network.ClientSwitchesPacket.send(
-                QuickShulkerMod.getConfig().switchArray());
+                options.switchArray(), options.unperGG);
     }
 
     /**

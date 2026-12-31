@@ -163,6 +163,12 @@ public class QuickOpenableRegistry {
             return this;
         }
 
+        /** 彩蛋额外容器：受 unperGG 门控，unperGG 为 false 时任何游戏模式都不能快捷打开。 */
+        public Builder extraContainer() {
+            qsdata.extraContainer = true;
+            return this;
+        }
+
         /** Predicate read on every lookup; return false to make the item behave as if it were not registered. */
         public Builder canOpen(java.util.function.BooleanSupplier canOpen) {
             qsdata.canOpen = canOpen;

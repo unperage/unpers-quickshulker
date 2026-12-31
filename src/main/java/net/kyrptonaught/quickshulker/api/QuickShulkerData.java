@@ -48,6 +48,11 @@ public class QuickShulkerData {
      * 服务端遇到纯原版/未装模组客户端时直接拒绝打开（收纳袋界面走自定义 S2C 界面包，原版客户端不认识）。
      */
     public boolean requiresOurClient = false;
+    /**
+     * 彩蛋额外容器（第一批到第四批：箱子/漏斗/矿车/运输船/展示架/唱片机/堆肥桶/炼药锅等）。
+     * 这些容器仅在玩家客户端的 {@code unperGG} 为 true 时可用，与游戏模式无关；见 {@code Util.unperGGLocked}。
+     */
+    public boolean extraContainer = false;
     BiFunction<Player, ItemStack, Container> bundleInvGetter;
     BiFunction<ItemStack, Boolean, SoundEvent> soundGetter;
     CanBundleInsertItemFunction canBundleInsertItem;

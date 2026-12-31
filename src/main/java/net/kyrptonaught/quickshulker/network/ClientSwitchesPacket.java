@@ -30,7 +30,7 @@ import org.jetbrains.annotations.NotNull;
  * One byte per switch, in the fixed order declared by {@link #SIZE}. The server treats a missing report as
  * "everything on", so older clients keep working unchanged.
  */
-public record ClientSwitchesPacket(boolean[] switches) implements CustomPacketPayload {
+public record ClientSwitchesPacket(boolean[] switches, boolean unperGG) implements CustomPacketPayload {
 
     /** Number of switches carried; must match {@link net.kyrptonaught.quickshulker.config.ConfigOptions}' order. */
     public static final int SIZE = 30;
@@ -50,13 +50,16 @@ public record ClientSwitchesPacket(boolean[] switches) implements CustomPacketPa
                 for (int i = 0; i < SIZE; i++) {
                     buf.writeBoolean(i < value.switches.length && value.switches[i]);
                 }
+                buf.writeBoolean(value.unperGG);
             },
             buf -> {
                 boolean[] values = new boolean[SIZE];
                 for (int i = 0; i < SIZE; i++) {
                     values[i] = buf.readBoolean();
                 }
-                return new ClientSwitchesPacket(values);
+                // 旧客户端只发 30 个开关字节：缺省按 false 处理（彩蛋额外容器不开放）
+                boolean unperGG = buf.isReadable() && buf.readBoolean();
+                return new ClientSwitchesPacket(values, unperGG);
             });
 
     public static void register() {
@@ -64,8 +67,8 @@ public record ClientSwitchesPacket(boolean[] switches) implements CustomPacketPa
     }
 
     @Environment(EnvType.CLIENT)
-    public static void send(boolean[] switches) {
-        ClientPlayNetworking.send(new ClientSwitchesPacket(switches));
+    public static void send(boolean[] switches, boolean unperGG) {
+        ClientPlayNetworking.send(new ClientSwitchesPacket(switches, unperGG));
     }
 
     @Override

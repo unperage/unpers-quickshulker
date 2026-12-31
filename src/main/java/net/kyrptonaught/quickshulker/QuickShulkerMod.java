@@ -128,7 +128,9 @@ public class QuickShulkerMod implements ModInitializer, RegisterQuickShulker {
             if (world.isClientSide() && shortcut2IsRightClick && !openable
                     && QuickOpenableRegistry.getQuickieRaw(stack.getItem()) != null
                     // 仅创造模式的容器在生存模式下不算“被关掉”，不能吞右键：要让箱子等物品照常放置/使用
-                    && !Util.creativeOnlyBlocked(player, stack)) {
+                    && !Util.creativeOnlyBlocked(player, stack)
+                    // 未解锁彩蛋额外容器时同样按普通物品处理，不吞右键
+                    && !Util.unperGGLocked(player, stack)) {
                 //#if MC >= 1.21.2
                 return InteractionResult.SUCCESS;
                 //#else

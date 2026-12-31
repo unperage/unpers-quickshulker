@@ -66,6 +66,8 @@ public final class UnperGGCommand {
 
         options.unperGG = true;
         QuickShulkerMod.config.save();
+        // 立刻把新的 unperGG 状态同步给服务端，无需重连即可使用彩蛋额外容器
+        if (client.player != null) QuickShulkerModClient.sendSwitches();
 
         LocalPlayer player = client.player;
         if (player != null) {
