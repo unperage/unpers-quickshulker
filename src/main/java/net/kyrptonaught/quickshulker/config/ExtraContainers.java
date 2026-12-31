@@ -77,7 +77,11 @@ public final class ExtraContainers {
      * does anything when the egg has already fired.
      */
     public static void registerProviders(ConfigOptions options) {
-        if (!options.unperGG) return;
+        // 这里故意不检查 options.unperGG：/uqs UnperGG 是客户端命令，只写客户端的配置；专用服务端自己的配置里
+        // unperGG 永远是 false（而且选项菜单里也没有彩蛋开关）。按它门控会让服务端根本不认识这六个容器，
+        // 客户端发出的打开请求被服务端静默丢弃 —— 表现就是“无法打开”。
+        // 彩蛋只负责客户端是否显示 物品 → 额外 的菜单行（见 ModConfigMenu）；
+        // 某玩家能否使用由 per-player 开关同步（ClientSwitches）与 creativeOnly 限制决定，服务端只按这两者放行。
         register(() -> options.quickChest, Blocks.CHEST, CHEST_TYPE, "block.minecraft.chest",
                 SoundEvents.CHEST_OPEN, SoundEvents.CHEST_CLOSE, Kind.CHEST);
         register(() -> options.quickTrappedChest, Blocks.TRAPPED_CHEST, TRAPPED_CHEST_TYPE, "block.minecraft.trapped_chest",
