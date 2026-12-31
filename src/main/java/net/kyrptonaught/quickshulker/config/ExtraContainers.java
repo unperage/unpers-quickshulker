@@ -251,13 +251,15 @@ public final class ExtraContainers {
     //$$ }
     //$$
     //$$ private static void registerObject(BooleanSupplier enabled, Item item, Block block, ExtraObjectInventory.Kind kind) {
-    //$$     new QuickOpenableRegistry.Builder()
+    //$$     // 唱片机已改为生存可用；第三批其余对象仍仅创造模式可用
+    //$$     boolean survival = kind == ExtraObjectInventory.Kind.JUKEBOX;
+    //$$     QuickOpenableRegistry.Builder builder = new QuickOpenableRegistry.Builder()
     //$$             .setItemInstance(item)
     //$$             .canOpen(enabled)
-    //$$             .creativeOnly()
-    //$$             .supportsBundleing(false)
-    //$$             .setOpenAction((player, stack) -> {
-    //$$                 if (!(player instanceof ServerPlayer sp) || !sp.isCreative()) return;
+    //$$             .supportsBundleing(false);
+    //$$     if (!survival) builder.creativeOnly();
+    //$$     builder.setOpenAction((player, stack) -> {
+    //$$                 if (!(player instanceof ServerPlayer sp) || (!survival && !sp.isCreative())) return;
     //$$                 sp.openMenu(new SimpleMenuProvider((syncId, inv, p) -> {
     //$$                     RegistryAccess reg = p.level().registryAccess();
     //$$                     Object target = createObjectTarget(item, block, kind, p);
@@ -306,13 +308,15 @@ public final class ExtraContainers {
     //$$
     //$$ /** 按对象种类选虚拟网格布局并把菜单槽位映射到真实对象；打开后用原版 GENERIC_9x3 作菜单载体 + 自定义界面包。 */
     //$$ private static void registerObject(BooleanSupplier enabled, Item item, Block block, ExtraObjectInventory.Kind kind) {
-    //$$     new QuickOpenableRegistry.Builder()
+    //$$     // 唱片机已改为生存可用；第三批其余对象仍仅创造模式可用
+    //$$     boolean survival = kind == ExtraObjectInventory.Kind.JUKEBOX;
+    //$$     QuickOpenableRegistry.Builder builder = new QuickOpenableRegistry.Builder()
     //$$             .setItemInstance(item)
     //$$             .canOpen(enabled)
-    //$$             .creativeOnly()
-    //$$             .supportsBundleing(false)
-    //$$             .setOpenAction((player, stack) -> {
-    //$$                 if (!(player instanceof ServerPlayer sp) || !sp.isCreative()) return;
+    //$$             .supportsBundleing(false);
+    //$$     if (!survival) builder.creativeOnly();
+    //$$     builder.setOpenAction((player, stack) -> {
+    //$$                 if (!(player instanceof ServerPlayer sp) || (!survival && !sp.isCreative())) return;
     //$$                 ExtraGridLayout layout = ExtraGridLayout.forKind(kind);
     //$$                 // 先预告自定义界面，再 openMenu：客户端在 OpenScreen 处理开头直接接管，初始槽位/数据包落在正确菜单上
     //$$                 OpenCustomScreenPacket.send(sp, OpenCustomScreenPacket.KIND_EXTRA_GRID, layout.ordinal());
@@ -331,10 +335,9 @@ public final class ExtraContainers {
     //$$     new QuickOpenableRegistry.Builder()
     //$$             .setItemInstance(Items.COMPOSTER)
     //$$             .canOpen(() -> options.quickComposter)
-    //$$             .creativeOnly()
     //$$             .supportsBundleing(false)
     //$$             .setOpenAction((player, stack) -> {
-    //$$                 if (!(player instanceof ServerPlayer sp) || !sp.isCreative()) return;
+    //$$                 if (!(player instanceof ServerPlayer sp)) return;
     //$$                 OpenCustomScreenPacket.send(sp, OpenCustomScreenPacket.KIND_COMPOSTER, 0);
     //$$                 sp.openMenu(new SimpleMenuProvider((syncId, inv, p) -> {
     //$$                     ServerLevel level = sp.level();
@@ -350,10 +353,9 @@ public final class ExtraContainers {
     //$$     new QuickOpenableRegistry.Builder()
     //$$             .setItemInstance(Items.CAULDRON)
     //$$             .canOpen(() -> options.quickCauldron)
-    //$$             .creativeOnly()
     //$$             .supportsBundleing(false)
     //$$             .setOpenAction((player, stack) -> {
-    //$$                 if (!(player instanceof ServerPlayer sp) || !sp.isCreative()) return;
+    //$$                 if (!(player instanceof ServerPlayer sp)) return;
     //$$                 OpenCustomScreenPacket.send(sp, OpenCustomScreenPacket.KIND_CAULDRON, 0);
     //$$                 sp.openMenu(new SimpleMenuProvider((syncId, inv, p) -> {
     //$$                     CauldronInventory cauldron = new CauldronInventory(stack, () -> syncBack(sp));
@@ -423,7 +425,7 @@ public final class ExtraContainers {
         //$$ group.addConfigItem(ModConfigMenu.live(new BooleanItem(Component.translatable("key.quickshulker.config.quickShelf"), options.quickShelf, true), value -> options.quickShelf = value).setToolTip(tip));
         //$$ group.addConfigItem(ModConfigMenu.live(new BooleanItem(Component.translatable("key.quickshulker.config.quickLectern"), options.quickLectern, true), value -> options.quickLectern = value).setToolTip(tip));
         //$$ group.addConfigItem(ModConfigMenu.live(new BooleanItem(Component.translatable("key.quickshulker.config.quickChiseledBookshelf"), options.quickChiseledBookshelf, true), value -> options.quickChiseledBookshelf = value).setToolTip(tip));
-        //$$ group.addConfigItem(ModConfigMenu.live(new BooleanItem(Component.translatable("key.quickshulker.config.quickJukebox"), options.quickJukebox, true), value -> options.quickJukebox = value).setToolTip(tip));
+        //$$ group.addConfigItem(ModConfigMenu.live(new BooleanItem(Component.translatable("key.quickshulker.config.quickJukebox"), options.quickJukebox, true), value -> options.quickJukebox = value));
         //$$ group.addConfigItem(ModConfigMenu.live(new BooleanItem(Component.translatable("key.quickshulker.config.quickDecoratedPot"), options.quickDecoratedPot, true), value -> options.quickDecoratedPot = value).setToolTip(tip));
         //$$ group.addConfigItem(ModConfigMenu.live(new BooleanItem(Component.translatable("key.quickshulker.config.quickArmorStand"), options.quickArmorStand, true), value -> options.quickArmorStand = value).setToolTip(tip));
         //$$ group.addConfigItem(ModConfigMenu.live(new BooleanItem(Component.translatable("key.quickshulker.config.quickFurnaceMinecart"), options.quickFurnaceMinecart, true), value -> options.quickFurnaceMinecart = value).setToolTip(tip));
@@ -432,8 +434,8 @@ public final class ExtraContainers {
         //#endif
         //#if MC >= 26.3
         //$$ // 第四批：堆肥桶、炼药锅
-        //$$ group.addConfigItem(ModConfigMenu.live(new BooleanItem(Component.translatable("key.quickshulker.config.quickComposter"), options.quickComposter, true), value -> options.quickComposter = value).setToolTip(tip));
-        //$$ group.addConfigItem(ModConfigMenu.live(new BooleanItem(Component.translatable("key.quickshulker.config.quickCauldron"), options.quickCauldron, true), value -> options.quickCauldron = value).setToolTip(tip));
+        //$$ group.addConfigItem(ModConfigMenu.live(new BooleanItem(Component.translatable("key.quickshulker.config.quickComposter"), options.quickComposter, true), value -> options.quickComposter = value));
+        //$$ group.addConfigItem(ModConfigMenu.live(new BooleanItem(Component.translatable("key.quickshulker.config.quickCauldron"), options.quickCauldron, true), value -> options.quickCauldron = value));
         //#endif
     }
 }
