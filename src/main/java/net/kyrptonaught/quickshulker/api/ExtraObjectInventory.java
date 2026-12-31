@@ -32,11 +32,11 @@
 //$$     public enum Kind {SHELF, CHISELED, LECTERN, JUKEBOX, POT, ARMOR_STAND, FURNACE_MINECART}
 //$$     public static final EquipmentSlot[] STAND_SLOTS = {EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET, EquipmentSlot.OFFHAND, EquipmentSlot.MAINHAND};
 //$$     private final ItemStack stack; private final Object target; private final Kind kind; private final int realSize;
-//$$     private final RegistryAccess registries; private final Runnable afterSave; private boolean loading = true; private boolean consuming = false; public double pushX = 0.0D; public double pushZ = 0.0D;
+//$$     private final RegistryAccess registries; private final Runnable afterSave; private final net.minecraft.server.level.ServerPlayer opener; private boolean loading = true; private boolean consuming = false; public double pushX = 0.0D; public double pushZ = 0.0D;
 //$$
-//$$     public ExtraObjectInventory(int menuSize, ItemStack stack, Object target, Kind kind, RegistryAccess registries, Runnable afterSave) {
+//$$     public ExtraObjectInventory(int menuSize, ItemStack stack, Object target, Kind kind, RegistryAccess registries, Runnable afterSave, net.minecraft.server.level.ServerPlayer opener) {
 //$$         super(menuSize);
-//$$         this.stack = stack; this.target = target; this.kind = kind; this.registries = registries; this.afterSave = afterSave;
+//$$         this.stack = stack; this.target = target; this.kind = kind; this.registries = registries; this.afterSave = afterSave; this.opener = opener;
 //$$         this.realSize = switch (kind) {
 //$$             case SHELF -> ((ShelfBlockEntity) target).getItems().size();
 //$$             case CHISELED -> ((ChiseledBookShelfBlockEntity) target).getItems().size();
@@ -71,7 +71,7 @@
 //$$         case SHELF -> ((ShelfBlockEntity) target).getItems().set(i, s.copy());
 //$$         case CHISELED -> ((ChiseledBookShelfBlockEntity) target).setItem(i, s.copy());
 //$$         case LECTERN -> ((LecternBlockEntity) target).setBook(s.copy());
-//$$         case JUKEBOX -> ((JukeboxBlockEntity) target).setTheItem(s.copy());
+//$$         case JUKEBOX -> { try { java.lang.reflect.Field itemField = JukeboxBlockEntity.class.getDeclaredField("item"); itemField.setAccessible(true); itemField.set(target, s.copy()); } catch (Throwable t) { throw new RuntimeException(t); } }
 //$$         case POT -> ((DecoratedPotBlockEntity) target).setTheItem(s.copy());
 //$$         case ARMOR_STAND -> ((ArmorStand) target).setItemSlot(STAND_SLOTS[i], s.copy());
 //$$         case FURNACE_MINECART -> { if (!s.isEmpty()) ((net.minecraft.world.entity.vehicle.minecart.MinecartFurnace) target).addFuel(((net.minecraft.world.entity.Entity) target).position(), s.copyWithCount(1)); }
@@ -119,6 +119,7 @@
 //$$             NonNullList<ItemStack> preview = NonNullList.withSize(realSize, ItemStack.EMPTY);
 //$$             for (int i = 0; i < realSize; i++) preview.set(i, getItem(i).copy());
 //$$             stack.set(DataComponents.CONTAINER, ItemContainerContents.fromItems(preview));
+//$$             if (kind == Kind.JUKEBOX && opener != null) net.kyrptonaught.quickshulker.util.ItemJukeboxPlayer.update(opener, stack);
 //$$         } catch (Throwable t) { QuickShulkerMod.LOGGER.error("[QS-EXTRA] save failed for " + stack.getItem(), t); }
 //$$         if (afterSave != null) afterSave.run();
 //$$     }

@@ -88,6 +88,7 @@ public final class ExtraContainers {
         //$$ registerThirdBatch(options);
         //$$ // 第三批自建菜单类型必须在 mod 初始化阶段就注册进 BuiltInRegistries.MENU（不能等到第一次打开界面，否则注册表同步/冻结时还没有它们）
         //$$ net.kyrptonaught.quickshulker.menu.ExtraGridTypes.init();
+        //$$ registerCrafter(options);
         //#endif
     }
 
@@ -191,6 +192,24 @@ public final class ExtraContainers {
 //$$     registerObject(() -> options.quickFurnaceMinecart, net.minecraft.world.item.Items.FURNACE_MINECART, null, net.kyrptonaught.quickshulker.api.ExtraObjectInventory.Kind.FURNACE_MINECART);
     //$$ }
     //$$
+    //$$ /** 第四批：合成器（Crafter）—— 原版 CrafterMenu / CrafterScreen，界面、3×3 合成网格、结果预览与禁用槽位全部沿用原版；物品组件持久化见 ItemCrafterBlockEntity。 */
+    //$$ private static void registerCrafter(ConfigOptions options) {
+    //$$     new QuickOpenableRegistry.Builder()
+    //$$             .setItemInstance(net.minecraft.world.item.Items.CRAFTER)
+    //$$             .canOpen(() -> options.quickCrafter)
+    //$$             .creativeOnly()
+    //$$             .supportsBundleing(false)
+    //$$             .setOpenAction((player, stack) -> {
+    //$$                 if (!(player instanceof ServerPlayer sp) || !sp.isCreative()) return;
+    //$$                 sp.openMenu(new SimpleMenuProvider((syncId, inv, p) -> {
+    //$$                     RegistryAccess reg = p.level().registryAccess();
+    //$$                     net.kyrptonaught.quickshulker.api.ItemCrafterBlockEntity crafter = new net.kyrptonaught.quickshulker.api.ItemCrafterBlockEntity(stack, reg, () -> syncBack(sp));
+    //$$                     return crafter.createMenu(syncId, inv);
+    //$$                 }, stack.getHoverName()));
+    //$$             })
+    //$$             .register();
+    //$$ }
+    //$$
     //$$ /** 按对象种类选虚拟网格布局：讲台/唱片机/饰纹陶罐 = SINGLE，展示架 = SHELF(3 格)，雕纹书架 = BOOKS(6 格)，盔甲架 = ARMOR(6 格)；不再是 HopperMenu / ChestMenu(GENERIC_9x1)。 */
     //$$ @SuppressWarnings({"rawtypes", "unchecked"})
     //$$ private static void registerObject(BooleanSupplier enabled, Item item, Block block, net.kyrptonaught.quickshulker.api.ExtraObjectInventory.Kind kind) {
@@ -217,7 +236,7 @@ public final class ExtraContainers {
     //$$                     }
     //$$                     net.kyrptonaught.quickshulker.menu.ExtraGridLayout layout = net.kyrptonaught.quickshulker.menu.ExtraGridLayout.forKind(kind);
     //$$                     // 菜单容量与布局的真实槽位数一致：ExtraObjectInventory 装载前 layout.slotCount() 格（展示架实测 3、雕纹书架 6、单格对象 1、盔甲架 6），写回也只遍历这些真实槽位
-    //$$                     net.kyrptonaught.quickshulker.api.ExtraObjectInventory owned = new net.kyrptonaught.quickshulker.api.ExtraObjectInventory(layout.slotCount(), stack, target, kind, reg, () -> syncBack(sp));
+    //$$                     net.kyrptonaught.quickshulker.api.ExtraObjectInventory owned = new net.kyrptonaught.quickshulker.api.ExtraObjectInventory(layout.slotCount(), stack, target, kind, reg, () -> syncBack(sp), sp);
 //$$                     Container container = owned;
     //$$                     return new net.kyrptonaught.quickshulker.menu.ExtraGridMenu(net.kyrptonaught.quickshulker.menu.ExtraGridTypes.typeFor(layout), syncId, inv, container, layout);
     //$$                 }, stack.getHoverName()));
@@ -273,6 +292,8 @@ public final class ExtraContainers {
         //$$ group.addConfigItem(ModConfigMenu.live(new BooleanItem(Component.translatable("key.quickshulker.config.quickDecoratedPot"), options.quickDecoratedPot, true), value -> options.quickDecoratedPot = value).setToolTip(tip));
         //$$ group.addConfigItem(ModConfigMenu.live(new BooleanItem(Component.translatable("key.quickshulker.config.quickArmorStand"), options.quickArmorStand, true), value -> options.quickArmorStand = value).setToolTip(tip));
 //$$ group.addConfigItem(ModConfigMenu.live(new BooleanItem(Component.translatable("key.quickshulker.config.quickFurnaceMinecart"), options.quickFurnaceMinecart, true), value -> options.quickFurnaceMinecart = value).setToolTip(tip));
+        //$$ // 第四批：合成器
+        //$$ group.addConfigItem(ModConfigMenu.live(new BooleanItem(Component.translatable("key.quickshulker.config.quickCrafter"), options.quickCrafter, true), value -> options.quickCrafter = value).setToolTip(tip));
         //#endif
     }
 }

@@ -113,5 +113,6 @@
   "key.quickshulker.config.quickJukebox": "Музыкальный автомат",
   "key.quickshulker.config.quickDecoratedPot": "Украшенный горшок",
   "key.quickshulker.config.quickArmorStand": "Стойка для брони",
-  "key.quickshulker.config.quickFurnaceMinecart": "Вагонетка с печью"
+  "key.quickshulker.config.quickFurnaceMinecart": "Вагонетка с печью",
+  "key.quickshulker.config.quickCrafter": "Сборщик"
 }

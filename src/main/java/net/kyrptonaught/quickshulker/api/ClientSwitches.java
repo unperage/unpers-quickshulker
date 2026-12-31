@@ -55,6 +55,8 @@ public final class ClientSwitches {
     public static final int DECORATED_POT = 23;
     public static final int ARMOR_STAND = 24;
     public static final int FURNACE_MINECART = 25;
+    // 额外容器（第四批）
+    public static final int CRAFTER = 26;
 
     private static final Map<ServerPlayer, boolean[]> SWITCHES = new WeakHashMap<>();
 
@@ -125,6 +127,7 @@ public final class ClientSwitches {
             case "minecraft:decorated_pot" -> DECORATED_POT;
             case "minecraft:armor_stand" -> ARMOR_STAND;
             case "minecraft:furnace_minecart" -> FURNACE_MINECART;
+            case "minecraft:crafter" -> CRAFTER;
             default -> -1;
         };
     }
