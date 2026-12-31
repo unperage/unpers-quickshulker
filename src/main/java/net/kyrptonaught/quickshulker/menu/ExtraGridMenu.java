@@ -67,7 +67,8 @@
 //$$                 if (!used[row][col]) addSlot(new BarrierSlot(GRID_X + col * SLOT_SIZE, GRID_Y + row * SLOT_SIZE));
 //$$             }
 //$$         }
-//$$         // 原版玩家背包：3 行 × 9 列//$$         for (int row = 0; row < PLAYER_INV_ROWS; row++) {
+//$$         // 原版玩家背包：3 行 × 9 列
+//$$         for (int row = 0; row < PLAYER_INV_ROWS; row++) {
 //$$             for (int col = 0; col < COLUMNS; col++) {
 //$$                 addSlot(new Slot(playerInventory, col + row * COLUMNS + COLUMNS, GRID_X + col * SLOT_SIZE, PLAYER_INV_Y + row * SLOT_SIZE));
 //$$             }
