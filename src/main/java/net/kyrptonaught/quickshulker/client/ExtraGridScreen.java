@@ -52,6 +52,19 @@
 //$$         int y = this.topPos;
 //$$         graphics.blit(RenderPipelines.GUI_TEXTURED, BACKGROUND, x, y, 0.0F, 0.0F, ExtraGridMenu.IMAGE_WIDTH, TOP_HEIGHT, TEXTURE_SIZE, TEXTURE_SIZE);
 //$$         graphics.blit(RenderPipelines.GUI_TEXTURED, BACKGROUND, x, y + TOP_HEIGHT, 0.0F, (float) BOTTOM_V, ExtraGridMenu.IMAGE_WIDTH, BOTTOM_HEIGHT, TEXTURE_SIZE, TEXTURE_SIZE);
-//$$     }
-//$$ }
+//$$         // 箱子贴图自带的 27 个槽位凹槽要抹掉未使用的位置：把没有注册 Slot 的虚拟格用面板底色盖平，只留真实槽位的凹槽。
+//$$         for (int row = 0; row < ExtraGridMenu.GRID_ROWS; row++) {
+//$$             for (int col = 0; col < 9; col++) {
+//$$                 int sx = 8 + col * ExtraGridMenu.SLOT_SIZE;
+//$$                 int sy = 18 + row * ExtraGridMenu.SLOT_SIZE;
+//$$                 boolean used = false;
+//$$                 for (net.minecraft.world.inventory.Slot slot : this.menu.slots) {
+//$$                     if (slot.x == sx && slot.y == sy) { used = true; break; }
+//$$                 }
+//$$                 if (!used) {
+//$$                     graphics.fill(x + sx - 1, y + sy - 1, x + sx + 17, y + sy + 17, 0xFFC6C6C6);
+//$$                 }
+//$$             }
+//$$         }
+//$$     }//$$ }
 //#endif
