@@ -21,6 +21,23 @@ import net.minecraft.server.level.ServerPlayer;
 public class EventListeners {
 
     public static void registerEventListeners() {
+        // 动力矿车：放置进世界的那一刻取放置玩家（最近的玩家）朝向作为推力方向；物品 entity_data 只带 Fuel，不带方向
+        net.fabricmc.fabric.api.entity.event.v1.ServerEntityEvents.ENTITY_LOAD.register((entity, world) -> {
+            if (entity instanceof net.minecraft.world.entity.vehicle.minecart.MinecartFurnace furnace) {
+                net.kyrptonaught.quickshulker.mixin.minecraft.MinecartFurnaceAccessor acc = (net.kyrptonaught.quickshulker.mixin.minecraft.MinecartFurnaceAccessor) (Object) furnace;
+                if (acc.QS$getFuel() > 0) {
+                    net.minecraft.world.phys.Vec3 push = acc.QS$getPush();
+                    if (push == null || push.lengthSqr() < 1.0E-6D) {
+                        net.minecraft.world.entity.player.Player placer = world.getNearestPlayer(furnace, 16.0D);
+                        if (placer != null) {
+                            net.minecraft.world.phys.Vec3 look = placer.getLookAngle();
+                            double hl = Math.sqrt(look.x * look.x + look.z * look.z);
+                            if (hl > 1.0E-4D) acc.QS$setPush(new net.minecraft.world.phys.Vec3(look.x / hl, 0.0D, look.z / hl));
+                        }
+                    }
+                }
+            }
+        });
 
         // Log in
         ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> EnderChestSyncHandler.syncEnderChestContent(handler.player));

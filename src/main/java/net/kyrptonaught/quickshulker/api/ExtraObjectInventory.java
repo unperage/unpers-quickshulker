@@ -99,7 +99,7 @@
 //$$                 TagValueOutput out = TagValueOutput.createWithContext(ProblemReporter.DISCARDING, registries);
 //$$                 ve.saveWithoutId(out);
 //$$                 CompoundTag full = out.buildResult(), clean = new CompoundTag();
-//$$                 Tag fuelTag = full.get("Fuel"); if (fuelTag != null) { clean.put("Fuel", fuelTag.copy()); clean.putDouble("PushX", pushX); clean.putDouble("PushZ", pushZ); }
+//$$                 Tag fuelTag = full.get("Fuel"); if (fuelTag != null) clean.put("Fuel", fuelTag.copy());
 //$$                 stack.set(DataComponents.ENTITY_DATA, TypedEntityData.of(ve.getType(), clean));
 //$$             } else if (kind == Kind.ARMOR_STAND) {
 //$$                 ArmorStand stand = (ArmorStand) target;
