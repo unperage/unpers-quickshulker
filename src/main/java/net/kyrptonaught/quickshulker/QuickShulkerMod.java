@@ -87,15 +87,6 @@ public class QuickShulkerMod implements ModInitializer, RegisterQuickShulker {
             // right button, so right-click opening follows the binding; any other binding is polled on the client tick.
             boolean shortcut2IsRightClick = "key.mouse.right".equals(QuickShulkerMod.getConfig().keybinding2)
                     || "key.mouse.right".equals(QuickShulkerMod.getConfig().keybinding);
-            {
-                // TEMPORARY 诊断：右键经过 UseItemCallback 时打印判定输入
-                QuickShulkerData dbgData = QuickOpenableRegistry.getQuickieRaw(stack.getItem());
-                if (dbgData != null && dbgData.placementFirst) {
-                    QuickShulkerMod.LOGGER.info("[QS-PLACE] UseItemCallback side={} item={} openable={} inHand={} shortcut2Right={} creative={} carrying={}",
-                            world.isClientSide() ? "client" : "server", net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(stack.getItem()),
-                            openable, inHand, shortcut2IsRightClick, player.isCreative(), QuickShulkerMod.getConfig().keybinding + "/" + QuickShulkerMod.getConfig().keybinding2);
-                }
-            }
             if (shortcut2IsRightClick && openable && inHand) {
                 // 放置优先：运输船/矿车这类实体容器，准星对着可放置目标（方块/水面、铁轨）时交给原版执行放置，
                 // 不打开界面也不播音效。客户端与服务端各自按同一几何判定，服务端收到 use 包时同样放行。

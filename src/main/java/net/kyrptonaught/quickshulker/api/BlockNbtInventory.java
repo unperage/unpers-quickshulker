@@ -82,10 +82,15 @@ public class BlockNbtInventory extends SimpleContainer {
                 target.setItem(i, getItem(i).copy());
             }
             // 写回物品组件：放置时原版会把这串 NBT 加载进对应方块实体。
+            net.minecraft.nbt.CompoundTag blockTag = blockEntity.saveWithFullMetadata(registries);
+            // 去掉方块实体的坐标元数据，只保留内容与 id（旧版 CustomData 需要保留 id；新版 TypedEntityData.of 会带上类型）
+            blockTag.remove("x");
+            blockTag.remove("y");
+            blockTag.remove("z");
             //#if MC >= 1.21.10
-            stack.set(DataComponents.BLOCK_ENTITY_DATA, TypedEntityData.of(type, blockEntity.saveWithFullMetadata(registries)));
+            stack.set(DataComponents.BLOCK_ENTITY_DATA, TypedEntityData.of(type, blockTag));
             //#else
-            //$$ stack.set(DataComponents.BLOCK_ENTITY_DATA, CustomData.of(blockEntity.saveWithFullMetadata(registries)));
+            //$$ stack.set(DataComponents.BLOCK_ENTITY_DATA, CustomData.of(blockTag));
             //#endif
             // 悬停提示用的容器内容预览（原版读 minecraft:container 组件）
             NonNullList<ItemStack> preview = NonNullList.withSize(getContainerSize(), ItemStack.EMPTY);

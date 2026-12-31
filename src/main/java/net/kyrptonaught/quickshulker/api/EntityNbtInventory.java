@@ -75,11 +75,21 @@ public class EntityNbtInventory extends SimpleContainer {
             //#if MC >= 1.21.10
             TagValueOutput output = TagValueOutput.createWithContext(ProblemReporter.DISCARDING, registries);
             entity.saveWithoutId(output);
-            stack.set(DataComponents.ENTITY_DATA, TypedEntityData.of(entity.getType(), output.buildResult()));
+            net.minecraft.nbt.CompoundTag full = output.buildResult();
             //#else
-            //$$ net.minecraft.nbt.CompoundTag tag = new net.minecraft.nbt.CompoundTag();
-            //$$ entity.saveWithoutId(tag);
-            //$$ stack.set(DataComponents.ENTITY_DATA, CustomData.of(tag));
+            //$$ net.minecraft.nbt.CompoundTag full = new net.minecraft.nbt.CompoundTag();
+            //$$ entity.saveWithoutId(full);
+            //#endif
+            // 只保留容器内容 Items：saveWithoutId 还会写出 Pos / Motion / Rotation / UUID 等运行时字段。这些字段若进了物品的
+            // entity_data，原版放置时先 setInitialPos 把新矿车/船摆到目标位置、再应用物品组件，这些字段会把实体挪回保存时的
+            // 坐标(0,0,0)并覆盖 UUID —— 结果 noCollision/生成失败，表现为对着地面或铁轨右键“无反应”。
+            net.minecraft.nbt.CompoundTag clean = new net.minecraft.nbt.CompoundTag();
+            net.minecraft.nbt.Tag items = full.get("Items");
+            if (items != null) clean.put("Items", items.copy());
+            //#if MC >= 1.21.10
+            stack.set(DataComponents.ENTITY_DATA, TypedEntityData.of(entity.getType(), clean));
+            //#else
+            //$$ stack.set(DataComponents.ENTITY_DATA, CustomData.of(clean));
             //#endif
             // 悬停提示用的容器内容预览（原版读 minecraft:container 组件）
             NonNullList<ItemStack> preview = NonNullList.withSize(getContainerSize(), ItemStack.EMPTY);

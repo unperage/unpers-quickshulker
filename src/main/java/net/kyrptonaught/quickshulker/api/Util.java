@@ -239,11 +239,6 @@ public class Util {
         boolean rail = hitBlock && player.level().getBlockState(hit.getBlockPos()).getBlock() instanceof net.minecraft.world.level.block.BaseRailBlock;
         // 运输船：对着方块或水面即交给原版
         boolean result = hitBlock && (!minecart || rail);
-        // TEMPORARY 诊断：确认右键时双端各自看到了什么（定位“船/矿车放不出来”）
-        net.kyrptonaught.quickshulker.QuickShulkerMod.LOGGER.info("[QS-PLACE] side={} item={} reach={} rot=({},{}) eye={} to={} hit={} minecart={} rail={} -> {}",
-                player.level().isClientSide() ? "client" : "server", id, player.blockInteractionRange(),
-                player.getXRot(), player.getYRot(), from, to,
-                hit == null ? "null" : (hit.getType() + "@" + hit.getBlockPos()), minecart, rail, result);
         return result;
     }
 
