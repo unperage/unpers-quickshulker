@@ -84,17 +84,26 @@ public final class UqsClientCommand {
             }
         }
         if (id == null) {
-            player.displayClientMessage(Component.translatable("key.quickshulker.command.client.unknownPlayer", name).withStyle(ChatFormatting.RED), false);
+            tell(player, Component.translatable("key.quickshulker.command.client.unknownPlayer", name).withStyle(ChatFormatting.RED));
             return;
         }
         ClientSoundPrefs.setAccepted(id, accept);
-        player.displayClientMessage(Component.translatable(accept
+        tell(player, Component.translatable(accept
                 ? "key.quickshulker.command.client.useSound.accept"
-                : "key.quickshulker.command.client.useSound.deny", realName), false);
+                : "key.quickshulker.command.client.useSound.deny", realName));
     }
 
     private static void error(LocalPlayer player, String key) {
-        player.displayClientMessage(Component.translatable(key).withStyle(ChatFormatting.RED), false);
+        tell(player, Component.translatable(key).withStyle(ChatFormatting.RED));
+    }
+
+    /** 26.1+ 移除了 LocalPlayer.displayClientMessage，统一走 sendSystemMessage；旧版本保持原方法。 */
+    private static void tell(LocalPlayer player, Component message) {
+        //#if MC >= 26.1
+        //$$ player.sendSystemMessage(message);
+        //#else
+        player.displayClientMessage(message, false);
+        //#endif
     }
 
     /**
