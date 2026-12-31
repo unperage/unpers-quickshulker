@@ -40,13 +40,16 @@
 //$$         final Identifier soundId;
 //$$         final int entityId;
 //$$         final long endTick;
+//$$         /** 触发播放的唱片机物品堆；它不在玩家背包里了就停止播放。 */
+//$$         final ItemStack sourceStack;
 //$$
-//$$         Session(ServerPlayer player, ServerLevel level, Identifier soundId, int entityId, long endTick) {
+//$$         Session(ServerPlayer player, ServerLevel level, Identifier soundId, int entityId, long endTick, ItemStack sourceStack) {
 //$$             this.player = player;
 //$$             this.level = level;
 //$$             this.soundId = soundId;
 //$$             this.entityId = entityId;
 //$$             this.endTick = endTick;
+//$$             this.sourceStack = sourceStack;
 //$$         }
 //$$     }
 //$$
@@ -78,7 +81,7 @@
 //$$         stopFor(player, true);
 //$$         ServerLevel level = player.level();
 //$$         long endTick = level.getGameTime() + holder.value().lengthInTicks() + SONG_END_PADDING_TICKS;
-//$$         Session session = new Session(player, level, soundId, player.getId(), endTick);
+//$$         Session session = new Session(player, level, soundId, player.getId(), endTick, jukeboxStack);
 //$$         ACTIVE.put(player.getUUID(), session);
 //$$         for (ServerPlayer listener : level.players()) {
 //$$             ItemJukeboxPacket.sendStart(listener, session.entityId, soundId);
@@ -97,7 +100,7 @@
 //$$         }
 //$$     }
 //$$
-//$$     /** 每个服务端 tick：到时长 / 播放者离线、被移除或换维度 → 结束会话并通知停止。 */
+//$$     /** 每个服务端 tick：到时长 / 播放者离线、被移除、换维度、或唱片机物品已不在背包 → 结束会话并通知停止。 */
 //$$     public static void tick(MinecraftServer server) {
 //$$         if (ACTIVE.isEmpty()) return;
 //$$         Iterator<Map.Entry<UUID, Session>> iterator = ACTIVE.entrySet().iterator();
@@ -106,11 +109,22 @@
 //$$             boolean ended = session.player.hasDisconnected()
 //$$                     || session.player.isRemoved()
 //$$                     || session.player.level() != session.level
-//$$                     || session.level.getGameTime() >= session.endTick;
+//$$                     || session.level.getGameTime() >= session.endTick
+//$$                     || !stillInInventory(session.player, session.sourceStack);
 //$$             if (!ended) continue;
 //$$             iterator.remove();
 //$$             notifyStop(session);
 //$$         }
+//$$     }
+//$$
+//$$     /** 唱片机物品堆还在播放者的背包里（同一个堆叠对象，未被放置/丢弃/移走）才继续播放。 */
+//$$     private static boolean stillInInventory(ServerPlayer player, ItemStack source) {
+//$$         if (source == null || source.isEmpty()) return false;
+//$$         var inventory = player.getInventory();
+//$$         for (int i = 0; i < inventory.getContainerSize(); i++) {
+//$$             if (inventory.getItem(i) == source) return true;
+//$$         }
+//$$         return false;
 //$$     }
 //$$
 //$$     public static void onDisconnect(ServerPlayer player) {

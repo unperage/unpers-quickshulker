@@ -167,10 +167,6 @@ public class QuickShulkerModClient implements ClientModInitializer {
             if (client.options != null) KeyBindingRegister.reapplyConfiguredKeys();
             // Drives the "reopen the anvil after the server swapped it" delay.
             AnvilDamageClient.tick(client);
-            //#if MC >= 26.3
-            //$$ // 自定义界面包早于原版 OpenScreen 处理完时的重试
-            //$$ CustomScreenOpener.tick(client);
-            //#endif
         });
 
         PayloadTypeRegistry.playC2S().register(OpenInventoryPacket.OPEN_INV_ID, OpenInventoryPacket.CODEC);

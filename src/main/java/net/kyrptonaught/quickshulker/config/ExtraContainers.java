@@ -314,13 +314,14 @@ public final class ExtraContainers {
     //$$             .setOpenAction((player, stack) -> {
     //$$                 if (!(player instanceof ServerPlayer sp) || !sp.isCreative()) return;
     //$$                 ExtraGridLayout layout = ExtraGridLayout.forKind(kind);
+    //$$                 // 先预告自定义界面，再 openMenu：客户端在 OpenScreen 处理开头直接接管，初始槽位/数据包落在正确菜单上
+    //$$                 OpenCustomScreenPacket.send(sp, OpenCustomScreenPacket.KIND_EXTRA_GRID, layout.ordinal());
     //$$                 sp.openMenu(new SimpleMenuProvider((syncId, inv, p) -> {
     //$$                     RegistryAccess reg = p.level().registryAccess();
     //$$                     Object target = createObjectTarget(item, block, kind, p);
     //$$                     ExtraObjectInventory owned = new ExtraObjectInventory(layout.slotCount(), stack, target, kind, reg, () -> syncBack(sp), sp);
     //$$                     return new ExtraGridMenu(net.minecraft.world.inventory.MenuType.GENERIC_9x3, syncId, inv, owned, layout);
     //$$                 }, stack.getHoverName()));
-    //$$                 OpenCustomScreenPacket.sendStack(sp, sp.containerMenu.containerId, OpenCustomScreenPacket.KIND_EXTRA_GRID, layout.ordinal(), stack);
     //$$             })
     //$$             .register();
     //$$ }
@@ -334,12 +335,12 @@ public final class ExtraContainers {
     //$$             .supportsBundleing(false)
     //$$             .setOpenAction((player, stack) -> {
     //$$                 if (!(player instanceof ServerPlayer sp) || !sp.isCreative()) return;
+    //$$                 OpenCustomScreenPacket.send(sp, OpenCustomScreenPacket.KIND_COMPOSTER, 0);
     //$$                 sp.openMenu(new SimpleMenuProvider((syncId, inv, p) -> {
     //$$                     ServerLevel level = sp.level();
     //$$                     ComposterInventory composter = new ComposterInventory(stack, level, sp, () -> syncBack(sp));
     //$$                     return new ComposterMenu(syncId, inv, composter, composter);
     //$$                 }, stack.getHoverName()));
-    //$$                 OpenCustomScreenPacket.sendStack(sp, sp.containerMenu.containerId, OpenCustomScreenPacket.KIND_COMPOSTER, 0, stack);
     //$$             })
     //$$             .register();
     //$$ }
@@ -353,11 +354,11 @@ public final class ExtraContainers {
     //$$             .supportsBundleing(false)
     //$$             .setOpenAction((player, stack) -> {
     //$$                 if (!(player instanceof ServerPlayer sp) || !sp.isCreative()) return;
+    //$$                 OpenCustomScreenPacket.send(sp, OpenCustomScreenPacket.KIND_CAULDRON, 0);
     //$$                 sp.openMenu(new SimpleMenuProvider((syncId, inv, p) -> {
     //$$                     CauldronInventory cauldron = new CauldronInventory(stack, () -> syncBack(sp));
     //$$                     return new CauldronMenu(syncId, inv, cauldron, cauldron);
     //$$                 }, stack.getHoverName()));
-    //$$                 OpenCustomScreenPacket.sendStack(sp, sp.containerMenu.containerId, OpenCustomScreenPacket.KIND_CAULDRON, 0, stack);
     //$$             })
     //$$             .register();
     //$$ }

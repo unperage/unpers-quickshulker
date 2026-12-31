@@ -44,9 +44,9 @@
 //$$                     if (!ClientSwitches.isOurClient(sp) || !ServerPlayNetworking.canSend(sp, OpenCustomScreenPacket.TYPE)) return;
 //$$                     boolean customTitle = stack.getComponents().has(DataComponents.CUSTOM_NAME);
 //$$                     Component title = customTitle ? stack.getHoverName() : Component.translatable("item.minecraft.bundle");
+//$$                     OpenCustomScreenPacket.send(sp, OpenCustomScreenPacket.KIND_BUNDLE, 0);
 //$$                     sp.openMenu(new SimpleMenuProvider((syncId, inv, p) ->
 //$$                             new BundleItemMenu(syncId, inv, new BundleContainer(stack, BundleItemMenu.CONTAINER_SIZE)), title));
-//$$                     OpenCustomScreenPacket.sendStack(sp, sp.containerMenu.containerId, OpenCustomScreenPacket.KIND_BUNDLE, 0, stack);
 //$$                 })
 //$$                 .register();
 //$$     }

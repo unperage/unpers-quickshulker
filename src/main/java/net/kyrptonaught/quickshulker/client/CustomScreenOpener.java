@@ -15,6 +15,7 @@
 //$$ import net.minecraft.client.Minecraft;
 //$$ import net.minecraft.client.gui.screens.Screen;
 //$$ import net.minecraft.network.chat.Component;
+//$$ import net.minecraft.network.protocol.game.ClientboundOpenScreenPacket;
 //$$ import net.minecraft.world.SimpleContainer;
 //$$ import net.minecraft.world.entity.player.Inventory;
 //$$ import net.minecraft.world.inventory.AbstractContainerMenu;
@@ -22,47 +23,41 @@
 //$$ import net.minecraft.world.inventory.SimpleContainerData;
 //$$
 //$$ /**
-//$$  * 客户端：收到 {@link OpenCustomScreenPacket} 后，把原版 OpenScreen 用原版菜单类型临时建出来的菜单/界面
-//$$  * 换成真正的自定义菜单与界面（收纳袋 / 第三批虚拟网格 / 堆肥桶 / 炼药锅）。
-//$$  * 原版 OpenScreen 包先到、本包后到；万一自定义包先被主线程处理，会保留待处理状态并在客户端 tick 里重试。
+//$$  * 客户端：收到 {@link OpenCustomScreenPacket} 后记下“下一个 OpenScreen 要换成哪种自定义菜单”，
+//$$  * 由 {@code ClientPacketListenerMixin} 在 {@code handleOpenScreen} 开头调用 {@link #tryOpen} 直接创建
+//$$  * 自定义菜单/界面并取消原版处理。服务端随 OpenScreen 之后立即发送的初始槽位/数据包因此直接落在
+//$$  * 正确的自定义菜单上，不会再出现重开界面物品不显示（要点击一次才刷新）的问题。
 //$$  */
 //$$ @Environment(EnvType.CLIENT)
 //$$ public final class CustomScreenOpener {
-//$$     private static int pendingContainerId = Integer.MIN_VALUE;
-//$$     private static int pendingKind = -1;
-//$$     private static int pendingLayout;
-//$$     private static Component pendingTitle;
-//$$     private static long pendingSince;
+//$$     private static final long PENDING_TIMEOUT_MS = 2000L;
+//$$     private static volatile int pendingKind = -1;
+//$$     private static volatile int pendingLayout;
+//$$     private static volatile long pendingSince;
 //$$
 //$$     private CustomScreenOpener() {
 //$$     }
 //$$
-//$$     public static void request(int containerId, int kind, int layout, Component title) {
-//$$         pendingContainerId = containerId;
+//$$     public static void receive(int kind, int layout) {
 //$$         pendingKind = kind;
 //$$         pendingLayout = layout;
-//$$         pendingTitle = title;
 //$$         pendingSince = System.currentTimeMillis();
-//$$         apply(Minecraft.getInstance());
 //$$     }
 //$$
-//$$     public static void tick(Minecraft client) {
-//$$         if (pendingTitle == null) return;
-//$$         if (System.currentTimeMillis() - pendingSince > 1000L) {
+//$$     /** 由 ClientPacketListenerMixin 调用；返回 true 表示已经接管并取消原版 OpenScreen 处理。 */
+//$$     public static boolean tryOpen(ClientboundOpenScreenPacket packet, Minecraft client) {
+//$$         if (pendingKind < 0 || client.player == null) return false;
+//$$         if (System.currentTimeMillis() - pendingSince > PENDING_TIMEOUT_MS) {
 //$$             clear();
-//$$             return;
+//$$             return false;
 //$$         }
-//$$         apply(client);
-//$$     }
-//$$
-//$$     private static void apply(Minecraft client) {
-//$$         if (pendingTitle == null || client.player == null || client.player.containerMenu == null) return;
-//$$         if (client.player.containerMenu.containerId != pendingContainerId) return;
-//$$         int containerId = pendingContainerId;
+//$$         MenuType<?> expected = pendingKind == OpenCustomScreenPacket.KIND_BUNDLE ? MenuType.GENERIC_9x6 : MenuType.GENERIC_9x3;
+//$$         if (packet.getType() != expected) return false;
 //$$         int kind = pendingKind;
 //$$         int layoutIndex = pendingLayout;
-//$$         Component title = pendingTitle;
 //$$         clear();
+//$$         int containerId = packet.getContainerId();
+//$$         Component title = packet.getTitle();
 //$$         Inventory inventory = client.player.getInventory();
 //$$         AbstractContainerMenu menu;
 //$$         Screen screen;
@@ -90,17 +85,17 @@
 //$$                 screen = new CauldronScreen(cauldronMenu, inventory, title);
 //$$             }
 //$$             default -> {
-//$$                 return;
+//$$                 return false;
 //$$             }
 //$$         }
 //$$         client.player.containerMenu = menu;
 //$$         client.gui.setScreen(screen);
+//$$         return true;
 //$$     }
 //$$
 //$$     private static void clear() {
-//$$         pendingTitle = null;
 //$$         pendingKind = -1;
-//$$         pendingContainerId = Integer.MIN_VALUE;
+//$$         pendingLayout = 0;
 //$$     }
 //$$ }
 //#endif
