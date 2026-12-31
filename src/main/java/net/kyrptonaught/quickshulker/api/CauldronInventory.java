@@ -68,7 +68,7 @@
 //$$     public static boolean isWaterBottle(ItemStack stack) {
 //$$         if (!stack.is(Items.POTION)) return false;
 //$$         PotionContents contents = stack.getComponents().get(DataComponents.POTION_CONTENTS);
-//$$         return contents != null && contents.potion().map(potion -> potion.is(Potions.WATER)).orElse(false);
+//$$         return contents != null && contents.potion().map(potion -> potion.value() == Potions.WATER.value()).orElse(false);
 //$$     }
 //$$
 //$$     public static ItemStack waterBottle(int count) {
