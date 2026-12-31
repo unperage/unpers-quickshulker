@@ -101,6 +101,20 @@ public class ConfigOptions implements AbstractConfigFile {
     @Comment("Extra (creative only): enable opening all Chest Boats")
     public boolean quickChestBoat = true;
 
+    // ---- 额外容器第三批（仅创造模式；26.1+）----
+    @Comment("Extra (creative only): enable opening all Shelves")
+    public boolean quickShelf = true;
+    @Comment("Extra (creative only): enable opening Lectern")
+    public boolean quickLectern = true;
+    @Comment("Extra (creative only): enable opening Chiseled Bookshelf")
+    public boolean quickChiseledBookshelf = true;
+    @Comment("Extra (creative only): enable opening Jukebox")
+    public boolean quickJukebox = true;
+    @Comment("Extra (creative only): enable opening Decorated Pot")
+    public boolean quickDecoratedPot = true;
+    @Comment("Extra (creative only): enable opening Armor Stand")
+    public boolean quickArmorStand = true;
+
     // Easter egg: set to true by /uqs UnperGG when it fires. Put it back to false by hand in this file to allow
     // the command to trigger again - there is no menu switch for it.
     public boolean unperGG = false;
@@ -117,7 +131,8 @@ public class ConfigOptions implements AbstractConfigFile {
                 quickShulkerBox, quickCraftingTables, quickStonecutter, quickEChest,
                 quickSmithingTable, quickLoom, quickAnvil, quickGrindstone, quickCartographyTable,
                 quickChest, quickTrappedChest, quickHopper, quickDropper, quickDispenser, quickBarrel,
-                quickCopperChest, quickHopperMinecart, quickChestMinecart, quickChestBoat
+                quickCopperChest, quickHopperMinecart, quickChestMinecart, quickChestBoat,
+                quickShelf, quickLectern, quickChiseledBookshelf, quickJukebox, quickDecoratedPot, quickArmorStand
         };
     }
 }

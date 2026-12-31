@@ -106,5 +106,11 @@
   "key.quickshulker.config.quickCopperChest": "銅箱子",
   "key.quickshulker.config.quickHopperMinecart": "漏斗礦車",
   "key.quickshulker.config.quickChestMinecart": "儲物箱礦車",
-  "key.quickshulker.config.quickChestBoat": "儲物箱船"
+  "key.quickshulker.config.quickChestBoat": "儲物箱船",
+  "key.quickshulker.config.quickShelf": "展示架",
+  "key.quickshulker.config.quickLectern": "講台",
+  "key.quickshulker.config.quickChiseledBookshelf": "雕紋書架",
+  "key.quickshulker.config.quickJukebox": "唱片機",
+  "key.quickshulker.config.quickDecoratedPot": "飾紋陶罐",
+  "key.quickshulker.config.quickArmorStand": "盔甲架"
 }

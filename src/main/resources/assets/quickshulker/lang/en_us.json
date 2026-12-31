@@ -106,5 +106,11 @@
   "key.quickshulker.config.quickCopperChest": "Copper Chests",
   "key.quickshulker.config.quickHopperMinecart": "Hopper Minecart",
   "key.quickshulker.config.quickChestMinecart": "Minecart with Chest",
-  "key.quickshulker.config.quickChestBoat": "Chest Boats"
+  "key.quickshulker.config.quickChestBoat": "Chest Boats",
+  "key.quickshulker.config.quickShelf": "Shelves",
+  "key.quickshulker.config.quickLectern": "Lectern",
+  "key.quickshulker.config.quickChiseledBookshelf": "Chiseled Bookshelf",
+  "key.quickshulker.config.quickJukebox": "Jukebox",
+  "key.quickshulker.config.quickDecoratedPot": "Decorated Pot",
+  "key.quickshulker.config.quickArmorStand": "Armor Stand"
 }

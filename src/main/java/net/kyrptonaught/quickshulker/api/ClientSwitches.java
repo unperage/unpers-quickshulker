@@ -47,6 +47,13 @@ public final class ClientSwitches {
     public static final int HOPPER_MINECART = 16;
     public static final int CHEST_MINECART = 17;
     public static final int CHEST_BOAT = 18;
+    // 额外容器（第三批）
+    public static final int SHELF = 19;
+    public static final int LECTERN = 20;
+    public static final int CHISELED_BOOKSHELF = 21;
+    public static final int JUKEBOX = 22;
+    public static final int DECORATED_POT = 23;
+    public static final int ARMOR_STAND = 24;
 
     private static final Map<ServerPlayer, boolean[]> SWITCHES = new WeakHashMap<>();
 
@@ -87,6 +94,7 @@ public final class ClientSwitches {
         // 动态变体：所有铜箱子（copper_chest / exposed_copper_chest / waxed_* 等）共用一个开关；所有运输船/竹筏共用一个开关
         if (itemId.endsWith("copper_chest")) return COPPER_CHEST;
         if (itemId.endsWith("_chest_boat") || itemId.endsWith("_chest_raft")) return CHEST_BOAT;
+        if (itemId.endsWith("_shelf") && !itemId.endsWith("bookshelf")) return SHELF;
         return switch (itemId) {
             case "minecraft:shulker_box", "minecraft:white_shulker_box", "minecraft:orange_shulker_box",
                  "minecraft:magenta_shulker_box", "minecraft:light_blue_shulker_box", "minecraft:yellow_shulker_box",
@@ -110,6 +118,11 @@ public final class ClientSwitches {
             case "minecraft:barrel" -> BARREL;
             case "minecraft:hopper_minecart" -> HOPPER_MINECART;
             case "minecraft:chest_minecart" -> CHEST_MINECART;
+            case "minecraft:lectern" -> LECTERN;
+            case "minecraft:chiseled_bookshelf" -> CHISELED_BOOKSHELF;
+            case "minecraft:jukebox" -> JUKEBOX;
+            case "minecraft:decorated_pot" -> DECORATED_POT;
+            case "minecraft:armor_stand" -> ARMOR_STAND;
             default -> -1;
         };
     }

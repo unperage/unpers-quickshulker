@@ -85,6 +85,7 @@ public final class ExtraContainers {
 
         //#if MC >= 26.1
         //$$ registerSecondBatch(options);
+        //$$ registerThirdBatch(options);
         //#endif
     }
 
@@ -171,6 +172,57 @@ public final class ExtraContainers {
     //$$         if (!path.endsWith("_chest_boat") && !path.endsWith("_chest_raft")) continue;
     //$$         register(() -> options.quickChestBoat, item, null, ItemStack::getHoverName, null, null, Kind.CHEST);
     //$$     }
+    //$$ }
+    //$$ /** 第三批：展示架（全部变体）、讲台、雕纹书架、唱片机、饰纹陶罐、盔甲架 —— 游戏内没有容器 UI 的对象，用原版漏斗/箱子一行界面承载我们的适配库存 */
+    //$$ private static void registerThirdBatch(ConfigOptions options) {
+    //$$     for (Item item : net.minecraft.core.registries.BuiltInRegistries.ITEM) {
+    //$$         net.minecraft.resources.Identifier id = net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(item);
+    //$$         if (id == null || !id.getPath().endsWith("_shelf")) continue;
+    //$$         if (!(item instanceof net.minecraft.world.item.BlockItem blockItem) || !(blockItem.getBlock() instanceof EntityBlock)) continue;
+    //$$         registerObject(() -> options.quickShelf, item, blockItem.getBlock(), net.kyrptonaught.quickshulker.api.ExtraObjectInventory.Kind.SHELF);
+    //$$     }
+    //$$     registerObject(() -> options.quickLectern, net.minecraft.world.item.Items.LECTERN, Blocks.LECTERN, net.kyrptonaught.quickshulker.api.ExtraObjectInventory.Kind.LECTERN);
+    //$$     registerObject(() -> options.quickChiseledBookshelf, net.minecraft.world.item.Items.CHISELED_BOOKSHELF, Blocks.CHISELED_BOOKSHELF, net.kyrptonaught.quickshulker.api.ExtraObjectInventory.Kind.CHISELED);
+    //$$     registerObject(() -> options.quickJukebox, net.minecraft.world.item.Items.JUKEBOX, Blocks.JUKEBOX, net.kyrptonaught.quickshulker.api.ExtraObjectInventory.Kind.JUKEBOX);
+    //$$     registerObject(() -> options.quickDecoratedPot, net.minecraft.world.item.Items.DECORATED_POT, Blocks.DECORATED_POT, net.kyrptonaught.quickshulker.api.ExtraObjectInventory.Kind.POT);
+    //$$     registerObject(() -> options.quickArmorStand, net.minecraft.world.item.Items.ARMOR_STAND, null, net.kyrptonaught.quickshulker.api.ExtraObjectInventory.Kind.ARMOR_STAND);
+    //$$ }
+    //$$
+    //$$ @SuppressWarnings({"rawtypes", "unchecked"})
+    //$$ private static void registerObject(BooleanSupplier enabled, Item item, Block block, net.kyrptonaught.quickshulker.api.ExtraObjectInventory.Kind kind) {
+    //$$     new QuickOpenableRegistry.Builder()
+    //$$             .setItemInstance(item)
+    //$$             .canOpen(enabled)
+    //$$             .creativeOnly()
+    //$$             .supportsBundleing(false)
+    //$$             .setOpenAction((player, stack) -> {
+    //$$                 if (!(player instanceof ServerPlayer sp) || !sp.isCreative()) return;
+    //$$                 sp.openMenu(new SimpleMenuProvider((syncId, inv, p) -> {
+    //$$                     RegistryAccess reg = p.level().registryAccess();
+    //$$                     Object target;
+    //$$                     int real;
+    //$$                     if (block == null) {
+    //$$                         net.minecraft.world.entity.EntityType type = net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getValue(net.minecraft.resources.Identifier.fromNamespaceAndPath("minecraft", "armor_stand"));
+    //$$                         target = new net.minecraft.world.entity.decoration.ArmorStand(type, p.level());
+    //$$                         real = 6;
+    //$$                     } else {
+    //$$                         BlockEntity be = ((EntityBlock) block).newBlockEntity(BlockPos.ZERO, block.defaultBlockState());
+    //$$                         if (be == null) throw new IllegalStateException("No block entity for " + item);
+    //$$                         target = be;
+    //$$                         real = switch (kind) {
+    //$$                             case SHELF -> ((net.minecraft.world.level.block.entity.ShelfBlockEntity) be).getItems().size();
+    //$$                             case CHISELED -> 6;
+    //$$                             default -> 1;
+    //$$                         };
+    //$$                     }
+    //$$                     int menuSize = real <= 5 ? 5 : real <= 9 ? 9 : 27;
+    //$$                     Container container = new net.kyrptonaught.quickshulker.api.ExtraObjectInventory(menuSize, stack, target, kind, reg, () -> syncBack(sp));
+    //$$                     if (menuSize == 5) return new HopperMenu(syncId, inv, container);
+    //$$                     if (menuSize == 9) return new ChestMenu(net.minecraft.world.inventory.MenuType.GENERIC_9x1, syncId, inv, container, 1);
+    //$$                     return ChestMenu.threeRows(syncId, inv, container);
+    //$$                 }, stack.getHoverName()));
+    //$$             })
+    //$$             .register();
     //$$ }
     //#endif
 

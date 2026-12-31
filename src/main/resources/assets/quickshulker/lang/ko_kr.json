@@ -106,5 +106,11 @@
   "key.quickshulker.config.quickCopperChest": "구리 상자",
   "key.quickshulker.config.quickHopperMinecart": "호퍼 카트",
   "key.quickshulker.config.quickChestMinecart": "상자가 실린 카트",
-  "key.quickshulker.config.quickChestBoat": "상자 보트"
+  "key.quickshulker.config.quickChestBoat": "상자 보트",
+  "key.quickshulker.config.quickShelf": "선반",
+  "key.quickshulker.config.quickLectern": "강단",
+  "key.quickshulker.config.quickChiseledBookshelf": "조각된 책장",
+  "key.quickshulker.config.quickJukebox": "주크박스",
+  "key.quickshulker.config.quickDecoratedPot": "장식된 항아리",
+  "key.quickshulker.config.quickArmorStand": "갑옷 거치대"
 }

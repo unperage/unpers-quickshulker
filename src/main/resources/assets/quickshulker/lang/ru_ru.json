@@ -106,5 +106,11 @@
   "key.quickshulker.config.quickCopperChest": "Медные сундуки",
   "key.quickshulker.config.quickHopperMinecart": "Вагонетка с воронкой",
   "key.quickshulker.config.quickChestMinecart": "Вагонетка с сундуком",
-  "key.quickshulker.config.quickChestBoat": "Грузовые лодки"
+  "key.quickshulker.config.quickChestBoat": "Грузовые лодки",
+  "key.quickshulker.config.quickShelf": "Полки",
+  "key.quickshulker.config.quickLectern": "Кафедра",
+  "key.quickshulker.config.quickChiseledBookshelf": "Резной книжный шкаф",
+  "key.quickshulker.config.quickJukebox": "Музыкальный автомат",
+  "key.quickshulker.config.quickDecoratedPot": "Украшенный горшок",
+  "key.quickshulker.config.quickArmorStand": "Стойка для брони"
 }
