@@ -32,13 +32,12 @@ import net.fabricmc.fabric.api.client.command.v2.ClientCommandManager;
  * {@code /uqs} 命令树——同名根节点会被整体替换，导致 {@code /uqs list}/{@code /uqs set} 在聊天里永远到不了服务端）。
  * <pre>
  * /uqsc UseSound &lt;player&gt; true|false
- * /uqsc UnperGG
  * </pre>
  * controls whether this client accepts (plays) item interaction sounds coming from that player. The sound itself is
  * relayed per receiving client in {@code PlayItemSoundPacket}; the actual filter lives in {@code ClientSoundPrefs}.
  * <p>
- * 彩蛋 {@code /uqsc UnperGG} 是已注册客户端命令根下的字面量节点（会出现在 /uqsc 的补全里）；
- * 旧写法 {@code /uqs UnperGG} 仍由 {@code ChatScreenMixin} 在聊天发送前本地截获（无补全），不会发给服务端。
+ * 彩蛋只能由 {@code /uqs UnperGG} 触发：它不属于 /uqsc，也不进任何命令树（无 Tab 补全），
+ * 由 {@code ChatScreenMixin} 在聊天发送前本地截获，不会发给服务端。
  */
 @Environment(EnvType.CLIENT)
 public final class UqsClientCommand {
@@ -58,19 +57,10 @@ public final class UqsClientCommand {
 
     private static LiteralArgumentBuilder<FabricClientCommandSource> build() {
         //#if MC >= 26.1
-        //$$ return ClientCommands.literal(ROOT)
-        //$$         .then(useSoundLiteral())
-        //$$         .then(ClientCommands.literal("UnperGG").executes(UqsClientCommand::runUnperGG));
+        //$$ return ClientCommands.literal(ROOT).then(useSoundLiteral());
         //#else
-        return ClientCommandManager.literal(ROOT)
-                .then(useSoundLiteral())
-                .then(ClientCommandManager.literal("UnperGG").executes(UqsClientCommand::runUnperGG));
+        return ClientCommandManager.literal(ROOT).then(useSoundLiteral());
         //#endif
-    }
-
-    /** {@code /uqsc UnperGG}：客户端彩蛋，首次触发后静默（返回 0）。 */
-    private static int runUnperGG(CommandContext<FabricClientCommandSource> ctx) {
-        return UnperGGCommand.trigger(ctx.getSource().getClient());
     }
 
     /** {@code UseSound <player> <true|false>} 子树，带玩家名与 true/false 补全。 */
@@ -93,8 +83,8 @@ public final class UqsClientCommand {
     }
 
     /**
-     * 在聊天输入被发送/解析之前调用（ChatScreenMixin）。只截获不进命令树的彩蛋输入（{@code /uqs UnperGG}
-     * 与 {@code /uqsc UnperGG}，精确、严格大小写、无补全）；返回 true 表示已本地处理、应取消原版后续处理，
+     * 在聊天输入被发送/解析之前调用（ChatScreenMixin）。只截获不进命令树的彩蛋输入 {@code /uqs UnperGG}
+     * （精确、严格大小写、无补全）；返回 true 表示已本地处理、应取消原版后续处理，
      * 其余输入原样放行（{@code /uqsc UseSound ...} 由已注册的客户端命令树执行，服务端 {@code /uqs ...} 交给服务端）。
      */
     public static boolean handleChatInput(String message) {
@@ -103,7 +93,7 @@ public final class UqsClientCommand {
         if (!normalized.startsWith("/")) return false;
         String body = normalized.substring(1);
         // 彩蛋：严格区分大小写、精确匹配，无补全
-        if (body.equals("uqs UnperGG") || body.equals(ROOT + " UnperGG")) {
+        if (body.equals("uqs UnperGG")) {
             UnperGGCommand.trigger(Minecraft.getInstance());
             return true;
         }
