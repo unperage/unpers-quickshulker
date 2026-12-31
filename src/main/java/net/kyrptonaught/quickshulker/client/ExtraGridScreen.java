@@ -54,8 +54,8 @@
 //$$         graphics.blit(RenderPipelines.GUI_TEXTURED, BACKGROUND, x, y + TOP_HEIGHT, 0.0F, (float) BOTTOM_V, ExtraGridMenu.IMAGE_WIDTH, BOTTOM_HEIGHT, TEXTURE_SIZE, TEXTURE_SIZE);
 //$$         // 空白面板：用当前材质包同一张 generic_54.png 里的无槽位底色带（标题栏内部 u=20,v=4，18×6）把整个三行容器区铺满
 //$$         // （包括材质包可能画到左右边缘的格纹），再把真实槽位的凹槽从同图的单格纹理 (u=7,v=17,18×18) 重新贴回。
-//$$         int gridTop = y + 17;
-//$$         int gridHeight = ExtraGridMenu.GRID_ROWS * ExtraGridMenu.SLOT_SIZE;
+//$$         int gridTop = y;
+//$$         int gridHeight = ExtraGridMenu.GRID_ROWS * ExtraGridMenu.SLOT_SIZE + 18;
 //$$         for (int ty = 0; ty < gridHeight; ty += 6) {
 //$$             for (int tx = 0; tx < ExtraGridMenu.IMAGE_WIDTH; tx += 18) {
 //$$                 int w = Math.min(18, ExtraGridMenu.IMAGE_WIDTH - tx);

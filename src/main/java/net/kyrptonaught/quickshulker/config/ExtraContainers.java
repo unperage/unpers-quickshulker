@@ -259,6 +259,14 @@ public final class ExtraContainers {
         //$$ group.addConfigItem(ModConfigMenu.live(new BooleanItem(Component.translatable("key.quickshulker.config.quickHopperMinecart"), options.quickHopperMinecart, true), value -> options.quickHopperMinecart = value).setToolTip(tip));
         //$$ group.addConfigItem(ModConfigMenu.live(new BooleanItem(Component.translatable("key.quickshulker.config.quickChestMinecart"), options.quickChestMinecart, true), value -> options.quickChestMinecart = value).setToolTip(tip));
         //$$ group.addConfigItem(ModConfigMenu.live(new BooleanItem(Component.translatable("key.quickshulker.config.quickChestBoat"), options.quickChestBoat, true), value -> options.quickChestBoat = value).setToolTip(tip));
+        //$$ // 第三批：游戏内没有容器 UI 的对象（自建箱子式界面）
+        //$$ group.addConfigItem(ModConfigMenu.live(new BooleanItem(Component.translatable("key.quickshulker.config.quickShelf"), options.quickShelf, true), value -> options.quickShelf = value).setToolTip(tip));
+        //$$ group.addConfigItem(ModConfigMenu.live(new BooleanItem(Component.translatable("key.quickshulker.config.quickLectern"), options.quickLectern, true), value -> options.quickLectern = value).setToolTip(tip));
+        //$$ group.addConfigItem(ModConfigMenu.live(new BooleanItem(Component.translatable("key.quickshulker.config.quickChiseledBookshelf"), options.quickChiseledBookshelf, true), value -> options.quickChiseledBookshelf = value).setToolTip(tip));
+        //$$ group.addConfigItem(ModConfigMenu.live(new BooleanItem(Component.translatable("key.quickshulker.config.quickJukebox"), options.quickJukebox, true), value -> options.quickJukebox = value).setToolTip(tip));
+        //$$ group.addConfigItem(ModConfigMenu.live(new BooleanItem(Component.translatable("key.quickshulker.config.quickDecoratedPot"), options.quickDecoratedPot, true), value -> options.quickDecoratedPot = value).setToolTip(tip));
+        //$$ group.addConfigItem(ModConfigMenu.live(new BooleanItem(Component.translatable("key.quickshulker.config.quickArmorStand"), options.quickArmorStand, true), value -> options.quickArmorStand = value).setToolTip(tip));
         //#endif
     }
 }
+
