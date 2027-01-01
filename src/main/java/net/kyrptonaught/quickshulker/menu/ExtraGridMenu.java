@@ -1,13 +1,17 @@
 // SPDX-License-Identifier: MIT
 // Copyright (c) 2019 kyrptonaught, 2024 Haocen2004, 2025 MoRanpcy, 2025 EnderPhantomWing
 
-//#if MC >= 26.1
+//#if MC >= 1.21.11
 //$$ package net.kyrptonaught.quickshulker.menu;
 //$$
 //$$ import net.minecraft.resources.Identifier;
 //$$ import net.minecraft.world.Container;
 //$$ import net.minecraft.world.inventory.ContainerData;
+//#if MC >= 26.1
 //$$ import net.minecraft.world.inventory.ContainerInput;
+//#else
+//$$ import net.minecraft.world.inventory.ClickType;
+//#endif
 //$$ import net.minecraft.world.inventory.SimpleContainerData;
 //$$ import net.kyrptonaught.quickshulker.api.ExtraObjectInventory;
 //$$ import net.kyrptonaught.quickshulker.util.CursorGive;
@@ -203,6 +207,7 @@
 //$$      * 其它布局与原版点击逻辑完全一致。
 //$$      */
 //$$     @Override
+//#if MC >= 26.1
 //$$     public void clicked(int slotId, int button, ContainerInput actionType, Player player) {
 //$$         if (this.layout == ExtraGridLayout.FURNACE && slotId == 0) {
 //$$             if (this.container instanceof ExtraObjectInventory inv) {
@@ -224,6 +229,29 @@
 //$$         }
 //$$         super.clicked(slotId, button, actionType, player);
 //$$     }
+//#else
+//$$     public void clicked(int slotId, int button, ClickType actionType, Player player) {
+//$$         if (this.layout == ExtraGridLayout.FURNACE && slotId == 0) {
+//$$             if (this.container instanceof ExtraObjectInventory inv) {
+//$$                 if (actionType == ClickType.PICKUP) {
+//$$                     ItemStack carried = this.getCarried();
+//$$                     if (!carried.isEmpty()) {
+//$$                         inv.insertFuel(carried);
+//$$                         if (carried.isEmpty()) this.setCarried(ItemStack.EMPTY);
+//$$                     }
+//$$                 } else if (actionType == ClickType.SWAP && button >= 0 && button < player.getInventory().getContainerSize()) {
+//$$                     ItemStack hotbar = player.getInventory().getItem(button);
+//$$                     if (!hotbar.isEmpty()) {
+//$$                         inv.insertFuel(hotbar);
+//$$                         player.getInventory().setChanged();
+//$$                     }
+//$$                 }
+//$$             }
+//$$             return;
+//$$         }
+//$$         super.clicked(slotId, button, actionType, player);
+//$$     }
+//#endif
 //$$
 //$$     /**
 //$$      * 26.3 的 {@code Slot.mayPlace} 基类恒返回 true，不再询问 {@code Container.canPlaceItem}，

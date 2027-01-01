@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 // Copyright (c) 2019 kyrptonaught, 2024 Haocen2004, 2025 MoRanpcy, 2025 EnderPhantomWing
 
-//#if MC >= 26.1 && MC < 26.3
+//#if MC >= 1.21.11 && MC < 26.3
 //$$ package net.kyrptonaught.quickshulker.client;
 //$$
 //$$ import net.kyrptonaught.quickshulker.menu.ExtraGridTypes;

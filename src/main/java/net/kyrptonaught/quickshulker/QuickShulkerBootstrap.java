@@ -50,7 +50,7 @@ final class QuickShulkerBootstrap {
         // Anvil breaks are applied one tick after the report, so the take that caused them finishes first.
         net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents.END_SERVER_TICK.register(
                 net.kyrptonaught.quickshulker.api.AnvilDamage::tick);
-        //#if MC >= 26.1
+        //#if MC >= 1.21.11
         //$$ // 物品形式唱片机的播放会话：开始/停止包广播 + 每 tick 到期收尾
         //$$ net.kyrptonaught.quickshulker.network.ItemJukeboxPacket.register();
         //$$ net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents.END_SERVER_TICK.register(
@@ -66,7 +66,7 @@ final class QuickShulkerBootstrap {
         ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> {
             ClientSwitches.clear(handler.player);
             net.kyrptonaught.quickshulker.api.UsingSound.clear(handler.player);
-            //#if MC >= 26.1
+            //#if MC >= 1.21.11
             //$$ net.kyrptonaught.quickshulker.util.ItemJukeboxPlayer.onDisconnect(handler.player);
             //#endif
         });

@@ -28,7 +28,7 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.EntityBlock;
 import net.minecraft.world.level.block.entity.BlockEntity;
-//#if MC >= 26.1
+//#if MC >= 1.21.11
 //$$ import net.kyrptonaught.quickshulker.api.ExtraObjectInventory;
 //$$ import net.kyrptonaught.quickshulker.api.ItemCrafterBlockEntity;
 //$$ import net.kyrptonaught.quickshulker.menu.ExtraGridLayout;
@@ -46,7 +46,7 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 //$$ import net.minecraft.world.item.BlockItem;
 //$$ import net.minecraft.world.item.Items;
 //#endif
-//#if MC >= 26.1 && MC < 26.3
+//#if MC >= 1.21.11 && MC < 26.3
 //$$ import net.kyrptonaught.quickshulker.menu.ExtraGridTypes;
 //#endif
 //#if MC >= 26.3
@@ -113,11 +113,11 @@ public final class ExtraContainers {
         register(() -> options.quickBarrel, Blocks.BARREL, "block.minecraft.barrel",
                 SoundEvents.BARREL_OPEN, SoundEvents.BARREL_CLOSE, Kind.CHEST);
 
-        //#if MC >= 26.1
+        //#if MC >= 1.21.11
         //$$ registerSecondBatch(options);
         //$$ registerCrafter(options);
         //#endif
-        //#if MC >= 26.1 && MC < 26.3
+        //#if MC >= 1.21.11 && MC < 26.3
         //$$ // 26.1/26.2 的第三批虚拟网格仍用自建菜单类型注册
         //$$ net.kyrptonaught.quickshulker.menu.ExtraGridTypes.init();
         //$$ registerThirdBatch(options);
@@ -190,7 +190,7 @@ public final class ExtraContainers {
         };
     }
 
-    //#if MC >= 26.1
+    //#if MC >= 1.21.11
     //$$ /** 第二批：所有铜箱子（氧化/打蜡变体按注册表 id 扫描全部覆盖）、漏斗矿车、运输矿车、全部运输船。 */
     //$$ private static void registerSecondBatch(ConfigOptions options) {
     //$$     for (Item item : BuiltInRegistries.ITEM) {
@@ -235,7 +235,7 @@ public final class ExtraContainers {
     //$$ }
     //#endif
 
-    //#if MC >= 26.1 && MC < 26.3
+    //#if MC >= 1.21.11 && MC < 26.3
     //$$ /** 第三批（26.1/26.2 旧路径）：展示架（全部变体）、讲台、雕纹书架、唱片机、饰纹陶罐、盔甲架、动力矿车 —— 用自建虚拟网格界面承载。 */
     //$$ private static void registerThirdBatch(ConfigOptions options) {
     //$$     for (Item item : BuiltInRegistries.ITEM) {
@@ -394,7 +394,7 @@ public final class ExtraContainers {
      */
     @SuppressWarnings({"rawtypes", "unchecked"})
     private static net.minecraft.world.entity.Entity createVehicle(Item item, net.minecraft.world.level.Level level) {
-        //#if MC >= 26.1
+        //#if MC >= 1.21.11
         //$$ Identifier id = BuiltInRegistries.ITEM.getKey(item);
         //$$ if (id == null) return null;
         //$$ EntityType type = BuiltInRegistries.ENTITY_TYPE.getValue(Identifier.fromNamespaceAndPath(id.getNamespace(), id.getPath()));

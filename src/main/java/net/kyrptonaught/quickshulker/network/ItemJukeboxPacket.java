@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 // Copyright (c) 2019 kyrptonaught, 2024 Haocen2004, 2025 MoRanpcy, 2025 EnderPhantomWing
 
-//#if MC >= 26.1
+//#if MC >= 1.21.11
 //$$ package net.kyrptonaught.quickshulker.network;
 //$$
 //$$ import net.fabricmc.api.EnvType;
