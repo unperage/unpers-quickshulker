@@ -22,10 +22,8 @@ public class EventListeners {
 
 
     public static void registerEventListeners() {
-        //#if MC >= 26.1
-        //$$ // 动力矿车：放置进世界时按放置玩家朝向设置推力（详见 FurnaceMinecartLaunch）
-        //$$ net.kyrptonaught.quickshulker.util.FurnaceMinecartLaunch.register();
-        //#endif
+        // 动力矿车：放置进世界时按放置玩家朝向设置推力（详见 FurnaceMinecartLaunch）
+        net.kyrptonaught.quickshulker.util.FurnaceMinecartLaunch.register();
         // Log in
         ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> EnderChestSyncHandler.syncEnderChestContent(handler.player));
 
