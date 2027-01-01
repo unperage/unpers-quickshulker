@@ -271,7 +271,7 @@ public class ComposterInventory extends SimpleContainer implements ContainerData
     /** 旧版堆肥判定：每块按 COMPOSTABLES 概率成功则 +1 级。 */
     private int compostLayers(ItemStack sample) {
         float chance = ComposterBlock.COMPOSTABLES.getFloat(sample.getItem());
-        return this.level.random.nextFloat() < chance ? 1 : 0;
+        return this.level.getRandom().nextFloat() < chance ? 1 : 0;
     }
 
     private void persistStage(int newStage) {

@@ -137,9 +137,13 @@ public class BundleContainer extends SimpleContainer {
         Arrays.fill(itemStacks, ItemStack.EMPTY);
         BundleContents contents = usedStack.getComponents().get(DataComponents.BUNDLE_CONTENTS);
         if (contents == null) return itemStacks;
+//#if MC >= 26.1
+//$$         ItemStack[] arr = contents.itemCopyStream().toArray(ItemStack[]::new);
+//#else
         List<ItemStack> stored = new ArrayList<>();
         for (ItemStack s : contents.items()) stored.add(s.copy());
         ItemStack[] arr = stored.toArray(new ItemStack[0]);
+//#endif
         System.arraycopy(arr, 0, itemStacks, 0, Math.min(arr.length, size));
         return itemStacks;
     }
