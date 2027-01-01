@@ -32,7 +32,13 @@
      private static final int TEXTURE_SIZE = 256;
 
      public ExtraGridScreen(ExtraGridMenu menu, Inventory playerInventory, Component title) {
-         super(menu, playerInventory, title, ExtraGridMenu.IMAGE_WIDTH, ExtraGridMenu.IMAGE_HEIGHT);
+//#if MC >= 26.1
+//$$         super(menu, playerInventory, title, ExtraGridMenu.IMAGE_WIDTH, ExtraGridMenu.IMAGE_HEIGHT);
+//#else
+        super(menu, playerInventory, title);
+        this.imageWidth = ExtraGridMenu.IMAGE_WIDTH;
+        this.imageHeight = ExtraGridMenu.IMAGE_HEIGHT;
+//#endif
      }
 
 //#if MC >= 26.1
@@ -74,7 +80,6 @@
 //#else
      @Override
      protected void renderBg(GuiGraphics graphics, float partialTick, int mouseX, int mouseY) {
-         super.renderBg(graphics, partialTick, mouseX, mouseY);
          int x = this.leftPos;
          int y = this.topPos;
          graphics.blit(RenderPipelines.GUI_TEXTURED, BACKGROUND, x, y, 0.0F, 0.0F, ExtraGridMenu.IMAGE_WIDTH, TOP_HEIGHT, TEXTURE_SIZE, TEXTURE_SIZE);

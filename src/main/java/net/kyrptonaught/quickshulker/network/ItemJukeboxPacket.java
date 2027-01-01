@@ -36,7 +36,11 @@
              buf -> new ItemJukeboxPacket(buf.readVarInt(), buf.readBoolean(), buf.readUtf()));
 
      public static void register() {
-         PayloadTypeRegistry.clientboundPlay().register(TYPE, CODEC);
+ //#if MC >= 26.1
+//$$         PayloadTypeRegistry.clientboundPlay().register(TYPE, CODEC);
+//#else
+        PayloadTypeRegistry.playS2C().register(TYPE, CODEC);
+//#endif
      }
 
      @Environment(EnvType.CLIENT)
