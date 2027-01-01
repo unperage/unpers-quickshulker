@@ -40,6 +40,10 @@ ps:静态指针无法在手机启动器上生效，因为指针是被画出来�
 
 设置保存在 `config/quickshulker-server.properties`。
 
+### 后言
+
+本模组使用了 '≤10⁻⁵mol · L' 的HumanCoding
+
 ### 许可
 
 MIT。基于 [kyrptonaught/quickshulker](https://github.com/kyrptonaught/quickshulker)，由 [MoRanpcy/quickshulker](https://github.com/MoRanpcy/quickshulker) 与 [unperage/unpers-quickshulker](https://github.com/unperage/unpers-quickshulker) 继续维护。
