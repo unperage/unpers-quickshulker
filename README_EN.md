@@ -13,9 +13,9 @@ Quick container interaction
 
 [**Releases**](https://github.com/unperage/unpers-quickshulker/releases) — pick the jar that matches your Minecraft version.
 
-### Supported items (from quickshulker-multi)
+### Supported items
 
-Shulker Box · Ender Chest · Crafting Table · Stonecutter · Anvil · Loom · Smithing Table · Grindstone · Cartography Table
+Shulker Box · Ender Chest · Bundle · Crafting Table · Stonecutter · Anvil · Loom · Smithing Table · Grindstone · Cartography Table and more
 
 ### Key bindings
 
@@ -36,7 +36,7 @@ ps: the static pointer does not work on mobile launchers, because the pointer is
 
 ### Commands
 
-A few operator commands were added; list them with `/uqs`. Non-ops can only use the client commands.
+A few operator commands were added; list them with `/uqs`. Non-ops can only use the client command (`/uqsc`).
 
 Settings are stored in `config/quickshulker-server.properties`.
 
