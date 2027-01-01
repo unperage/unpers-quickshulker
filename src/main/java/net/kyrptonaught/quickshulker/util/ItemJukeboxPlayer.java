@@ -65,7 +65,11 @@
              contents.copyInto(list);
              record = list.get(0);
          }
-         Optional<Holder<JukeboxSong>> song = JukeboxSong.fromStack(record);
+ //#if MC >= 26.1
+//$$         Optional<Holder<JukeboxSong>> song = JukeboxSong.fromStack(record);
+//#else
+        Optional<Holder<JukeboxSong>> song = record.isEmpty() ? Optional.empty() : JukeboxSong.fromStack(player.level().registryAccess(), record);
+//#endif
          if (song.isEmpty()) {
              stopFor(player, true);
              return;
