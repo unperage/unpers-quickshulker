@@ -119,10 +119,7 @@ public class ModConfigMenu {
         SubItem<Boolean> regularGroup = (SubItem<Boolean>) enabledSection.addConfigItem(new SubItem<>(Component.translatable("key.quickshulker.config.category.regular")));
         regularGroup.addConfigItem(live(new BooleanItem(Component.translatable("key.quickshulker.config.quickShulkerBox"), options.quickShulkerBox, true), (Boolean value) -> options.quickShulkerBox = value));
         regularGroup.addConfigItem(live(new BooleanItem(Component.translatable("key.quickshulker.config.quickEChest"), options.quickEChest, true), (Boolean value) -> options.quickEChest = value));
-        // 收纳袋快捷打开界面只在 26.3+ 实现（BundleSupport 仅 26.3+ 注册）；低版本包不显示这一行
-        //#if MC >= 26.3
-        //$$ regularGroup.addConfigItem(live(new BooleanItem(Component.translatable("key.quickshulker.config.quickBundle"), options.quickBundle, true), (Boolean value) -> options.quickBundle = value));
-        //#endif
+        regularGroup.addConfigItem(live(new BooleanItem(Component.translatable("key.quickshulker.config.quickBundle"), options.quickBundle, true), (Boolean value) -> options.quickBundle = value));
         regularGroup.addConfigItem(live(new BooleanItem(Component.translatable("key.quickshulker.config.quickCraftingTable"), options.quickCraftingTables, true), (Boolean value) -> options.quickCraftingTables = value));
         regularGroup.addConfigItem(live(new BooleanItem(Component.translatable("key.quickshulker.config.quickAnvil"), options.quickAnvil, true), (Boolean value) -> options.quickAnvil = value));
         regularGroup.addConfigItem(live(new BooleanItem(Component.translatable("key.quickshulker.config.quickStonecutter"), options.quickStonecutter, true), (Boolean value) -> options.quickStonecutter = value));

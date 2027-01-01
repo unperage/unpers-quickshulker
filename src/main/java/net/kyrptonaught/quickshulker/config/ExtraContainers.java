@@ -11,6 +11,7 @@ import net.kyrptonaught.quickshulker.api.QuickOpenableRegistry;
 import net.kyrptonaught.quickshulker.api.ServerRules;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.RegistryAccess;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
@@ -32,7 +33,6 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 //$$ import net.kyrptonaught.quickshulker.api.ItemCrafterBlockEntity;
 //$$ import net.kyrptonaught.quickshulker.menu.ExtraGridLayout;
 //$$ import net.kyrptonaught.quickshulker.menu.ExtraGridMenu;
-//$$ import net.minecraft.core.registries.BuiltInRegistries;
 //$$ import net.minecraft.resources.Identifier;
 //$$ import net.minecraft.world.entity.Entity;
 //$$ import net.minecraft.world.entity.EntityType;
@@ -409,58 +409,49 @@ public final class ExtraContainers {
         //#endif
     }
 
-    /** 开关行辅助：无注释。 */
-    private static void addSwitch(SubItem<Boolean> group, String translationKey, boolean current, java.util.function.Consumer<Boolean> setter) {
+    /**
+     * 当前 MC 版本的物品注册表里是否存在路径满足条件的物品（运行时判断，不写死版本号）。
+     * 配置菜单的物品行只按这个结果决定是否出现：该版本有的物品尽量全部出现，该版本没加入的物品（没有任何对应注册项）就不出现。
+     */
+    private static boolean hasItem(java.util.function.Predicate<String> pathMatcher) {
+        for (Item item : BuiltInRegistries.ITEM) {
+            var id = BuiltInRegistries.ITEM.getKey(item);
+            if (id != null && "minecraft".equals(id.getNamespace()) && pathMatcher.test(id.getPath())) return true;
+        }
+        return false;
+    }
+
+    /** 开关行辅助：仅当该版本注册表里存在对应物品时才添加；无注释。 */
+    private static void addSwitchIfItemExists(SubItem<Boolean> group, String translationKey, java.util.function.Predicate<String> pathMatcher, boolean current, java.util.function.Consumer<Boolean> setter) {
+        if (!hasItem(pathMatcher)) return;
         group.addConfigItem(ModConfigMenu.live(new BooleanItem(Component.translatable(translationKey), current, true), setter));
     }
 
     /**
      * 物品 → 额外（追加彩蛋容器）/ 创造 区的开关行（均无注释）；仅在 /uqs UnperGG 触发后调用。
+     * 每一行都按“当前 MC 版本注册表里是否存在该物品”决定是否显示：低版本没有加入的物品自动不出现，存在的都尽量显示。
      */
     public static void addMenuItems(SubItem<Boolean> extraGroup, SubItem<Boolean> creativeGroup, ConfigOptions options) {
-        //#if MC >= 26.1
-        //$$ addSwitch(extraGroup, "key.quickshulker.config.quickJukebox", options.quickJukebox, value -> options.quickJukebox = value);
-        //#endif
-        //#if MC >= 26.3
-        //$$ addSwitch(extraGroup, "key.quickshulker.config.quickComposter", options.quickComposter, value -> options.quickComposter = value);
-        //$$ addSwitch(extraGroup, "key.quickshulker.config.quickCauldron", options.quickCauldron, value -> options.quickCauldron = value);
-        //$$ // 创造区顺序：箱子，木桶，铜箱子，陷阱箱，漏斗，投掷器，发射器，合成器，讲台，展示架，雕纹书架，饰纹陶罐，盔甲架，漏斗矿车，运输矿车，运输船
-        //$$ addSwitch(creativeGroup, "block.minecraft.chest", options.quickChest, value -> options.quickChest = value);
-        //$$ addSwitch(creativeGroup, "block.minecraft.barrel", options.quickBarrel, value -> options.quickBarrel = value);
-        //$$ addSwitch(creativeGroup, "key.quickshulker.config.quickCopperChest", options.quickCopperChest, value -> options.quickCopperChest = value);
-        //$$ addSwitch(creativeGroup, "block.minecraft.trapped_chest", options.quickTrappedChest, value -> options.quickTrappedChest = value);
-        //$$ addSwitch(creativeGroup, "block.minecraft.hopper", options.quickHopper, value -> options.quickHopper = value);
-        //$$ addSwitch(creativeGroup, "block.minecraft.dropper", options.quickDropper, value -> options.quickDropper = value);
-        //$$ addSwitch(creativeGroup, "block.minecraft.dispenser", options.quickDispenser, value -> options.quickDispenser = value);
-        //$$ addSwitch(creativeGroup, "key.quickshulker.config.quickCrafter", options.quickCrafter, value -> options.quickCrafter = value);
-        //$$ addSwitch(creativeGroup, "key.quickshulker.config.quickLectern", options.quickLectern, value -> options.quickLectern = value);
-        //$$ addSwitch(creativeGroup, "key.quickshulker.config.quickShelf", options.quickShelf, value -> options.quickShelf = value);
-        //$$ addSwitch(creativeGroup, "key.quickshulker.config.quickChiseledBookshelf", options.quickChiseledBookshelf, value -> options.quickChiseledBookshelf = value);
-        //$$ addSwitch(creativeGroup, "key.quickshulker.config.quickDecoratedPot", options.quickDecoratedPot, value -> options.quickDecoratedPot = value);
-        //$$ addSwitch(creativeGroup, "key.quickshulker.config.quickArmorStand", options.quickArmorStand, value -> options.quickArmorStand = value);
-        //$$ addSwitch(creativeGroup, "key.quickshulker.config.quickHopperMinecart", options.quickHopperMinecart, value -> options.quickHopperMinecart = value);
-        //$$ addSwitch(creativeGroup, "key.quickshulker.config.quickChestMinecart", options.quickChestMinecart, value -> options.quickChestMinecart = value);
-        //$$ addSwitch(creativeGroup, "key.quickshulker.config.quickChestBoat", options.quickChestBoat, value -> options.quickChestBoat = value);
-        //#else
-        addSwitch(creativeGroup, "block.minecraft.chest", options.quickChest, value -> options.quickChest = value);
-        addSwitch(creativeGroup, "block.minecraft.trapped_chest", options.quickTrappedChest, value -> options.quickTrappedChest = value);
-        addSwitch(creativeGroup, "block.minecraft.hopper", options.quickHopper, value -> options.quickHopper = value);
-        addSwitch(creativeGroup, "block.minecraft.dropper", options.quickDropper, value -> options.quickDropper = value);
-        addSwitch(creativeGroup, "block.minecraft.dispenser", options.quickDispenser, value -> options.quickDispenser = value);
-        addSwitch(creativeGroup, "block.minecraft.barrel", options.quickBarrel, value -> options.quickBarrel = value);
-        //#if MC >= 26.1
-        //$$ addSwitch(creativeGroup, "key.quickshulker.config.quickCopperChest", options.quickCopperChest, value -> options.quickCopperChest = value);
-        //$$ addSwitch(creativeGroup, "key.quickshulker.config.quickHopperMinecart", options.quickHopperMinecart, value -> options.quickHopperMinecart = value);
-        //$$ addSwitch(creativeGroup, "key.quickshulker.config.quickChestMinecart", options.quickChestMinecart, value -> options.quickChestMinecart = value);
-        //$$ addSwitch(creativeGroup, "key.quickshulker.config.quickChestBoat", options.quickChestBoat, value -> options.quickChestBoat = value);
-        //$$ addSwitch(creativeGroup, "key.quickshulker.config.quickShelf", options.quickShelf, value -> options.quickShelf = value);
-        //$$ addSwitch(creativeGroup, "key.quickshulker.config.quickLectern", options.quickLectern, value -> options.quickLectern = value);
-        //$$ addSwitch(creativeGroup, "key.quickshulker.config.quickChiseledBookshelf", options.quickChiseledBookshelf, value -> options.quickChiseledBookshelf = value);
-        //$$ addSwitch(creativeGroup, "key.quickshulker.config.quickDecoratedPot", options.quickDecoratedPot, value -> options.quickDecoratedPot = value);
-        //$$ addSwitch(creativeGroup, "key.quickshulker.config.quickArmorStand", options.quickArmorStand, value -> options.quickArmorStand = value);
-        //$$ addSwitch(creativeGroup, "key.quickshulker.config.quickFurnaceMinecart", options.quickFurnaceMinecart, value -> options.quickFurnaceMinecart = value);
-        //$$ addSwitch(creativeGroup, "key.quickshulker.config.quickCrafter", options.quickCrafter, value -> options.quickCrafter = value);
-        //#endif
-        //#endif
+        addSwitchIfItemExists(extraGroup, "key.quickshulker.config.quickJukebox", p -> p.equals("jukebox"), options.quickJukebox, value -> options.quickJukebox = value);
+        addSwitchIfItemExists(extraGroup, "key.quickshulker.config.quickComposter", p -> p.equals("composter"), options.quickComposter, value -> options.quickComposter = value);
+        addSwitchIfItemExists(extraGroup, "key.quickshulker.config.quickCauldron", p -> p.equals("cauldron"), options.quickCauldron, value -> options.quickCauldron = value);
+        // 创造区顺序：箱子，木桶，铜箱子，陷阱箱，漏斗，投掷器，发射器，合成器，讲台，展示架，雕纹书架，饰纹陶罐，盔甲架，漏斗矿车，运输矿车，运输船，动力矿车
+        addSwitchIfItemExists(creativeGroup, "block.minecraft.chest", p -> p.equals("chest"), options.quickChest, value -> options.quickChest = value);
+        addSwitchIfItemExists(creativeGroup, "block.minecraft.barrel", p -> p.equals("barrel"), options.quickBarrel, value -> options.quickBarrel = value);
+        addSwitchIfItemExists(creativeGroup, "key.quickshulker.config.quickCopperChest", p -> p.endsWith("copper_chest"), options.quickCopperChest, value -> options.quickCopperChest = value);
+        addSwitchIfItemExists(creativeGroup, "block.minecraft.trapped_chest", p -> p.equals("trapped_chest"), options.quickTrappedChest, value -> options.quickTrappedChest = value);
+        addSwitchIfItemExists(creativeGroup, "block.minecraft.hopper", p -> p.equals("hopper"), options.quickHopper, value -> options.quickHopper = value);
+        addSwitchIfItemExists(creativeGroup, "block.minecraft.dropper", p -> p.equals("dropper"), options.quickDropper, value -> options.quickDropper = value);
+        addSwitchIfItemExists(creativeGroup, "block.minecraft.dispenser", p -> p.equals("dispenser"), options.quickDispenser, value -> options.quickDispenser = value);
+        addSwitchIfItemExists(creativeGroup, "key.quickshulker.config.quickCrafter", p -> p.equals("crafter"), options.quickCrafter, value -> options.quickCrafter = value);
+        addSwitchIfItemExists(creativeGroup, "key.quickshulker.config.quickLectern", p -> p.equals("lectern"), options.quickLectern, value -> options.quickLectern = value);
+        addSwitchIfItemExists(creativeGroup, "key.quickshulker.config.quickShelf", p -> p.endsWith("_shelf") && !p.endsWith("bookshelf"), options.quickShelf, value -> options.quickShelf = value);
+        addSwitchIfItemExists(creativeGroup, "key.quickshulker.config.quickChiseledBookshelf", p -> p.equals("chiseled_bookshelf"), options.quickChiseledBookshelf, value -> options.quickChiseledBookshelf = value);
+        addSwitchIfItemExists(creativeGroup, "key.quickshulker.config.quickDecoratedPot", p -> p.equals("decorated_pot"), options.quickDecoratedPot, value -> options.quickDecoratedPot = value);
+        addSwitchIfItemExists(creativeGroup, "key.quickshulker.config.quickArmorStand", p -> p.equals("armor_stand"), options.quickArmorStand, value -> options.quickArmorStand = value);
+        addSwitchIfItemExists(creativeGroup, "key.quickshulker.config.quickHopperMinecart", p -> p.equals("hopper_minecart"), options.quickHopperMinecart, value -> options.quickHopperMinecart = value);
+        addSwitchIfItemExists(creativeGroup, "key.quickshulker.config.quickChestMinecart", p -> p.equals("chest_minecart"), options.quickChestMinecart, value -> options.quickChestMinecart = value);
+        addSwitchIfItemExists(creativeGroup, "key.quickshulker.config.quickChestBoat", p -> p.endsWith("_chest_boat") || p.endsWith("_chest_raft"), options.quickChestBoat, value -> options.quickChestBoat = value);
+        addSwitchIfItemExists(creativeGroup, "key.quickshulker.config.quickFurnaceMinecart", p -> p.equals("furnace_minecart"), options.quickFurnaceMinecart, value -> options.quickFurnaceMinecart = value);
     }
 }
