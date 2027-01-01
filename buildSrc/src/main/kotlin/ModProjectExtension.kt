@@ -108,6 +108,10 @@ val buildType: String? = when (modBuildTypeEnv) {
 }
 
 private fun getFullProjectVersion(mcVersion: String?, modVersion: String?): String {
+    // release 包：quickshulker-v<modVersion>-<mcVersion>-release.jar（不带开发构建的提交计数/哈希）
+    if (buildType == "release") {
+        return "${modVersion}-${mcVersion}-release"
+    }
     val commitCount     = getCommitCountNumber()
     val commitHash      = getCommitHash()
 
