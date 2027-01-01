@@ -13,9 +13,9 @@
 
 [**Releases**](https://github.com/unperage/unpers-quickshulker/releases) — 选和你 Minecraft 版本对应的 jar。
 
-### 可用物品（来自 quickshulker-multi）
+### 可用物品
 
-潜影盒 · 末影箱 · 工作台 · 切石机 · 铁砧 · 织布机 · 锻造台 · 砂轮 · 制图台
+潜影盒 · 末影箱 · 工作台 · 切石机 · 铁砧 · 织布机 · 锻造台 · 砂轮 · 制图台 等
 
 ### 按键
 
@@ -36,7 +36,7 @@ ps:静态指针无法在手机启动器上生效，因为指针是被画出来�
 
 ### 指令
 
-添加了一些op指令，通过/uqs查看，非op只能使用客户端指令
+添加了一些op指令，通过/uqs查看，非op只能使用客户端指令(/uqsc)
 
 设置保存在 `config/quickshulker-server.properties`。
 
