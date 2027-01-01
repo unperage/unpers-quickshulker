@@ -7,7 +7,10 @@
 //$$ import net.minecraft.resources.Identifier;
 //$$ import net.minecraft.world.Container;
 //$$ import net.minecraft.world.inventory.ContainerData;
+//$$ import net.minecraft.world.inventory.ContainerInput;
 //$$ import net.minecraft.world.inventory.SimpleContainerData;
+//$$ import net.kyrptonaught.quickshulker.api.ExtraObjectInventory;
+//$$ import net.kyrptonaught.quickshulker.util.CursorGive;
 //$$ import net.minecraft.world.entity.player.Inventory;
 //$$ import net.minecraft.world.entity.player.Player;
 //$$ import net.minecraft.world.inventory.AbstractContainerMenu;
@@ -124,6 +127,9 @@
 //$$     /** 与原版箱子菜单相同的快速移动：容器槽位 ↔ 玩家背包/快捷栏；目标槽位必须 mayPlace 通过（即 ExtraObjectInventory.canPlaceItem 的过滤）且未满。 */
 //$$     @Override
 //$$     public ItemStack quickMoveStack(Player player, int index) {
+//$$         if (this.layout == ExtraGridLayout.FURNACE) {
+//$$             return furnaceQuickMove(player, index);
+//$$         }
 //$$         ItemStack result = ItemStack.EMPTY;
 //$$         Slot slot = this.slots.get(index);
 //$$         if (slot instanceof BarrierSlot) return ItemStack.EMPTY;
@@ -157,6 +163,58 @@
 //$$             }
 //$$         }
 //$$         return result;
+//$$     }
+//$$
+//$$     /**
+//$$      * 动力矿车：Shift 点击背包里的燃料叠 → 按块消耗能加的量（每块 +3600，封顶 32000）；
+//$$      * 没被消耗的剩余交给 CursorGive（优先吸附光标，其次背包，满则掉落），不会留在容器槽位里。
+//$$      */
+//$$     private ItemStack furnaceQuickMove(Player player, int index) {
+//$$         Slot slot = this.slots.get(index);
+//$$         if (slot == null || slot instanceof BarrierSlot || index == 0 || !slot.hasItem()) return ItemStack.EMPTY;
+//$$         if (!(this.container instanceof ExtraObjectInventory inv)) return ItemStack.EMPTY;
+//$$         ItemStack stack = slot.getItem();
+//$$         if (!inv.canPlaceItem(0, stack)) return ItemStack.EMPTY;
+//$$         ItemStack working = stack.copy();
+//$$         int consumed = inv.insertFuel(working);
+//$$         if (consumed <= 0) return ItemStack.EMPTY;
+//$$         ItemStack result = stack.copy();
+//$$         stack.shrink(consumed);
+//$$         if (stack.isEmpty()) {
+//$$             slot.setByPlayer(ItemStack.EMPTY);
+//$$         } else {
+//$$             slot.setChanged();
+//$$         }
+//$$         if (!working.isEmpty()) CursorGive.give(player, working);
+//$$         return result;
+//$$     }
+//$$
+//$$     /**
+//$$      * 动力矿车槽位（0）不接受存放物品：左/右键点击时直接把光标上的燃料按块消耗进矿车，
+//$$      * 没消耗完的剩余自然留在光标上（等同“吸附光标”）；数字键交换时从快捷栏那格消耗；其余动作不处理。
+//$$      * 其它布局与原版点击逻辑完全一致。
+//$$      */
+//$$     @Override
+//$$     public void clicked(int slotId, int button, ContainerInput actionType, Player player) {
+//$$         if (this.layout == ExtraGridLayout.FURNACE && slotId == 0) {
+//$$             if (this.container instanceof ExtraObjectInventory inv) {
+//$$                 if (actionType == ContainerInput.PICKUP) {
+//$$                     ItemStack carried = this.getCarried();
+//$$                     if (!carried.isEmpty()) {
+//$$                         inv.insertFuel(carried);
+//$$                         if (carried.isEmpty()) this.setCarried(ItemStack.EMPTY);
+//$$                     }
+//$$                 } else if (actionType == ContainerInput.SWAP && button >= 0 && button < player.getInventory().getContainerSize()) {
+//$$                     ItemStack hotbar = player.getInventory().getItem(button);
+//$$                     if (!hotbar.isEmpty()) {
+//$$                         inv.insertFuel(hotbar);
+//$$                         player.getInventory().setChanged();
+//$$                     }
+//$$                 }
+//$$             }
+//$$             return;
+//$$         }
+//$$         super.clicked(slotId, button, actionType, player);
 //$$     }
 //$$
 //$$     /**

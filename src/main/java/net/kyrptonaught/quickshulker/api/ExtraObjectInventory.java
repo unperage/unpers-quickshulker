@@ -6,6 +6,7 @@
 //$$
 //$$ import net.kyrptonaught.quickshulker.QuickShulkerMod;
 //$$ import net.kyrptonaught.quickshulker.util.ItemJukeboxPlayer;
+//$$ import net.kyrptonaught.quickshulker.util.CursorGive;
 //$$ import net.minecraft.core.NonNullList;
 //$$ import net.minecraft.core.RegistryAccess;
 //$$ import net.minecraft.core.component.DataComponents;
@@ -166,8 +167,8 @@
 //$$         if (loading || consuming || stack.isEmpty()) return;
 //$$         try {
 //$$             if (kind == Kind.FURNACE_MINECART) {
-//$$                 // 动力矿车：槽位里是一叠燃料，逐块（每块 +3600，封顶 32000，到顶的那一块按补满处理）消耗；
-//$$                 // 没被消耗的剩余燃料留在槽位里（不吞物品），可再取回。
+//$$                 // 动力矿车：正常点击/Shift 转移已由 ExtraGridMenu 直接走 insertFuel；这里只是兜底（例如数字键交换等落到槽位的情况）：
+//$$                 // 把槽位里的燃料叠按块消耗，没被消耗的剩余按统一给予规则返还（优先吸附光标，其次背包，溢出掉落），槽位清空。
 //$$                 consumeFurnaceFuel();
 //$$             } else {
 //$$                 for (int i = 0; i < Math.min(realSize, getContainerSize()); i++) write(i, getItem(i));
@@ -196,25 +197,57 @@
 //$$         stack.set(DataComponents.ENTITY_DATA, TypedEntityData.of(vehicle.getType(), clean));
 //$$     }
 //$$
-//$$     /** 把槽位里的燃料叠按块消耗进 MinecartFurnace.fuel：每块 +3600，封顶 32000（到顶的那一块按补满处理）。 */
+//$$     /** 兜底：消耗落在槽位里的燃料叠，剩余交给 CursorGive（吸附光标 → 背包 → 掉落），槽位清空。 */
 //$$     private void consumeFurnaceFuel() {
-//$$         ItemStack input = super.getItem(0);
-//$$         if (input.isEmpty()) return;
-//$$         int fuel = furnaceFuel();
-//$$         if (fuel >= FURNACE_MAX_FUEL) return;
-//$$         int count = input.getCount();
-//$$         int consumed = 0;
-//$$         while (consumed < count && fuel < FURNACE_MAX_FUEL) {
-//$$             fuel = Math.min(FURNACE_MAX_FUEL, fuel + FURNACE_FUEL_PER_ITEM);
-//$$             consumed++;
-//$$         }
-//$$         setFurnaceFuel(fuel);
+//$$         ItemStack slotStack = super.getItem(0);
+//$$         if (slotStack.isEmpty()) return;
+//$$         ItemStack working = slotStack.copy();
 //$$         consuming = true;
 //$$         try {
-//$$             super.setItem(0, consumed >= count ? ItemStack.EMPTY : input.copyWithCount(count - consumed));
+//$$             super.setItem(0, ItemStack.EMPTY);
 //$$         } finally {
 //$$             consuming = false;
 //$$         }
+//$$         takeFuel(working);
+//$$         if (!working.isEmpty()) CursorGive.give(opener, working);
+//$$     }
+//$$
+//$$     /**
+//$$      * 从 input 中按块消耗燃料（每块 +3600，封顶 32000，到顶的那一块按补满余量处理），input 原地 shrink，剩余留在 input 里。
+//$$      * 只改临时实体与 input，不保存；返回消耗数量。
+//$$      */
+//$$     private int takeFuel(ItemStack input) {
+//$$         if (kind != Kind.FURNACE_MINECART || input.isEmpty() || !canPlaceItem(0, input)) return 0;
+//$$         int fuel = furnaceFuel();
+//$$         if (fuel >= FURNACE_MAX_FUEL) return 0;
+//$$         int consumed = 0;
+//$$         while (consumed < input.getCount() && fuel < FURNACE_MAX_FUEL) {
+//$$             fuel = Math.min(FURNACE_MAX_FUEL, fuel + FURNACE_FUEL_PER_ITEM);
+//$$             consumed++;
+//$$         }
+//$$         if (consumed == 0) return 0;
+//$$         input.shrink(consumed);
+//$$         setFurnaceFuel(fuel);
+//$$         return consumed;
+//$$     }
+//$$
+//$$     /**
+//$$      * 动力矿车燃料入口（菜单点击 / Shift 转移调用）：从 input 中消耗可用的燃料块并立即保存、同步；
+//$$      * 没被消耗的剩余留在 input 里（由调用方留在光标上或交给 CursorGive 返还）。返回消耗数量。
+//$$      */
+//$$     public int insertFuel(ItemStack input) {
+//$$         int consumed = takeFuel(input);
+//$$         if (consumed <= 0) return 0;
+//$$         if (!stack.isEmpty()) {
+//$$             try {
+//$$                 saveFurnaceMinecart();
+//$$                 stack.set(DataComponents.CONTAINER, previewComponent());
+//$$             } catch (Throwable t) {
+//$$                 QuickShulkerMod.LOGGER.error("[QS-EXTRA] save failed for " + stack.getItem(), t);
+//$$             }
+//$$         }
+//$$         if (afterSave != null) afterSave.run();
+//$$         return consumed;
 //$$     }
 //$$
 //$$     private void saveArmorStand() {
