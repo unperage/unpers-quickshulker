@@ -435,7 +435,7 @@ public final class ExtraContainers {
         addSwitchIfItemExists(extraGroup, "key.quickshulker.config.quickJukebox", p -> p.equals("jukebox"), options.quickJukebox, value -> options.quickJukebox = value);
         addSwitchIfItemExists(extraGroup, "key.quickshulker.config.quickComposter", p -> p.equals("composter"), options.quickComposter, value -> options.quickComposter = value);
         addSwitchIfItemExists(extraGroup, "key.quickshulker.config.quickCauldron", p -> p.equals("cauldron"), options.quickCauldron, value -> options.quickCauldron = value);
-        // 创造区顺序：箱子，木桶，铜箱子，陷阱箱，漏斗，投掷器，发射器，合成器，讲台，展示架，雕纹书架，饰纹陶罐，盔甲架，漏斗矿车，运输矿车，运输船，动力矿车
+        // 创造区顺序：箱子，木桶，铜箱子，陷阱箱，漏斗，投掷器，发射器，合成器，讲台，展示架，雕纹书架，饰纹陶罐，盔甲架，漏斗矿车，运输矿车，运输船
         addSwitchIfItemExists(creativeGroup, "block.minecraft.chest", p -> p.equals("chest"), options.quickChest, value -> options.quickChest = value);
         addSwitchIfItemExists(creativeGroup, "block.minecraft.barrel", p -> p.equals("barrel"), options.quickBarrel, value -> options.quickBarrel = value);
         addSwitchIfItemExists(creativeGroup, "key.quickshulker.config.quickCopperChest", p -> p.endsWith("copper_chest"), options.quickCopperChest, value -> options.quickCopperChest = value);
@@ -452,6 +452,5 @@ public final class ExtraContainers {
         addSwitchIfItemExists(creativeGroup, "key.quickshulker.config.quickHopperMinecart", p -> p.equals("hopper_minecart"), options.quickHopperMinecart, value -> options.quickHopperMinecart = value);
         addSwitchIfItemExists(creativeGroup, "key.quickshulker.config.quickChestMinecart", p -> p.equals("chest_minecart"), options.quickChestMinecart, value -> options.quickChestMinecart = value);
         addSwitchIfItemExists(creativeGroup, "key.quickshulker.config.quickChestBoat", p -> p.endsWith("_chest_boat") || p.endsWith("_chest_raft"), options.quickChestBoat, value -> options.quickChestBoat = value);
-        addSwitchIfItemExists(creativeGroup, "key.quickshulker.config.quickFurnaceMinecart", p -> p.equals("furnace_minecart"), options.quickFurnaceMinecart, value -> options.quickFurnaceMinecart = value);
     }
 }
