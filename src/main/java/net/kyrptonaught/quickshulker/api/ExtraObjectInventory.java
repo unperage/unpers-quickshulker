@@ -18,6 +18,7 @@
 //$$ import net.minecraft.world.inventory.ContainerData;
 //$$ import net.minecraft.world.entity.EquipmentSlot;
 //$$ import net.minecraft.world.entity.Entity;
+//$$ import net.minecraft.world.entity.EntityType;
 //$$ import net.minecraft.world.entity.decoration.ArmorStand;
 //$$ import net.minecraft.world.entity.vehicle.minecart.MinecartFurnace;
 //$$ import net.minecraft.world.item.ItemStack;
