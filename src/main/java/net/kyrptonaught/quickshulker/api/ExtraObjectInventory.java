@@ -113,10 +113,10 @@
 //$$         return realSize;
 //$$     }
 //$$
-//$$     /** 单格对象每格最多 1 个；展示架可正常堆叠。 */
+//$$     /** 单格对象每格最多 1 个；展示架与动力矿车（燃料入口，可一次放一整叠）可正常堆叠。 */
 //$$     @Override
 //$$     public int getMaxStackSize() {
-//$$         return kind == Kind.SHELF ? 64 : 1;
+//$$         return kind == Kind.SHELF || kind == Kind.FURNACE_MINECART ? 64 : 1;
 //$$     }
 //$$
 //$$     private ItemStack read(int i) {
@@ -139,16 +139,8 @@
 //$$             case JUKEBOX -> setJukeboxItem((JukeboxBlockEntity) target, s.copy());
 //$$             case POT -> ((DecoratedPotBlockEntity) target).setTheItem(s.copy());
 //$$             case ARMOR_STAND -> ((ArmorStand) target).setItemSlot(STAND_SLOTS[i], s.copy());
+//$$             // 动力矿车不走 write：燃料按叠处理，见 consumeFurnaceFuel()
 //$$             case FURNACE_MINECART -> {
-//$$                 // 注意：第二个参数传的是矿车自身位置，addFuel 算出的 push 恒为零——方向由 FurnaceMinecartLaunch 在放置时写入。
-//$$                 if (!s.isEmpty()) {
-//$$                     MinecartFurnace cart = (MinecartFurnace) target;
-//$$                     if (!cart.addFuel(((Entity) target).position(), s.copyWithCount(1)) && furnaceFuel() < FURNACE_MAX_FUEL) {
-//$$                         // 原版 addFuel 在 燃料+3600 超过 32000 时直接拒绝这一块；这里把不足 3600 的余量补满到 32000，
-//$$                         // 让界面燃料值能够真正到达 32000/32000（满值显示绿色）。
-//$$                         setFurnaceFuel(FURNACE_MAX_FUEL);
-//$$                     }
-//$$                 }
 //$$             }
 //$$         }
 //$$     }
@@ -173,11 +165,12 @@
 //$$         super.setChanged();
 //$$         if (loading || consuming || stack.isEmpty()) return;
 //$$         try {
-//$$             for (int i = 0; i < Math.min(realSize, getContainerSize()); i++) write(i, getItem(i));
 //$$             if (kind == Kind.FURNACE_MINECART) {
-//$$                 consuming = true;
-//$$                 super.setItem(0, ItemStack.EMPTY);
-//$$                 consuming = false;
+//$$                 // 动力矿车：槽位里是一叠燃料，逐块（每块 +3600，封顶 32000，到顶的那一块按补满处理）消耗；
+//$$                 // 没被消耗的剩余燃料留在槽位里（不吞物品），可再取回。
+//$$                 consumeFurnaceFuel();
+//$$             } else {
+//$$                 for (int i = 0; i < Math.min(realSize, getContainerSize()); i++) write(i, getItem(i));
 //$$             }
 //$$             switch (kind) {
 //$$                 case FURNACE_MINECART -> saveFurnaceMinecart();
@@ -201,6 +194,27 @@
 //$$         Tag fuelTag = full.get("Fuel");
 //$$         if (fuelTag != null) clean.put("Fuel", fuelTag.copy());
 //$$         stack.set(DataComponents.ENTITY_DATA, TypedEntityData.of(vehicle.getType(), clean));
+//$$     }
+//$$
+//$$     /** 把槽位里的燃料叠按块消耗进 MinecartFurnace.fuel：每块 +3600，封顶 32000（到顶的那一块按补满处理）。 */
+//$$     private void consumeFurnaceFuel() {
+//$$         ItemStack input = super.getItem(0);
+//$$         if (input.isEmpty()) return;
+//$$         int fuel = furnaceFuel();
+//$$         if (fuel >= FURNACE_MAX_FUEL) return;
+//$$         int count = input.getCount();
+//$$         int consumed = 0;
+//$$         while (consumed < count && fuel < FURNACE_MAX_FUEL) {
+//$$             fuel = Math.min(FURNACE_MAX_FUEL, fuel + FURNACE_FUEL_PER_ITEM);
+//$$             consumed++;
+//$$         }
+//$$         setFurnaceFuel(fuel);
+//$$         consuming = true;
+//$$         try {
+//$$             super.setItem(0, consumed >= count ? ItemStack.EMPTY : input.copyWithCount(count - consumed));
+//$$         } finally {
+//$$             consuming = false;
+//$$         }
 //$$     }
 //$$
 //$$     private void saveArmorStand() {

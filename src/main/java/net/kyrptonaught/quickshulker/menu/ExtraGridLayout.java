@@ -42,9 +42,12 @@
 //$$         return armor;
 //$$     }
 //$$
-//$$     /** 每格是否最多只收 1 个物品（展示架可以堆叠；讲台/雕纹书架/唱片机/饰纹陶罐/盔甲架的 canPlaceItem 都要求 count==1）。 */
+//$$     /**
+//$$      * 每格是否最多只收 1 个物品（展示架与动力矿车可以整叠放入；讲台/雕纹书架/唱片机/饰纹陶罐/盔甲架的
+//$$      * canPlaceItem 都要求 count==1，快速移动整叠时只送 1 个）。
+//$$      */
 //$$     public boolean singleItemPerSlot() {
-//$$         return this != SHELF;
+//$$         return this != SHELF && this != FURNACE;
 //$$     }
 //$$
 //$$     /** 第 i 个容器槽位在 9 列虚拟网格中的列（0..8）。 */
