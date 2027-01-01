@@ -28,26 +28,24 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.EntityBlock;
 import net.minecraft.world.level.block.entity.BlockEntity;
-//#if MC >= 1.21.11
-//$$ import net.kyrptonaught.quickshulker.api.ExtraObjectInventory;
-//$$ import net.kyrptonaught.quickshulker.api.ItemCrafterBlockEntity;
-//$$ import net.kyrptonaught.quickshulker.menu.ExtraGridLayout;
-//$$ import net.kyrptonaught.quickshulker.menu.ExtraGridMenu;
-//$$ import net.minecraft.resources.Identifier;
-//$$ import net.minecraft.world.entity.Entity;
-//$$ import net.minecraft.world.entity.EntityType;
-//$$ import net.minecraft.world.entity.decoration.ArmorStand;
-//$$ import net.minecraft.world.entity.player.Player;
-//$$ import net.minecraft.world.entity.vehicle.boat.ChestBoat;
-//$$ import net.minecraft.world.entity.vehicle.boat.ChestRaft;
-//$$ import net.minecraft.world.entity.vehicle.minecart.MinecartChest;
-//$$ import net.minecraft.world.entity.vehicle.minecart.MinecartFurnace;
-//$$ import net.minecraft.world.entity.vehicle.minecart.MinecartHopper;
-//$$ import net.minecraft.world.item.BlockItem;
-//$$ import net.minecraft.world.item.Items;
-//#endif
-//#if MC >= 1.21.11 && MC < 26.3
-//$$ import net.kyrptonaught.quickshulker.menu.ExtraGridTypes;
+ import net.kyrptonaught.quickshulker.api.ExtraObjectInventory;
+ import net.kyrptonaught.quickshulker.api.ItemCrafterBlockEntity;
+ import net.kyrptonaught.quickshulker.menu.ExtraGridLayout;
+ import net.kyrptonaught.quickshulker.menu.ExtraGridMenu;
+ import net.minecraft.resources.Identifier;
+ import net.minecraft.world.entity.Entity;
+ import net.minecraft.world.entity.EntityType;
+ import net.minecraft.world.entity.decoration.ArmorStand;
+ import net.minecraft.world.entity.player.Player;
+ import net.minecraft.world.entity.vehicle.boat.ChestBoat;
+ import net.minecraft.world.entity.vehicle.boat.ChestRaft;
+ import net.minecraft.world.entity.vehicle.minecart.MinecartChest;
+ import net.minecraft.world.entity.vehicle.minecart.MinecartFurnace;
+ import net.minecraft.world.entity.vehicle.minecart.MinecartHopper;
+ import net.minecraft.world.item.BlockItem;
+ import net.minecraft.world.item.Items;
+//#if MC < 26.3
+ import net.kyrptonaught.quickshulker.menu.ExtraGridTypes;
 //#endif
 //#if MC >= 26.3
 //$$ import net.kyrptonaught.quickshulker.api.CauldronInventory;
@@ -113,14 +111,12 @@ public final class ExtraContainers {
         register(() -> options.quickBarrel, Blocks.BARREL, "block.minecraft.barrel",
                 SoundEvents.BARREL_OPEN, SoundEvents.BARREL_CLOSE, Kind.CHEST);
 
-        //#if MC >= 1.21.11
-        //$$ registerSecondBatch(options);
-        //$$ registerCrafter(options);
-        //#endif
-        //#if MC >= 1.21.11 && MC < 26.3
-        //$$ // 26.1/26.2 的第三批虚拟网格仍用自建菜单类型注册
-        //$$ net.kyrptonaught.quickshulker.menu.ExtraGridTypes.init();
-        //$$ registerThirdBatch(options);
+        registerSecondBatch(options);
+        registerCrafter(options);
+//#if MC < 26.3
+        // 26.1/26.2 的第三批虚拟网格仍用自建菜单类型注册
+        net.kyrptonaught.quickshulker.menu.ExtraGridTypes.init();
+        registerThirdBatch(options);
         //#endif
         //#if MC >= 26.3
         //$$ // 26.3 起不再注册任何自定义 MenuType，改用原版菜单 + 自定义界面包（修复未装模组客户端进服失败）
@@ -190,106 +186,104 @@ public final class ExtraContainers {
         };
     }
 
-    //#if MC >= 1.21.11
-    //$$ /** 第二批：所有铜箱子（氧化/打蜡变体按注册表 id 扫描全部覆盖）、漏斗矿车、运输矿车、全部运输船。 */
-    //$$ private static void registerSecondBatch(ConfigOptions options) {
-    //$$     for (Item item : BuiltInRegistries.ITEM) {
-    //$$         Identifier id = BuiltInRegistries.ITEM.getKey(item);
-    //$$         if (id == null || !id.getPath().endsWith("copper_chest")) continue;
-    //$$         if (!(item instanceof BlockItem blockItem)) continue;
-    //$$         Block block = blockItem.getBlock();
-    //$$         boolean oxidized = id.getPath().contains("oxidized");
-    //$$         boolean weathered = id.getPath().contains("weathered");
-    //$$         SoundEvent open = oxidized ? SoundEvents.COPPER_CHEST_OXIDIZED_OPEN : weathered ? SoundEvents.COPPER_CHEST_WEATHERED_OPEN : SoundEvents.COPPER_CHEST_OPEN;
-    //$$         SoundEvent close = oxidized ? SoundEvents.COPPER_CHEST_OXIDIZED_CLOSE : weathered ? SoundEvents.COPPER_CHEST_WEATHERED_CLOSE : SoundEvents.COPPER_CHEST_CLOSE;
-    //$$         register(() -> options.quickCopperChest, item, block, ItemStack::getHoverName, open, close, Kind.CHEST);
-    //$$     }
-    //$$     register(() -> options.quickHopperMinecart, Items.HOPPER_MINECART, null, ItemStack::getHoverName, null, null, Kind.HOPPER);
-    //$$     register(() -> options.quickChestMinecart, Items.CHEST_MINECART, null, ItemStack::getHoverName, null, null, Kind.CHEST);
-    //$$     for (Item item : BuiltInRegistries.ITEM) {
-    //$$         Identifier id = BuiltInRegistries.ITEM.getKey(item);
-    //$$         if (id == null) continue;
-    //$$         String path = id.getPath();
-    //$$         if (!path.endsWith("_chest_boat") && !path.endsWith("_chest_raft")) continue;
-    //$$         register(() -> options.quickChestBoat, item, null, ItemStack::getHoverName, null, null, Kind.CHEST);
-    //$$     }
-    //$$ }
-    //$$
-    //$$ /** 第四批：合成器（Crafter）—— 沿用原版 CrafterMenu / CrafterScreen，物品组件持久化见 ItemCrafterBlockEntity。 */
-    //$$ private static void registerCrafter(ConfigOptions options) {
-    //$$     new QuickOpenableRegistry.Builder()
-    //$$             .setItemInstance(Items.CRAFTER)
-    //$$             .canOpen(() -> options.quickCrafter)
-    //$$             .extraContainer()
-    //$$             .creativeOnly()
-    //$$             .supportsBundleing(false)
-    //$$             .setOpenAction((player, stack) -> {
-    //$$                 if (!(player instanceof ServerPlayer sp) || !sp.isCreative()) return;
-    //$$                 sp.openMenu(new SimpleMenuProvider((syncId, inv, p) -> {
-    //$$                     RegistryAccess reg = p.level().registryAccess();
-    //$$                     ItemCrafterBlockEntity crafter = new ItemCrafterBlockEntity(stack, reg, () -> syncBack(sp));
-    //$$                     return crafter.createMenu(syncId, inv);
-    //$$                 }, stack.getHoverName()));
-    //$$             })
-    //$$             .register();
-    //$$ }
-    //#endif
+    /** 第二批：所有铜箱子（氧化/打蜡变体按注册表 id 扫描全部覆盖）、漏斗矿车、运输矿车、全部运输船。 */
+    private static void registerSecondBatch(ConfigOptions options) {
+        for (Item item : BuiltInRegistries.ITEM) {
+            Identifier id = BuiltInRegistries.ITEM.getKey(item);
+            if (id == null || !id.getPath().endsWith("copper_chest")) continue;
+            if (!(item instanceof BlockItem blockItem)) continue;
+            Block block = blockItem.getBlock();
+            boolean oxidized = id.getPath().contains("oxidized");
+            boolean weathered = id.getPath().contains("weathered");
+            SoundEvent open = oxidized ? SoundEvents.COPPER_CHEST_OXIDIZED_OPEN : weathered ? SoundEvents.COPPER_CHEST_WEATHERED_OPEN : SoundEvents.COPPER_CHEST_OPEN;
+            SoundEvent close = oxidized ? SoundEvents.COPPER_CHEST_OXIDIZED_CLOSE : weathered ? SoundEvents.COPPER_CHEST_WEATHERED_CLOSE : SoundEvents.COPPER_CHEST_CLOSE;
+            register(() -> options.quickCopperChest, item, block, ItemStack::getHoverName, open, close, Kind.CHEST);
+        }
+        register(() -> options.quickHopperMinecart, Items.HOPPER_MINECART, null, ItemStack::getHoverName, null, null, Kind.HOPPER);
+        register(() -> options.quickChestMinecart, Items.CHEST_MINECART, null, ItemStack::getHoverName, null, null, Kind.CHEST);
+        for (Item item : BuiltInRegistries.ITEM) {
+            Identifier id = BuiltInRegistries.ITEM.getKey(item);
+            if (id == null) continue;
+            String path = id.getPath();
+            if (!path.endsWith("_chest_boat") && !path.endsWith("_chest_raft")) continue;
+            register(() -> options.quickChestBoat, item, null, ItemStack::getHoverName, null, null, Kind.CHEST);
+        }
+    }
+    
+    /** 第四批：合成器（Crafter）—— 沿用原版 CrafterMenu / CrafterScreen，物品组件持久化见 ItemCrafterBlockEntity。 */
+    private static void registerCrafter(ConfigOptions options) {
+        new QuickOpenableRegistry.Builder()
+                .setItemInstance(Items.CRAFTER)
+                .canOpen(() -> options.quickCrafter)
+                .extraContainer()
+                .creativeOnly()
+                .supportsBundleing(false)
+                .setOpenAction((player, stack) -> {
+                    if (!(player instanceof ServerPlayer sp) || !sp.isCreative()) return;
+                    sp.openMenu(new SimpleMenuProvider((syncId, inv, p) -> {
+                        RegistryAccess reg = p.level().registryAccess();
+                        ItemCrafterBlockEntity crafter = new ItemCrafterBlockEntity(stack, reg, () -> syncBack(sp));
+                        return crafter.createMenu(syncId, inv);
+                    }, stack.getHoverName()));
+                })
+                .register();
+    }
 
-    //#if MC >= 1.21.11 && MC < 26.3
-    //$$ /** 第三批（26.1/26.2 旧路径）：展示架（全部变体）、讲台、雕纹书架、唱片机、饰纹陶罐、盔甲架、动力矿车 —— 用自建虚拟网格界面承载。 */
-    //$$ private static void registerThirdBatch(ConfigOptions options) {
-    //$$     for (Item item : BuiltInRegistries.ITEM) {
-    //$$         Identifier id = BuiltInRegistries.ITEM.getKey(item);
-    //$$         if (id == null || !id.getPath().endsWith("_shelf")) continue;
-    //$$         if (!(item instanceof BlockItem blockItem) || !(blockItem.getBlock() instanceof EntityBlock)) continue;
-    //$$         registerObject(() -> options.quickShelf, item, blockItem.getBlock(), ExtraObjectInventory.Kind.SHELF);
-    //$$     }
-    //$$     registerObject(() -> options.quickLectern, Items.LECTERN, Blocks.LECTERN, ExtraObjectInventory.Kind.LECTERN);
-    //$$     registerObject(() -> options.quickChiseledBookshelf, Items.CHISELED_BOOKSHELF, Blocks.CHISELED_BOOKSHELF, ExtraObjectInventory.Kind.CHISELED);
-    //$$     registerObject(() -> options.quickJukebox, Items.JUKEBOX, Blocks.JUKEBOX, ExtraObjectInventory.Kind.JUKEBOX);
-    //$$     registerObject(() -> options.quickDecoratedPot, Items.DECORATED_POT, Blocks.DECORATED_POT, ExtraObjectInventory.Kind.POT);
-    //$$     registerObject(() -> options.quickArmorStand, Items.ARMOR_STAND, null, ExtraObjectInventory.Kind.ARMOR_STAND);
-    //$$     registerObject(() -> options.quickFurnaceMinecart, Items.FURNACE_MINECART, null, ExtraObjectInventory.Kind.FURNACE_MINECART);
-    //$$ }
-    //$$
-    //$$ private static void registerObject(BooleanSupplier enabled, Item item, Block block, ExtraObjectInventory.Kind kind) {
-    //$$     // 唱片机已改为生存可用；第三批其余对象仍仅创造模式可用
-    //$$     boolean survival = kind == ExtraObjectInventory.Kind.JUKEBOX;
-    //$$     QuickOpenableRegistry.Builder builder = new QuickOpenableRegistry.Builder()
-    //$$             .setItemInstance(item)
-    //$$             .canOpen(enabled)
-    //$$             .extraContainer()
-    //$$             .supportsBundleing(false);
-    //$$     if (!survival) builder.creativeOnly();
-    //$$     builder.setOpenAction((player, stack) -> {
-    //$$                 if (!(player instanceof ServerPlayer sp) || (!survival && !sp.isCreative())) return;
-    //$$                 sp.openMenu(new SimpleMenuProvider((syncId, inv, p) -> {
-    //$$                     RegistryAccess reg = p.level().registryAccess();
-    //$$                     Object target = createObjectTarget(item, block, kind, p);
-    //$$                     ExtraGridLayout layout = ExtraGridLayout.forKind(kind);
-    //$$                     ExtraObjectInventory owned = new ExtraObjectInventory(layout.slotCount(), stack, target, kind, reg, () -> syncBack(sp), sp);
-    //$$                     return new ExtraGridMenu(ExtraGridTypes.typeFor(layout), syncId, inv, owned, layout);
-    //$$                 }, stack.getHoverName()));
-    //$$             })
-    //$$             .register();
-    //$$ }
-    //$$
-    //$$ /** 菜单用的临时目标对象（不加入世界）：盔甲架/矿车/船用实体，方块容器用方块实体。 */
-    //$$ @SuppressWarnings({"rawtypes", "unchecked"})
-    //$$ private static Object createObjectTarget(Item item, Block block, ExtraObjectInventory.Kind kind, Player player) {
-    //$$     if (block == null && kind == ExtraObjectInventory.Kind.ARMOR_STAND) {
-    //$$         EntityType type = BuiltInRegistries.ENTITY_TYPE.getValue(Identifier.fromNamespaceAndPath("minecraft", "armor_stand"));
-    //$$         return new ArmorStand(type, player.level());
-    //$$     }
-    //$$     if (block == null) {
-    //$$         Entity target = createVehicle(item, player.level());
-    //$$         if (target == null) throw new IllegalStateException("No entity for " + item);
-    //$$         return target;
-    //$$     }
-    //$$     BlockEntity be = ((EntityBlock) block).newBlockEntity(BlockPos.ZERO, block.defaultBlockState());
-    //$$     if (be == null) throw new IllegalStateException("No block entity for " + item);
-    //$$     return be;
-    //$$ }
+//#if MC < 26.3
+    /** 第三批（26.1/26.2 旧路径）：展示架（全部变体）、讲台、雕纹书架、唱片机、饰纹陶罐、盔甲架、动力矿车 —— 用自建虚拟网格界面承载。 */
+    private static void registerThirdBatch(ConfigOptions options) {
+        for (Item item : BuiltInRegistries.ITEM) {
+            Identifier id = BuiltInRegistries.ITEM.getKey(item);
+            if (id == null || !id.getPath().endsWith("_shelf")) continue;
+            if (!(item instanceof BlockItem blockItem) || !(blockItem.getBlock() instanceof EntityBlock)) continue;
+            registerObject(() -> options.quickShelf, item, blockItem.getBlock(), ExtraObjectInventory.Kind.SHELF);
+        }
+        registerObject(() -> options.quickLectern, Items.LECTERN, Blocks.LECTERN, ExtraObjectInventory.Kind.LECTERN);
+        registerObject(() -> options.quickChiseledBookshelf, Items.CHISELED_BOOKSHELF, Blocks.CHISELED_BOOKSHELF, ExtraObjectInventory.Kind.CHISELED);
+        registerObject(() -> options.quickJukebox, Items.JUKEBOX, Blocks.JUKEBOX, ExtraObjectInventory.Kind.JUKEBOX);
+        registerObject(() -> options.quickDecoratedPot, Items.DECORATED_POT, Blocks.DECORATED_POT, ExtraObjectInventory.Kind.POT);
+        registerObject(() -> options.quickArmorStand, Items.ARMOR_STAND, null, ExtraObjectInventory.Kind.ARMOR_STAND);
+        registerObject(() -> options.quickFurnaceMinecart, Items.FURNACE_MINECART, null, ExtraObjectInventory.Kind.FURNACE_MINECART);
+    }
+    
+    private static void registerObject(BooleanSupplier enabled, Item item, Block block, ExtraObjectInventory.Kind kind) {
+        // 唱片机已改为生存可用；第三批其余对象仍仅创造模式可用
+        boolean survival = kind == ExtraObjectInventory.Kind.JUKEBOX;
+        QuickOpenableRegistry.Builder builder = new QuickOpenableRegistry.Builder()
+                .setItemInstance(item)
+                .canOpen(enabled)
+                .extraContainer()
+                .supportsBundleing(false);
+        if (!survival) builder.creativeOnly();
+        builder.setOpenAction((player, stack) -> {
+                    if (!(player instanceof ServerPlayer sp) || (!survival && !sp.isCreative())) return;
+                    sp.openMenu(new SimpleMenuProvider((syncId, inv, p) -> {
+                        RegistryAccess reg = p.level().registryAccess();
+                        Object target = createObjectTarget(item, block, kind, p);
+                        ExtraGridLayout layout = ExtraGridLayout.forKind(kind);
+                        ExtraObjectInventory owned = new ExtraObjectInventory(layout.slotCount(), stack, target, kind, reg, () -> syncBack(sp), sp);
+                        return new ExtraGridMenu(ExtraGridTypes.typeFor(layout), syncId, inv, owned, layout);
+                    }, stack.getHoverName()));
+                })
+                .register();
+    }
+    
+    /** 菜单用的临时目标对象（不加入世界）：盔甲架/矿车/船用实体，方块容器用方块实体。 */
+    @SuppressWarnings({"rawtypes", "unchecked"})
+    private static Object createObjectTarget(Item item, Block block, ExtraObjectInventory.Kind kind, Player player) {
+        if (block == null && kind == ExtraObjectInventory.Kind.ARMOR_STAND) {
+            EntityType type = BuiltInRegistries.ENTITY_TYPE.getValue(Identifier.fromNamespaceAndPath("minecraft", "armor_stand"));
+            return new ArmorStand(type, player.level());
+        }
+        if (block == null) {
+            Entity target = createVehicle(item, player.level());
+            if (target == null) throw new IllegalStateException("No entity for " + item);
+            return target;
+        }
+        BlockEntity be = ((EntityBlock) block).newBlockEntity(BlockPos.ZERO, block.defaultBlockState());
+        if (be == null) throw new IllegalStateException("No block entity for " + item);
+        return be;
+    }
     //#endif
 
     //#if MC >= 26.3
@@ -394,19 +388,15 @@ public final class ExtraContainers {
      */
     @SuppressWarnings({"rawtypes", "unchecked"})
     private static net.minecraft.world.entity.Entity createVehicle(Item item, net.minecraft.world.level.Level level) {
-        //#if MC >= 1.21.11
-        //$$ Identifier id = BuiltInRegistries.ITEM.getKey(item);
-        //$$ if (id == null) return null;
-        //$$ EntityType type = BuiltInRegistries.ENTITY_TYPE.getValue(Identifier.fromNamespaceAndPath(id.getNamespace(), id.getPath()));
-        //$$ if (type == null) return null;
-        //$$ if (item == Items.HOPPER_MINECART) return new MinecartHopper(type, level);
-        //$$ if (item == Items.CHEST_MINECART) return new MinecartChest(type, level);
-        //$$ if (item == Items.FURNACE_MINECART) return new MinecartFurnace(type, level);
-        //$$ if (id.getPath().endsWith("_chest_raft")) return new ChestRaft(type, level, () -> item);
-        //$$ return new ChestBoat(type, level, () -> item);
-        //#else
-        return null;
-        //#endif
+        Identifier id = BuiltInRegistries.ITEM.getKey(item);
+        if (id == null) return null;
+        EntityType type = BuiltInRegistries.ENTITY_TYPE.getValue(Identifier.fromNamespaceAndPath(id.getNamespace(), id.getPath()));
+        if (type == null) return null;
+        if (item == Items.HOPPER_MINECART) return new MinecartHopper(type, level);
+        if (item == Items.CHEST_MINECART) return new MinecartChest(type, level);
+        if (item == Items.FURNACE_MINECART) return new MinecartFurnace(type, level);
+        if (id.getPath().endsWith("_chest_raft")) return new ChestRaft(type, level, () -> item);
+        return new ChestBoat(type, level, () -> item);
     }
 
     /**

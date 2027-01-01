@@ -137,15 +137,13 @@ public class QuickShulkerModClient implements ClientModInitializer {
         //#else
         ClientTickEvents.START_WORLD_TICK.register(ModKeyCallback::onKeyPressed);
         //#endif
-        //#if MC >= 1.21.11
-        //$$ // 物品形式唱片机的播放 / 停止包与客户端跟随音效
-        //$$ net.kyrptonaught.quickshulker.network.ItemJukeboxPacket.registerClientReceiver();
-        //$$ net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents.DISCONNECT.register(
-        //$$         (handler, client) -> ItemJukeboxSoundPlayer.stopAll());
-        //#endif
-        //#if MC >= 1.21.11 && MC < 26.3
-        //$$ // 1.21.11 ~ 26.2 的第三批虚拟网格仍用自建菜单类型
-        //$$ ExtraGridScreenLegacy.register();
+        // 物品形式唱片机的播放 / 停止包与客户端跟随音效
+        net.kyrptonaught.quickshulker.network.ItemJukeboxPacket.registerClientReceiver();
+        net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents.DISCONNECT.register(
+                (handler, client) -> ItemJukeboxSoundPlayer.stopAll());
+        //#if MC < 26.3
+        // 26.3 之前（1.21.11 ~ 26.2）的自定义菜单界面用自建菜单类型注册
+        ExtraGridScreenLegacy.register();
         //#endif
         //#if MC >= 26.3
         //$$ // 自定义界面包（收纳袋 / 第三批虚拟网格 / 堆肥桶 / 炼药锅）：把原版临时菜单换成对应界面
