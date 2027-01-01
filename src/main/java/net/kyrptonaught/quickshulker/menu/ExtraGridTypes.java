@@ -9,6 +9,9 @@
  import net.minecraft.core.registries.BuiltInRegistries;
  import net.minecraft.resources.Identifier;
  import net.minecraft.world.SimpleContainer;
+import net.minecraft.world.inventory.SimpleContainerData;
+import net.kyrptonaught.quickshulker.bundle.BundleContainer;
+import net.kyrptonaught.quickshulker.bundle.BundleItemMenu;
  import net.minecraft.world.flag.FeatureFlags;
  import net.minecraft.world.inventory.MenuType;
 
@@ -30,6 +33,34 @@
      public static final MenuType<ExtraGridMenu> BOOKS = create("extra_grid_books", ExtraGridLayout.BOOKS);
      public static final MenuType<ExtraGridMenu> ARMOR = create("extra_grid_armor", ExtraGridLayout.ARMOR);
      public static final MenuType<ExtraGridMenu> FURNACE = create("extra_grid_furnace", ExtraGridLayout.FURNACE);
+    /** 收纳袋 / 堆肥桶 / 炼药锅的自建菜单类型（1.21.11 ~ 26.2 旧通道；26.3 起改用原版菜单 + 自定义界面包）。 */
+    public static final MenuType<BundleItemMenu> BUNDLE = createBundle("bundle_item");
+    public static final MenuType<ComposterMenu> COMPOSTER = createAux("composter", 1);
+    public static final MenuType<CauldronMenu> CAULDRON = createAux2("cauldron", 2);
+
+    private static MenuType<BundleItemMenu> createBundle(String path) {
+        AtomicReference<MenuType<BundleItemMenu>> self = new AtomicReference<>();
+        MenuType<BundleItemMenu> type = new MenuType<BundleItemMenu>((syncId, inv) ->
+                new BundleItemMenu(self.get(), syncId, inv, new BundleContainer(BundleItemMenu.CONTAINER_SIZE)), FeatureFlags.VANILLA_SET);
+        self.set(type);
+        return Registry.register(BuiltInRegistries.MENU, Identifier.fromNamespaceAndPath(QuickShulkerMod.MOD_ID, path), type);
+    }
+
+    private static MenuType<ComposterMenu> createAux(String path, int dataSlots) {
+        AtomicReference<MenuType<ComposterMenu>> self = new AtomicReference<>();
+        MenuType<ComposterMenu> type = new MenuType<ComposterMenu>((syncId, inv) ->
+                new ComposterMenu(self.get(), syncId, inv, new SimpleContainer(1), new SimpleContainerData(dataSlots)), FeatureFlags.VANILLA_SET);
+        self.set(type);
+        return Registry.register(BuiltInRegistries.MENU, Identifier.fromNamespaceAndPath(QuickShulkerMod.MOD_ID, path), type);
+    }
+
+    private static MenuType<CauldronMenu> createAux2(String path, int dataSlots) {
+        AtomicReference<MenuType<CauldronMenu>> self = new AtomicReference<>();
+        MenuType<CauldronMenu> type = new MenuType<CauldronMenu>((syncId, inv) ->
+                new CauldronMenu(self.get(), syncId, inv, new SimpleContainer(1), new SimpleContainerData(dataSlots)), FeatureFlags.VANILLA_SET);
+        self.set(type);
+        return Registry.register(BuiltInRegistries.MENU, Identifier.fromNamespaceAndPath(QuickShulkerMod.MOD_ID, path), type);
+    }
 
      private ExtraGridTypes() {
      }

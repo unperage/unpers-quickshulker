@@ -96,3 +96,111 @@
 //$$     }
 //$$ }
 //#endif
+
+
+//#if MC < 26.3
+// LEGACY-PORT: 1.21.11 ~ 26.2 的收纳袋容器（旧版 BundleContents：1.21.11 为 ItemStack 列表，26.1/26.2 为 ItemStackTemplate 列表）
+package net.kyrptonaught.quickshulker.bundle;
+
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.world.SimpleContainer;
+import net.minecraft.world.entity.ContainerUser;
+import net.minecraft.world.item.ItemStack;
+//#if MC >= 26.1
+//$$ import net.minecraft.world.item.ItemStackTemplate;
+//#endif
+import net.minecraft.world.item.component.BundleContents;
+import org.apache.commons.lang3.math.Fraction;
+
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
+
+public class BundleContainer extends SimpleContainer {
+    private final ItemStack itemStack;
+    private final int size;
+
+    public BundleContainer(int size) {
+        super(size);
+        this.itemStack = ItemStack.EMPTY;
+        this.size = size;
+    }
+
+    public BundleContainer(ItemStack itemStack, int size) {
+        super(getItemsArray(itemStack, size));
+        this.itemStack = itemStack;
+        this.size = size;
+    }
+
+    public static ItemStack[] getItemsArray(ItemStack usedStack, int size) {
+        ItemStack[] itemStacks = new ItemStack[size];
+        Arrays.fill(itemStacks, ItemStack.EMPTY);
+        BundleContents contents = usedStack.getComponents().get(DataComponents.BUNDLE_CONTENTS);
+        if (contents == null) return itemStacks;
+        List<ItemStack> stored = new ArrayList<>();
+        for (ItemStack s : contents.items()) stored.add(s.copy());
+        ItemStack[] arr = stored.toArray(new ItemStack[0]);
+        System.arraycopy(arr, 0, itemStacks, 0, Math.min(arr.length, size));
+        return itemStacks;
+    }
+
+    public BundleContents getBundleContents() {
+        return this.itemStack.getComponents().get(DataComponents.BUNDLE_CONTENTS);
+    }
+
+    public BundleContents getBundleContentsByItems() {
+        return buildContents(-1);
+    }
+
+    public BundleContents getBundleContentsExcluding(int excludedSlot) {
+        return buildContents(excludedSlot);
+    }
+
+    private BundleContents buildContents(int excludedSlot) {
+//#if MC >= 26.1
+//$$         List<ItemStackTemplate> list = new ArrayList<>();
+//$$         for (int i = 0; i < this.getContainerSize(); i++) {
+//$$             if (i == excludedSlot) continue;
+//$$             ItemStack stack = this.getItem(i);
+//$$             if (!stack.isEmpty()) list.add(ItemStackTemplate.fromNonEmptyStack(stack));
+//$$         }
+//$$         return new BundleContents(list);
+//#else
+        List<ItemStack> list = new ArrayList<>();
+        for (int i = 0; i < this.getContainerSize(); i++) {
+            if (i == excludedSlot) continue;
+            ItemStack stack = this.getItem(i);
+            if (!stack.isEmpty()) list.add(stack.copy());
+        }
+        return new BundleContents(list);
+//#endif
+    }
+
+    public int countCanInsertToBundle(ItemStack insertStack) {
+        BundleContents.Mutable builder = new BundleContents.Mutable(getBundleContentsByItems());
+        return builder.tryInsert(insertStack.copy());
+    }
+
+    public static boolean isFull(ItemStack bundleItem) {
+        BundleContents content = bundleItem.getComponents().get(DataComponents.BUNDLE_CONTENTS);
+        if (content == null) return true;
+//#if MC >= 26.1
+//$$         return content.weight().getOrThrow().compareTo(Fraction.ONE) >= 0;
+//#else
+        return content.weight().compareTo(Fraction.ONE) >= 0;
+//#endif
+    }
+
+    @Override
+    public void setChanged() {
+        super.setChanged();
+        if (this.itemStack.isEmpty()) return;
+        this.itemStack.set(DataComponents.BUNDLE_CONTENTS, getBundleContentsByItems());
+    }
+
+    @Override
+    public void stopOpen(ContainerUser user) {
+        setChanged();
+    }
+}
+//#endif

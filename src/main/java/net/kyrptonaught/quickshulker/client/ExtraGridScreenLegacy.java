@@ -18,6 +18,9 @@
          MenuScreens.register(ExtraGridTypes.BOOKS, ExtraGridScreen::new);
          MenuScreens.register(ExtraGridTypes.ARMOR, ExtraGridScreen::new);
          MenuScreens.register(ExtraGridTypes.FURNACE, ExtraGridScreen::new);
+        MenuScreens.register(ExtraGridTypes.BUNDLE, BundleItemScreen::new);
+        MenuScreens.register(ExtraGridTypes.COMPOSTER, ComposterScreen::new);
+        MenuScreens.register(ExtraGridTypes.CAULDRON, CauldronScreen::new);
      }
  }
 //#endif

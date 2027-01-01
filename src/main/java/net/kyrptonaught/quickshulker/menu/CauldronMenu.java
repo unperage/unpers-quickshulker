@@ -199,3 +199,192 @@
 //$$     }
 //$$ }
 //#endif
+
+
+//#if MC < 26.3
+// LEGACY-PORT: 1.21.11 ~ 26.2 炼药锅菜单（自建 MenuType，构造器传入类型；1.21.11 用 ClickType）
+package net.kyrptonaught.quickshulker.menu;
+
+import net.kyrptonaught.quickshulker.api.CauldronInventory;
+import net.kyrptonaught.quickshulker.util.CursorGive;
+import net.minecraft.world.Container;
+import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.inventory.AbstractContainerMenu;
+import net.minecraft.world.inventory.ContainerData;
+//#if MC >= 26.1
+//$$ import net.minecraft.world.inventory.ContainerInput;
+//#else
+import net.minecraft.world.inventory.ClickType;
+//#endif
+import net.minecraft.world.inventory.MenuType;
+import net.minecraft.world.inventory.Slot;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+
+public class CauldronMenu extends AbstractContainerMenu {
+    public static final int IMAGE_WIDTH = ExtraGridMenu.IMAGE_WIDTH;
+    public static final int IMAGE_HEIGHT = ExtraGridMenu.IMAGE_HEIGHT;
+    private static final int CONTAINER_SLOT = 0;
+
+    private final Container container;
+    private final ContainerData data;
+
+    public CauldronMenu(MenuType<?> type, int syncId, Inventory playerInventory, Container container, ContainerData data) {
+        super(type, syncId);
+        this.container = container;
+        this.data = data;
+        int slotX = ExtraGridMenu.GRID_X + ExtraGridLayout.SINGLE.column(0) * ExtraGridMenu.SLOT_SIZE;
+        int slotY = ExtraGridMenu.GRID_Y + ExtraGridLayout.SINGLE.row(0) * ExtraGridMenu.SLOT_SIZE;
+        addSlot(new Slot(container, CONTAINER_SLOT, slotX, slotY) {
+            @Override
+            public boolean mayPlace(ItemStack stack) {
+                return false;
+            }
+
+            @Override
+            public boolean mayPickup(Player player) {
+                return false;
+            }
+        });
+        boolean[][] used = new boolean[ExtraGridMenu.GRID_ROWS][ExtraGridMenu.GRID_COLUMNS];
+        used[ExtraGridLayout.SINGLE.row(0)][ExtraGridLayout.SINGLE.column(0)] = true;
+        for (int row = 0; row < ExtraGridMenu.GRID_ROWS; row++) {
+            for (int col = 0; col < ExtraGridMenu.GRID_COLUMNS; col++) {
+                if (!used[row][col]) {
+                    addSlot(new BarrierSlot(ExtraGridMenu.GRID_X + col * ExtraGridMenu.SLOT_SIZE, ExtraGridMenu.GRID_Y + row * ExtraGridMenu.SLOT_SIZE));
+                }
+            }
+        }
+        for (int row = 0; row < ExtraGridMenu.PLAYER_INV_ROWS; row++) {
+            for (int col = 0; col < ExtraGridMenu.COLUMNS; col++) {
+                addSlot(new Slot(playerInventory, col + row * ExtraGridMenu.COLUMNS + ExtraGridMenu.COLUMNS,
+                        ExtraGridMenu.GRID_X + col * ExtraGridMenu.SLOT_SIZE,
+                        ExtraGridMenu.PLAYER_INV_Y + row * ExtraGridMenu.SLOT_SIZE));
+            }
+        }
+        for (int col = 0; col < ExtraGridMenu.COLUMNS; col++) {
+            addSlot(new Slot(playerInventory, col, ExtraGridMenu.GRID_X + col * ExtraGridMenu.SLOT_SIZE, ExtraGridMenu.HOTBAR_Y));
+        }
+        addDataSlots(data);
+    }
+
+    public int level() {
+        return this.data.get(0);
+    }
+
+    public int fluid() {
+        return this.data.get(1);
+    }
+
+    @Override
+    public boolean stillValid(Player player) {
+        return true;
+    }
+
+//#if MC >= 26.1
+//$$     @Override
+//$$     public void clicked(int slotId, int button, ContainerInput actionType, Player player) {
+//$$         if (slotId == CONTAINER_SLOT) {
+//$$             if (actionType == ContainerInput.PICKUP) {
+//$$                 ItemStack carried = this.getCarried();
+//$$                 if (!carried.isEmpty() && interact(player, carried)) {
+//$$                     if (this.getCarried().isEmpty()) this.setCarried(ItemStack.EMPTY);
+//$$                 }
+//$$             }
+//$$             return;
+//$$         }
+//$$         super.clicked(slotId, button, actionType, player);
+//$$     }
+//#else
+    @Override
+    public void clicked(int slotId, int button, ClickType actionType, Player player) {
+        if (slotId == CONTAINER_SLOT) {
+            if (actionType == ClickType.PICKUP) {
+                ItemStack carried = this.getCarried();
+                if (!carried.isEmpty() && interact(player, carried)) {
+                    if (this.getCarried().isEmpty()) this.setCarried(ItemStack.EMPTY);
+                }
+            }
+            return;
+        }
+        super.clicked(slotId, button, actionType, player);
+    }
+//#endif
+
+    @Override
+    public ItemStack quickMoveStack(Player player, int index) {
+        Slot slot = this.slots.get(index);
+        if (slot instanceof BarrierSlot || index == CONTAINER_SLOT || slot == null || !slot.hasItem()) return ItemStack.EMPTY;
+        ItemStack stack = slot.getItem();
+        ItemStack result = stack.copy();
+        if (!interact(player, stack)) return ItemStack.EMPTY;
+        if (stack.isEmpty()) {
+            slot.setByPlayer(ItemStack.EMPTY);
+        } else {
+            slot.setChanged();
+        }
+        return result;
+    }
+
+    private boolean interact(Player player, ItemStack source) {
+        if (!(this.container instanceof CauldronInventory cauldron) || source.isEmpty()) return false;
+        int fluid = cauldron.fluid();
+        int level = cauldron.level();
+
+        if (source.is(Items.GLASS_BOTTLE)) {
+            if (fluid != CauldronInventory.WATER || level <= 0) return false;
+            int filled = Math.min(Math.min(3, level), source.getCount());
+            if (filled <= 0) return false;
+            source.shrink(filled);
+            cauldron.updateState(CauldronInventory.WATER, level - filled);
+            CursorGive.give(player, CauldronInventory.waterBottle(filled));
+            return true;
+        }
+
+        if (source.is(Items.BUCKET)) {
+            ItemStack produced;
+            if (fluid == CauldronInventory.WATER && level >= CauldronInventory.MAX_WATER_LEVEL) {
+                produced = new ItemStack(Items.WATER_BUCKET);
+            } else if (fluid == CauldronInventory.LAVA) {
+                produced = new ItemStack(Items.LAVA_BUCKET);
+            } else if (fluid == CauldronInventory.POWDER_SNOW && level >= CauldronInventory.MAX_WATER_LEVEL) {
+                produced = new ItemStack(Items.POWDER_SNOW_BUCKET);
+            } else {
+                return false;
+            }
+            source.shrink(1);
+            cauldron.updateState(CauldronInventory.NONE, 0);
+            CursorGive.give(player, produced);
+            return true;
+        }
+
+        if (CauldronInventory.isWaterBottle(source)) {
+            if (fluid != CauldronInventory.NONE && fluid != CauldronInventory.WATER) return false;
+            if (level >= CauldronInventory.MAX_WATER_LEVEL) return false;
+            int add = Math.min(CauldronInventory.MAX_WATER_LEVEL - level, source.getCount());
+            if (add <= 0) return false;
+            source.shrink(add);
+            cauldron.updateState(CauldronInventory.WATER, level + add);
+            CursorGive.give(player, new ItemStack(Items.GLASS_BOTTLE, add));
+            return true;
+        }
+
+        if (fluid != CauldronInventory.NONE) return false;
+        if (source.is(Items.WATER_BUCKET)) {
+            source.shrink(1);
+            cauldron.updateState(CauldronInventory.WATER, CauldronInventory.MAX_WATER_LEVEL);
+        } else if (source.is(Items.LAVA_BUCKET)) {
+            source.shrink(1);
+            cauldron.updateState(CauldronInventory.LAVA, 1);
+        } else if (source.is(Items.POWDER_SNOW_BUCKET)) {
+            source.shrink(1);
+            cauldron.updateState(CauldronInventory.POWDER_SNOW, CauldronInventory.MAX_WATER_LEVEL);
+        } else {
+            return false;
+        }
+        CursorGive.give(player, new ItemStack(Items.BUCKET));
+        return true;
+    }
+}
+//#endif

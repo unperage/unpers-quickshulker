@@ -52,3 +52,43 @@
 //$$     }
 //$$ }
 //#endif
+
+
+//#if MC < 26.3
+// LEGACY-PORT: 1.21.11 ~ 26.2 收纳袋注册（自建 MenuType ExtraGridTypes.BUNDLE 打开）
+package net.kyrptonaught.quickshulker.bundle;
+
+import net.kyrptonaught.quickshulker.api.ClientSwitches;
+import net.kyrptonaught.quickshulker.api.QuickOpenableRegistry;
+import net.kyrptonaught.quickshulker.config.ConfigOptions;
+import net.kyrptonaught.quickshulker.menu.ExtraGridTypes;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.SimpleMenuProvider;
+import net.minecraft.world.item.BundleItem;
+
+public final class BundleSupport {
+    private BundleSupport() {
+    }
+
+    public static void registerNetworking() {
+    }
+
+    public static void registerProviders(ConfigOptions options) {
+        new QuickOpenableRegistry.Builder()
+                .setItem(BundleItem.class)
+                .canOpen(() -> options.quickBundle)
+                .requiresOurClient()
+                .setOpenAction((player, stack) -> {
+                    if (!(player instanceof ServerPlayer sp)) return;
+                    if (!ClientSwitches.isOurClient(sp)) return;
+                    boolean customTitle = stack.getComponents().has(DataComponents.CUSTOM_NAME);
+                    Component title = customTitle ? stack.getHoverName() : Component.translatable("item.minecraft.bundle");
+                    sp.openMenu(new SimpleMenuProvider((syncId, inv, p) ->
+                            new BundleItemMenu(ExtraGridTypes.BUNDLE, syncId, inv, new BundleContainer(stack, BundleItemMenu.CONTAINER_SIZE)), title));
+                })
+                .register();
+    }
+}
+//#endif

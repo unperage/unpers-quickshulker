@@ -46,6 +46,11 @@ import net.minecraft.world.level.block.entity.BlockEntity;
  import net.minecraft.world.item.Items;
 //#if MC < 26.3
  import net.kyrptonaught.quickshulker.menu.ExtraGridTypes;
+import net.kyrptonaught.quickshulker.api.ComposterInventory;
+import net.kyrptonaught.quickshulker.api.CauldronInventory;
+import net.kyrptonaught.quickshulker.menu.ComposterMenu;
+import net.kyrptonaught.quickshulker.menu.CauldronMenu;
+import net.minecraft.server.level.ServerLevel;
 //#endif
 //#if MC >= 26.3
 //$$ import net.kyrptonaught.quickshulker.api.CauldronInventory;
@@ -117,6 +122,8 @@ public final class ExtraContainers {
         // 26.1/26.2 的第三批虚拟网格仍用自建菜单类型注册
         net.kyrptonaught.quickshulker.menu.ExtraGridTypes.init();
         registerThirdBatch(options);
+        registerComposterLegacy(options);
+        registerCauldronLegacy(options);
         //#endif
         //#if MC >= 26.3
         //$$ // 26.3 起不再注册任何自定义 MenuType，改用原版菜单 + 自定义界面包（修复未装模组客户端进服失败）
@@ -443,4 +450,39 @@ public final class ExtraContainers {
         addSwitchIfItemExists(creativeGroup, "key.quickshulker.config.quickChestMinecart", p -> p.equals("chest_minecart"), options.quickChestMinecart, value -> options.quickChestMinecart = value);
         addSwitchIfItemExists(creativeGroup, "key.quickshulker.config.quickChestBoat", p -> p.endsWith("_chest_boat") || p.endsWith("_chest_raft"), options.quickChestBoat, value -> options.quickChestBoat = value);
     }
+
+    //#if MC < 26.3
+    private static void registerComposterLegacy(ConfigOptions options) {
+        new QuickOpenableRegistry.Builder()
+                .setItemInstance(net.minecraft.world.item.Items.COMPOSTER)
+                .canOpen(() -> options.quickComposter)
+                .extraContainer()
+                .supportsBundleing(false)
+                .setOpenAction((player, stack) -> {
+                    if (!(player instanceof ServerPlayer sp)) return;
+                    sp.openMenu(new SimpleMenuProvider((syncId, inv, p) -> {
+                        ServerLevel level = (ServerLevel) p.level();
+                        ComposterInventory composter = new ComposterInventory(stack, level, sp, () -> syncBack(sp));
+                        return new ComposterMenu(ExtraGridTypes.COMPOSTER, syncId, inv, composter, composter);
+                    }, stack.getHoverName()));
+                })
+                .register();
+    }
+
+    private static void registerCauldronLegacy(ConfigOptions options) {
+        new QuickOpenableRegistry.Builder()
+                .setItemInstance(net.minecraft.world.item.Items.CAULDRON)
+                .canOpen(() -> options.quickCauldron)
+                .extraContainer()
+                .supportsBundleing(false)
+                .setOpenAction((player, stack) -> {
+                    if (!(player instanceof ServerPlayer sp)) return;
+                    sp.openMenu(new SimpleMenuProvider((syncId, inv, p) -> {
+                        CauldronInventory cauldron = new CauldronInventory(stack, () -> syncBack(sp));
+                        return new CauldronMenu(ExtraGridTypes.CAULDRON, syncId, inv, cauldron, cauldron);
+                    }, stack.getHoverName()));
+                })
+                .register();
+    }
+    //#endif
 }

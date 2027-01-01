@@ -170,3 +170,132 @@
 //$$     }
 //$$ }
 //#endif
+
+
+//#if MC < 26.3
+// LEGACY-PORT: 1.21.11 ~ 26.2 物品形式堆肥桶库存（用旧版 ComposterBlock.COMPOSTABLES 概率表判定）
+package net.kyrptonaught.quickshulker.api;
+
+import net.kyrptonaught.quickshulker.util.ComposterTimers;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.SimpleContainer;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.inventory.ContainerData;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.component.BlockItemStateProperties;
+import net.minecraft.world.level.block.ComposterBlock;
+
+public class ComposterInventory extends SimpleContainer implements ContainerData {
+    public static final int MAX_COMPOST_LEVEL = 7;
+    public static final int READY_LEVEL = 8;
+
+    private final ItemStack ownerStack;
+    private final ServerLevel level;
+    private final Player player;
+    private final Runnable afterSave;
+
+    public ComposterInventory(ItemStack stack, ServerLevel level, Player player, Runnable afterSave) {
+        super(1);
+        this.ownerStack = stack;
+        this.level = level;
+        this.player = player;
+        this.afterSave = afterSave;
+        if (stage() == MAX_COMPOST_LEVEL) ComposterTimers.schedule(this, level);
+    }
+
+    public static int readStage(ItemStack stack) {
+        if (stack.isEmpty()) return 0;
+        BlockItemStateProperties props = stack.getComponents().get(DataComponents.BLOCK_STATE);
+        Integer stored = props == null ? null : props.get(ComposterBlock.LEVEL);
+        return stored == null ? 0 : Math.clamp(stored, 0, READY_LEVEL);
+    }
+
+    public ItemStack ownerStack() {
+        return this.ownerStack;
+    }
+
+    public int stage() {
+        return readStage(this.ownerStack);
+    }
+
+    @Override
+    public ItemStack getItem(int slot) {
+        return slot == 0 && stage() == READY_LEVEL ? new ItemStack(Items.BONE_MEAL) : ItemStack.EMPTY;
+    }
+
+    @Override
+    public boolean isEmpty() {
+        return stage() != READY_LEVEL;
+    }
+
+    @Override
+    public boolean canPlaceItem(int slot, ItemStack stack) {
+        return slot == 0 && stage() < MAX_COMPOST_LEVEL && isCompostable(stack);
+    }
+
+    private static boolean isCompostable(ItemStack stack) {
+        return !stack.isEmpty()
+                && !stack.is(Items.BONE_MEAL)
+                && ComposterBlock.COMPOSTABLES.containsKey(stack.getItem());
+    }
+
+    public int applyBatch(ItemStack sample, int maxCount) {
+        if (maxCount <= 0 || stage() >= MAX_COMPOST_LEVEL || !isCompostable(sample)) return 0;
+        int current = stage();
+        int gained = 0;
+        int consumed = 0;
+        for (int i = 0; i < maxCount; i++) {
+            if (current + gained >= MAX_COMPOST_LEVEL) break;
+            gained += compostLayers(sample);
+            consumed++;
+        }
+        if (consumed <= 0) return 0;
+        int next = Math.min(MAX_COMPOST_LEVEL, current + gained);
+        persistStage(next);
+        if (next == MAX_COMPOST_LEVEL) ComposterTimers.schedule(this, this.level);
+        return consumed;
+    }
+
+    public ItemStack takeBonemeal() {
+        if (stage() != READY_LEVEL) return ItemStack.EMPTY;
+        persistStage(0);
+        return new ItemStack(Items.BONE_MEAL);
+    }
+
+    public void finishComposting() {
+        if (stage() == MAX_COMPOST_LEVEL) persistStage(READY_LEVEL);
+    }
+
+    /** 旧版堆肥判定：每块按 COMPOSTABLES 概率成功则 +1 级。 */
+    private int compostLayers(ItemStack sample) {
+        float chance = ComposterBlock.COMPOSTABLES.getFloat(sample.getItem());
+        return this.level.random.nextFloat() < chance ? 1 : 0;
+    }
+
+    private void persistStage(int newStage) {
+        if (!this.ownerStack.isEmpty()) {
+            BlockItemStateProperties props = this.ownerStack.getComponents().get(DataComponents.BLOCK_STATE);
+            if (props == null) props = BlockItemStateProperties.EMPTY;
+            this.ownerStack.set(DataComponents.BLOCK_STATE,
+                    props.with(ComposterBlock.LEVEL, Math.clamp(newStage, 0, READY_LEVEL)));
+        }
+        if (this.afterSave != null) this.afterSave.run();
+    }
+
+    @Override
+    public int getCount() {
+        return 1;
+    }
+
+    @Override
+    public int get(int index) {
+        return stage();
+    }
+
+    @Override
+    public void set(int index, int value) {
+    }
+}
+//#endif

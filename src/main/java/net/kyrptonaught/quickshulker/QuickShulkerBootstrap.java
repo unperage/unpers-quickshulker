@@ -61,6 +61,10 @@ final class QuickShulkerBootstrap {
         //$$ // 收纳袋界面包（S2C）类型注册
         //$$ net.kyrptonaught.quickshulker.bundle.BundleSupport.registerNetworking();
         //#endif
+        //#if MC < 26.3
+        net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents.END_SERVER_TICK.register(
+                net.kyrptonaught.quickshulker.util.ComposterTimers::tick);
+        //#endif
         ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> {
             ClientSwitches.clear(handler.player);
             net.kyrptonaught.quickshulker.api.UsingSound.clear(handler.player);

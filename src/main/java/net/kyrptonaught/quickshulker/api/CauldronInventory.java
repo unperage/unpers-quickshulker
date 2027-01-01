@@ -183,3 +183,159 @@
 //$$     }
 //$$ }
 //#endif
+
+
+//#if MC < 26.3
+// LEGACY-PORT: 1.21.11 ~ 26.2 物品形式炼药锅库存（与 26.3 逻辑一致，状态存 custom_data）
+package net.kyrptonaught.quickshulker.api;
+
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.SimpleContainer;
+import net.minecraft.world.inventory.ContainerData;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.alchemy.PotionContents;
+import net.minecraft.world.item.alchemy.Potions;
+import net.minecraft.world.item.component.CustomData;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.LayeredCauldronBlock;
+import net.minecraft.world.level.block.state.BlockState;
+
+import java.util.Optional;
+
+public class CauldronInventory extends SimpleContainer implements ContainerData {
+    public static final int NONE = 0;
+    public static final int WATER = 1;
+    public static final int LAVA = 2;
+    public static final int POWDER_SNOW = 3;
+    public static final int MAX_WATER_LEVEL = 3;
+    private static final String DATA_KEY = "quickshulker:cauldron";
+    private static final String FLUID_KEY = "fluid";
+    private static final String LEVEL_KEY = "level";
+
+    private final ItemStack ownerStack;
+    private final Runnable afterSave;
+
+    public CauldronInventory(ItemStack stack, Runnable afterSave) {
+        super(1);
+        this.ownerStack = stack;
+        this.afterSave = afterSave;
+    }
+
+    public static int[] readState(ItemStack stack) {
+        if (stack.isEmpty()) return new int[]{NONE, 0};
+        CustomData data = stack.getComponents().get(DataComponents.CUSTOM_DATA);
+        if (data == null) return new int[]{NONE, 0};
+        CompoundTag tag = data.copyTag();
+        Optional<CompoundTag> subOptional = tag.getCompound(DATA_KEY);
+        if (subOptional.isEmpty()) return new int[]{NONE, 0};
+        CompoundTag sub = subOptional.get();
+        int fluid = switch (sub.getStringOr(FLUID_KEY, "")) {
+            case "water" -> WATER;
+            case "lava" -> LAVA;
+            case "powder_snow" -> POWDER_SNOW;
+            default -> NONE;
+        };
+        if (fluid == NONE) return new int[]{NONE, 0};
+        if (fluid == WATER) return new int[]{WATER, Math.clamp(sub.getInt(LEVEL_KEY).orElse(1), 1, MAX_WATER_LEVEL)};
+        if (fluid == POWDER_SNOW) return new int[]{POWDER_SNOW, MAX_WATER_LEVEL};
+        return new int[]{fluid, 1};
+    }
+
+    public static boolean isWaterBottle(ItemStack stack) {
+        if (!stack.is(Items.POTION)) return false;
+        PotionContents contents = stack.getComponents().get(DataComponents.POTION_CONTENTS);
+        return contents != null && contents.potion().map(potion -> potion.value() == Potions.WATER.value()).orElse(false);
+    }
+
+    public static ItemStack waterBottle(int count) {
+        ItemStack bottle = PotionContents.createItemStack(Items.POTION, Potions.WATER);
+        bottle.setCount(count);
+        return bottle;
+    }
+
+    public static BlockState placedState(ItemStack stack) {
+        int[] state = readState(stack);
+        return switch (state[0]) {
+            case WATER -> Blocks.WATER_CAULDRON.defaultBlockState().setValue(LayeredCauldronBlock.LEVEL, state[1]);
+            case LAVA -> Blocks.LAVA_CAULDRON.defaultBlockState();
+            case POWDER_SNOW -> Blocks.POWDER_SNOW_CAULDRON.defaultBlockState().setValue(LayeredCauldronBlock.LEVEL, state[1]);
+            default -> null;
+        };
+    }
+
+    public int fluid() {
+        return readState(this.ownerStack)[0];
+    }
+
+    public int level() {
+        return readState(this.ownerStack)[1];
+    }
+
+    public void updateState(int fluid, int level) {
+        if (!this.ownerStack.isEmpty()) {
+            if (fluid == NONE || level <= 0) {
+                CustomData.update(DataComponents.CUSTOM_DATA, this.ownerStack, tag -> tag.remove(DATA_KEY));
+            } else {
+                int storedLevel = (fluid == WATER || fluid == POWDER_SNOW) ? Math.clamp(level, 1, MAX_WATER_LEVEL) : 1;
+                String fluidName = switch (fluid) {
+                    case WATER -> "water";
+                    case LAVA -> "lava";
+                    case POWDER_SNOW -> "powder_snow";
+                    default -> "";
+                };
+                CustomData.update(DataComponents.CUSTOM_DATA, this.ownerStack, tag -> {
+                    CompoundTag sub = new CompoundTag();
+                    sub.putString(FLUID_KEY, fluidName);
+                    sub.putInt(LEVEL_KEY, storedLevel);
+                    tag.put(DATA_KEY, sub);
+                });
+            }
+        }
+        if (this.afterSave != null) this.afterSave.run();
+    }
+
+    @Override
+    public ItemStack getItem(int slot) {
+        if (slot != 0) return ItemStack.EMPTY;
+        int fluid = fluid();
+        if (fluid == WATER && level() >= MAX_WATER_LEVEL) return display("water", "item.quickshulker.water");
+        if (fluid == LAVA) return display("lava", "item.quickshulker.lava");
+        if (fluid == POWDER_SNOW && level() >= MAX_WATER_LEVEL) return display("powder_snow", "item.quickshulker.powder_snow");
+        return ItemStack.EMPTY;
+    }
+
+    private static ItemStack display(String modelPath, String nameKey) {
+        ItemStack stack = new ItemStack(Items.PAPER);
+        stack.set(DataComponents.ITEM_MODEL, net.minecraft.resources.Identifier.fromNamespaceAndPath("quickshulker", modelPath));
+        stack.set(DataComponents.CUSTOM_NAME, Component.translatable(nameKey));
+        return stack;
+    }
+
+    @Override
+    public boolean isEmpty() {
+        return getItem(0).isEmpty();
+    }
+
+    @Override
+    public boolean canPlaceItem(int slot, ItemStack stack) {
+        return false;
+    }
+
+    @Override
+    public int getCount() {
+        return 2;
+    }
+
+    @Override
+    public int get(int index) {
+        return index == 0 ? level() : fluid();
+    }
+
+    @Override
+    public void set(int index, int value) {
+    }
+}
+//#endif
