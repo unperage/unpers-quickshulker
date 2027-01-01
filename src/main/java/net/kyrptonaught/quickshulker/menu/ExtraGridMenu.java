@@ -6,6 +6,8 @@
 //$$
 //$$ import net.minecraft.resources.Identifier;
 //$$ import net.minecraft.world.Container;
+//$$ import net.minecraft.world.inventory.ContainerData;
+//$$ import net.minecraft.world.inventory.SimpleContainerData;
 //$$ import net.minecraft.world.entity.player.Inventory;
 //$$ import net.minecraft.world.entity.player.Player;
 //$$ import net.minecraft.world.inventory.AbstractContainerMenu;
@@ -44,12 +46,16 @@
 //$$     private final Container container;
 //$$     private final ExtraGridLayout layout;
 //$$     private final int containerSlots;
+//$$     /** 数据槽（索引 0 = 动力矿车燃料值）；客户端是 SimpleContainerData 占位，由服务端数据槽包写入。 */
+//$$     private final ContainerData data;
 //$$
 //$$     public ExtraGridMenu(MenuType<?> type, int syncId, Inventory playerInventory, Container container, ExtraGridLayout layout) {
 //$$         super(type, syncId);
 //$$         this.container = container;
 //$$         this.layout = layout;
 //$$         this.containerSlots = layout.slotCount();
+//$$         this.data = container instanceof ContainerData containerData ? containerData : new SimpleContainerData(1);
+//$$         addDataSlots(this.data);
 //$$         if (container.getContainerSize() < this.containerSlots) {
 //$$             throw new IllegalArgumentException("Container size " + container.getContainerSize() + " is smaller than layout " + layout + " (" + this.containerSlots + " slots)");
 //$$         }
@@ -82,6 +88,11 @@
 //$$     /** 本菜单使用的虚拟网格布局。 */
 //$$     public ExtraGridLayout layout() {
 //$$         return layout;
+//$$     }
+//$$
+//$$     /** 动力矿车当前燃料值（0..32000）；其他布局恒为 0。 */
+//$$     public int fuelValue() {
+//$$         return this.data.get(0);
 //$$     }
 //$$
 //$$     /** 容器槽位（不含玩家背包）的数量；容器槽位在 slots 里的索引是 0..containerSlots-1。 */

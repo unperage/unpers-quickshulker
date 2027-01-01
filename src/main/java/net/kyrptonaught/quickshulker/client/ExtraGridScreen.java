@@ -5,6 +5,8 @@
 //$$ package net.kyrptonaught.quickshulker.client;
 //$$
 //$$ import net.kyrptonaught.quickshulker.menu.ExtraGridMenu;
+//$$ import net.kyrptonaught.quickshulker.api.ExtraObjectInventory;
+//$$ import net.kyrptonaught.quickshulker.menu.ExtraGridLayout;
 //$$ import net.minecraft.client.gui.GuiGraphicsExtractor;
 //$$ import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 //$$ import net.minecraft.client.renderer.RenderPipelines;
@@ -42,6 +44,16 @@
 //$$         int y = this.topPos;
 //$$         graphics.blit(RenderPipelines.GUI_TEXTURED, BACKGROUND, x, y, 0.0F, 0.0F, ExtraGridMenu.IMAGE_WIDTH, TOP_HEIGHT, TEXTURE_SIZE, TEXTURE_SIZE);
 //$$         graphics.blit(RenderPipelines.GUI_TEXTURED, BACKGROUND, x, y + TOP_HEIGHT, 0.0F, (float) BOTTOM_V, ExtraGridMenu.IMAGE_WIDTH, BOTTOM_HEIGHT, TEXTURE_SIZE, TEXTURE_SIZE);
+//$$         // 动力矿车：在背包标题同一行的右侧显示当前燃料值（初始 0/32000）；达到无法再添加的状态（+3600 会超过上限）或满值时用绿色字体
+//$$         if (this.getMenu().layout() == ExtraGridLayout.FURNACE) {
+//$$             int fuel = this.getMenu().fuelValue();
+//$$             boolean full = fuel + ExtraObjectInventory.FURNACE_FUEL_PER_ITEM > ExtraObjectInventory.FURNACE_MAX_FUEL;
+//$$             Component text = Component.translatable("gui.quickshulker.fuel", fuel, ExtraObjectInventory.FURNACE_MAX_FUEL);
+//$$             int color = full ? 0x55FF55 : 0xFFFFFF;
+//$$             int textX = x + ExtraGridMenu.IMAGE_WIDTH - 8 - this.font.width(text);
+//$$             int textY = y + ExtraGridMenu.IMAGE_HEIGHT - 94;
+//$$             graphics.text(this.font, text, textX, textY, color, true);
+//$$         }
 //$$     }
 //$$ }
 //#endif

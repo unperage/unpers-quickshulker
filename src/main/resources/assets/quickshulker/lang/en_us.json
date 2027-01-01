@@ -122,5 +122,6 @@
   "item.quickshulker.water": "Water",
   "item.quickshulker.lava": "Lava",
   "item.quickshulker.powder_snow": "Powder Snow",
-  "key.quickshulker.config.quickBundle": "Bundle"
+  "key.quickshulker.config.quickBundle": "Bundle",
+  "gui.quickshulker.fuel": "Fuel: %s/%s"
 }

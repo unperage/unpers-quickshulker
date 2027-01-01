@@ -17,6 +17,7 @@
 //$$         MenuScreens.register(ExtraGridTypes.SHELF, ExtraGridScreen::new);
 //$$         MenuScreens.register(ExtraGridTypes.BOOKS, ExtraGridScreen::new);
 //$$         MenuScreens.register(ExtraGridTypes.ARMOR, ExtraGridScreen::new);
+//$$         MenuScreens.register(ExtraGridTypes.FURNACE, ExtraGridScreen::new);
 //$$     }
 //$$ }
 //#endif

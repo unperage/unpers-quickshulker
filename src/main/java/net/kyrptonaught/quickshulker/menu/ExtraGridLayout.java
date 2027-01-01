@@ -20,7 +20,9 @@
 //$$     /** 雕纹书架：6 格，3 列 × 2 行，占虚拟网格上两行居中 (row 0..1, col 3..5)；槽位 0..2 第一行、3..5 第二行，与方块 6 个书格的顺序一致。 */
 //$$     BOOKS(6, false),
 //$$     /** 盔甲架：两列三行居中 (col 3 与 col 5, row 0..2)。左列自上而下依次头盔/胸甲/副手 (槽位 0..2)，右列自上而下依次护腿/靴子/主手 (槽位 3..5)，对应 ExtraObjectInventory.STAND_SLOTS。 */
-//$$     ARMOR(6, true);
+//$$     ARMOR(6, true),
+//$$     /** 动力矿车：1 格，与 SINGLE 同一位置 (row 1, col 4)；单独成一种布局是为了让客户端界面知道要显示燃料值（0..32000）。 */
+//$$     FURNACE(1, false);
 //$$
 //$$     private final int slotCount;
 //$$     private final boolean armor;
@@ -49,7 +51,7 @@
 //$$     public int column(int i) {
 //$$         checkSlot(i);
 //$$         return switch (this) {
-//$$             case SINGLE -> 4;
+//$$             case SINGLE, FURNACE -> 4;
 //$$             case SHELF -> 3 + i;
 //$$             case BOOKS -> 3 + (i % 3);
 //$$             case ARMOR -> i < 3 ? 3 : 5;
@@ -60,7 +62,7 @@
 //$$     public int row(int i) {
 //$$         checkSlot(i);
 //$$         return switch (this) {
-//$$             case SINGLE, SHELF -> 1;
+//$$             case SINGLE, SHELF, FURNACE -> 1;
 //$$             case BOOKS -> i / 3;
 //$$             case ARMOR -> i % 3;
 //$$         };
@@ -70,13 +72,14 @@
 //$$         if (i < 0 || i >= slotCount) throw new IndexOutOfBoundsException("slot " + i + " for layout " + this + " (" + slotCount + " slots)");
 //$$     }
 //$$
-//$$     /** 第三批对象的种类 → 布局：讲台/唱片机/饰纹陶罐单格，展示架 3 格，雕纹书架 6 格，盔甲架 6 格带图标。 */
+//$$     /** 第三批对象的种类 → 布局：讲台/唱片机/饰纹陶罐单格，展示架 3 格，雕纹书架 6 格，盔甲架 6 格带图标，动力矿车单格带燃料显示。 */
 //$$     public static ExtraGridLayout forKind(net.kyrptonaught.quickshulker.api.ExtraObjectInventory.Kind kind) {
 //$$         return switch (kind) {
-//$$             case LECTERN, JUKEBOX, POT, FURNACE_MINECART -> SINGLE;
+//$$             case LECTERN, JUKEBOX, POT -> SINGLE;
 //$$             case SHELF -> SHELF;
 //$$             case CHISELED -> BOOKS;
 //$$             case ARMOR_STAND -> ARMOR;
+//$$             case FURNACE_MINECART -> FURNACE;
 //$$         };
 //$$     }
 //$$ }

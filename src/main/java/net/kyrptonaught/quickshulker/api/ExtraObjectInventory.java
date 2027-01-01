@@ -15,6 +15,7 @@
 //$$ import net.minecraft.tags.ItemTags;
 //$$ import net.minecraft.util.ProblemReporter;
 //$$ import net.minecraft.world.SimpleContainer;
+//$$ import net.minecraft.world.inventory.ContainerData;
 //$$ import net.minecraft.world.entity.EquipmentSlot;
 //$$ import net.minecraft.world.entity.Entity;
 //$$ import net.minecraft.world.entity.decoration.ArmorStand;
@@ -36,7 +37,7 @@
 //$$  * 第三批“游戏内没有 UI 的对象”的界面库存：把菜单槽位映射到真实方块实体/实体，
 //$$  * 改动写回物品的 block_entity_data / entity_data（同时写一份 minecraft:container 供悬停预览）。
 //$$  */
-//$$ public class ExtraObjectInventory extends SimpleContainer {
+//$$ public class ExtraObjectInventory extends SimpleContainer implements ContainerData {
 //$$     public enum Kind {SHELF, CHISELED, LECTERN, JUKEBOX, POT, ARMOR_STAND, FURNACE_MINECART}
 //$$
 //$$     /**
@@ -58,8 +59,8 @@
 //$$     private static final Field JUKEBOX_ITEM = jukeboxItemField();
 //$$     /** MinecartFurnace.fuel（当前剩余燃料 tick）。每份燃料 +3600，上限 32000。 */
 //$$     private static final Field FURNACE_FUEL = furnaceFuelField();
-//$$     private static final int FURNACE_FUEL_PER_ITEM = 3600;
-//$$     private static final int FURNACE_MAX_FUEL = 32000;
+//$$     public static final int FURNACE_FUEL_PER_ITEM = 3600;
+//$$     public static final int FURNACE_MAX_FUEL = 32000;
 //$$
 //$$     private final ItemStack stack;
 //$$     private final Object target;
@@ -97,6 +98,12 @@
 //$$         }
 //$$         if (!restored) {
 //$$             for (int i = 0; i < Math.min(realSize, menuSize); i++) super.setItem(i, read(i));
+//$$         }
+//$$         // 动力矿车：界面显示的燃料值来自物品里的 entity_data（Fuel）。临时实体没有进过世界，必须先把已存的 Fuel 读回来，
+//$$         // 这样重开界面/物品在背包里放着时燃料值保持不变，不会每次打开都归零；只有真正放到世界里形成实体后原版才会消耗它。
+//$$         if (kind == Kind.FURNACE_MINECART) {
+//$$             TypedEntityData<EntityType<?>> entityData = stack.get(DataComponents.ENTITY_DATA);
+//$$             if (entityData != null) entityData.loadInto((Entity) target);
 //$$         }
 //$$         this.loading = false;
 //$$     }
@@ -238,6 +245,22 @@
 //$$         } catch (ReflectiveOperationException e) {
 //$$             throw new IllegalStateException("Cannot read MinecartFurnace.fuel", e);
 //$$         }
+//$$     }
+//$$
+//$$     // ---- ContainerData：索引 0 = 动力矿车当前燃料值（其它对象恒为 0），由 ExtraGridMenu.addDataSlots 同步给客户端 ----
+//$$     @Override
+//$$     public int getCount() {
+//$$         return 1;
+//$$     }
+//$$
+//$$     @Override
+//$$     public int get(int index) {
+//$$         return index == 0 && kind == Kind.FURNACE_MINECART ? furnaceFuel() : 0;
+//$$     }
+//$$
+//$$     @Override
+//$$     public void set(int index, int value) {
+//$$         // 客户端只读；服务端燃料值只由 MinecartFurnace.addFuel 修改
 //$$     }
 //$$
 //$$     private static Field furnaceFuelField() {

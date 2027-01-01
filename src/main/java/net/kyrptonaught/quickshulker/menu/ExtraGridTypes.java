@@ -29,6 +29,7 @@
 //$$     public static final MenuType<ExtraGridMenu> SHELF = create("extra_grid_shelf", ExtraGridLayout.SHELF);
 //$$     public static final MenuType<ExtraGridMenu> BOOKS = create("extra_grid_books", ExtraGridLayout.BOOKS);
 //$$     public static final MenuType<ExtraGridMenu> ARMOR = create("extra_grid_armor", ExtraGridLayout.ARMOR);
+//$$     public static final MenuType<ExtraGridMenu> FURNACE = create("extra_grid_furnace", ExtraGridLayout.FURNACE);
 //$$
 //$$     private ExtraGridTypes() {
 //$$     }
@@ -44,6 +45,7 @@
 //$$             case SHELF -> SHELF;
 //$$             case BOOKS -> BOOKS;
 //$$             case ARMOR -> ARMOR;
+//$$             case FURNACE -> FURNACE;
 //$$         };
 //$$     }
 //$$     private static MenuType<ExtraGridMenu> create(String path, ExtraGridLayout layout) {

@@ -122,5 +122,6 @@
   "item.quickshulker.water": "Вода",
   "item.quickshulker.lava": "Лава",
   "item.quickshulker.powder_snow": "Рыхлый снег",
-  "key.quickshulker.config.quickBundle": "Мешок"
+  "key.quickshulker.config.quickBundle": "Мешок",
+  "gui.quickshulker.fuel": "Топливо: %s/%s"
 }
