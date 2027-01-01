@@ -122,6 +122,5 @@
   "item.quickshulker.water": "水",
   "item.quickshulker.lava": "岩漿",
   "item.quickshulker.powder_snow": "細雪",
-  "key.quickshulker.config.quickBundle": "束口袋",
-  "gui.quickshulker.fuel": "燃料: %s/%s"
+  "key.quickshulker.config.quickBundle": "束口袋"
 }

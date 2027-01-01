@@ -44,15 +44,20 @@
 //$$         int y = this.topPos;
 //$$         graphics.blit(RenderPipelines.GUI_TEXTURED, BACKGROUND, x, y, 0.0F, 0.0F, ExtraGridMenu.IMAGE_WIDTH, TOP_HEIGHT, TEXTURE_SIZE, TEXTURE_SIZE);
 //$$         graphics.blit(RenderPipelines.GUI_TEXTURED, BACKGROUND, x, y + TOP_HEIGHT, 0.0F, (float) BOTTOM_V, ExtraGridMenu.IMAGE_WIDTH, BOTTOM_HEIGHT, TEXTURE_SIZE, TEXTURE_SIZE);
-//$$         // 动力矿车：在背包标题同一行的右侧显示当前燃料值（初始 0/32000）；达到无法再添加的状态（+3600 会超过上限）或满值时用绿色字体
+//$$     }
+//$$
+//$$     /**
+//$$      * 动力矿车：与堆肥桶/炼药锅界面相同的顶部正中央数字，显示当前燃料值 “X/32000”（初始 0/32000）；
+//$$      * 恰好满值 32000/32000 时为绿色字体，其余为与堆肥桶一致的深灰色。
+//$$      */
+//$$     @Override
+//$$     public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
+//$$         super.extractRenderState(graphics, mouseX, mouseY, partialTick);
 //$$         if (this.getMenu().layout() == ExtraGridLayout.FURNACE) {
 //$$             int fuel = this.getMenu().fuelValue();
-//$$             boolean full = fuel + ExtraObjectInventory.FURNACE_FUEL_PER_ITEM > ExtraObjectInventory.FURNACE_MAX_FUEL;
-//$$             Component text = Component.translatable("gui.quickshulker.fuel", fuel, ExtraObjectInventory.FURNACE_MAX_FUEL);
-//$$             int color = full ? 0x55FF55 : 0xFFFFFF;
-//$$             int textX = x + ExtraGridMenu.IMAGE_WIDTH - 8 - this.font.width(text);
-//$$             int textY = y + ExtraGridMenu.IMAGE_HEIGHT - 94;
-//$$             graphics.text(this.font, text, textX, textY, color, true);
+//$$             int color = fuel >= ExtraObjectInventory.FURNACE_MAX_FUEL ? 0xFF55FF55 : 0xFF404040;
+//$$             graphics.centeredText(this.font, fuel + "/" + ExtraObjectInventory.FURNACE_MAX_FUEL,
+//$$                     this.leftPos + ExtraGridMenu.IMAGE_WIDTH / 2, this.topPos + 6, color);
 //$$         }
 //$$     }
 //$$ }

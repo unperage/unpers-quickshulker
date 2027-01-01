@@ -141,7 +141,14 @@
 //$$             case ARMOR_STAND -> ((ArmorStand) target).setItemSlot(STAND_SLOTS[i], s.copy());
 //$$             case FURNACE_MINECART -> {
 //$$                 // 注意：第二个参数传的是矿车自身位置，addFuel 算出的 push 恒为零——方向由 FurnaceMinecartLaunch 在放置时写入。
-//$$                 if (!s.isEmpty()) ((MinecartFurnace) target).addFuel(((Entity) target).position(), s.copyWithCount(1));
+//$$                 if (!s.isEmpty()) {
+//$$                     MinecartFurnace cart = (MinecartFurnace) target;
+//$$                     if (!cart.addFuel(((Entity) target).position(), s.copyWithCount(1)) && furnaceFuel() < FURNACE_MAX_FUEL) {
+//$$                         // 原版 addFuel 在 燃料+3600 超过 32000 时直接拒绝这一块；这里把不足 3600 的余量补满到 32000，
+//$$                         // 让界面燃料值能够真正到达 32000/32000（满值显示绿色）。
+//$$                         setFurnaceFuel(FURNACE_MAX_FUEL);
+//$$                     }
+//$$                 }
 //$$             }
 //$$         }
 //$$     }
@@ -155,7 +162,7 @@
 //$$             case LECTERN -> s.is(ItemTags.LECTERN_BOOKS) && s.getCount() == 1;
 //$$             case JUKEBOX -> s.get(DataComponents.JUKEBOX_PLAYABLE) != null && s.getCount() == 1;
 //$$             case POT -> s.getCount() == 1;
-//$$             case FURNACE_MINECART -> s.is(ItemTags.FURNACE_MINECART_FUEL) && furnaceFuel() + FURNACE_FUEL_PER_ITEM <= FURNACE_MAX_FUEL;
+//$$             case FURNACE_MINECART -> s.is(ItemTags.FURNACE_MINECART_FUEL) && furnaceFuel() < FURNACE_MAX_FUEL;
 //$$             // 副手（槽位 2）与主手（槽位 5）可放任意单件物品；头盔/胸甲/护腿/靴子槽位只收对应装备
 //$$             case ARMOR_STAND -> s.getCount() == 1 && (slot == 2 || slot == 5 || ((ArmorStand) target).getEquipmentSlotForItem(s) == STAND_SLOTS[slot]);
 //$$         };
@@ -245,6 +252,14 @@
 //$$             return FURNACE_FUEL.getInt(target);
 //$$         } catch (ReflectiveOperationException e) {
 //$$             throw new IllegalStateException("Cannot read MinecartFurnace.fuel", e);
+//$$         }
+//$$     }
+//$$
+//$$     private void setFurnaceFuel(int value) {
+//$$         try {
+//$$             FURNACE_FUEL.setInt(target, Math.min(value, FURNACE_MAX_FUEL));
+//$$         } catch (ReflectiveOperationException e) {
+//$$             throw new IllegalStateException("Cannot write MinecartFurnace.fuel", e);
 //$$         }
 //$$     }
 //$$

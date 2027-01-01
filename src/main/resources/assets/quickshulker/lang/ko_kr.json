@@ -122,6 +122,5 @@
   "item.quickshulker.water": "물",
   "item.quickshulker.lava": "용암",
   "item.quickshulker.powder_snow": "가루눈",
-  "key.quickshulker.config.quickBundle": "가방",
-  "gui.quickshulker.fuel": "연료: %s/%s"
+  "key.quickshulker.config.quickBundle": "가방"
 }
