@@ -65,7 +65,7 @@
 //$$             default -> NONE;
 //$$         };
 //$$         if (fluid == NONE) return new int[]{NONE, 0};
-//$$         if (fluid == WATER) return new int[]{WATER, Mth.clamp(sub.getInt(LEVEL_KEY).orElse(1), 1, MAX_WATER_LEVEL)};
+//$$         if (fluid == WATER) return new int[]{WATER, Math.clamp(sub.getInt(LEVEL_KEY).orElse(1), 1, MAX_WATER_LEVEL)};
 //$$         // 细雪与原版一致只有满锅（3 级）形态：旧版本把细雪存成 1 级的物品也按满锅读取
 //$$         if (fluid == POWDER_SNOW) return new int[]{POWDER_SNOW, MAX_WATER_LEVEL};
 //$$         return new int[]{fluid, 1};
@@ -113,7 +113,7 @@
 //$$                 CustomData.update(DataComponents.CUSTOM_DATA, this.ownerStack, tag -> tag.remove(DATA_KEY));
 //$$             } else {
 //$$                 // 水与细雪都是 1..3 级分层：细雪桶倒满是 3 级（与原版一致）
-//$$                 int storedLevel = (fluid == WATER || fluid == POWDER_SNOW) ? Mth.clamp(level, 1, MAX_WATER_LEVEL) : 1;
+//$$                 int storedLevel = (fluid == WATER || fluid == POWDER_SNOW) ? Math.clamp(level, 1, MAX_WATER_LEVEL) : 1;
 //$$                 String fluidName = switch (fluid) {
 //$$                     case WATER -> "water";
 //$$                     case LAVA -> "lava";

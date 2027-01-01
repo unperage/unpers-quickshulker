@@ -40,6 +40,15 @@
 //$$     }
 //$$
 //$$     @Override
+//#if MC >= 26.4
+//$$     public void extractRenderState(GuiGraphicsExtractor graphics) {
+//$$         super.extractRenderState(graphics);
+//$$     }
+//$$
+//$$     @Override
+//$$     public void extractBackground(GuiGraphicsExtractor graphics) {
+//$$         super.extractBackground(graphics);
+//#else
 //$$     public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
 //$$         super.extractRenderState(graphics, mouseX, mouseY, partialTick);
 //$$         this.extractTooltip(graphics, mouseX, mouseY);
@@ -48,6 +57,7 @@
 //$$     @Override
 //$$     public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
 //$$         super.extractBackground(graphics, mouseX, mouseY, partialTick);
+//#endif
 //$$         graphics.blit(RenderPipelines.GUI_TEXTURED, CONTAINER_TEXTURE, this.leftPos, this.topPos, 0.0F, 0.0F, this.imageWidth, ROWS_COUNT * 18 + 17, 256, 256);
 //$$         graphics.blit(RenderPipelines.GUI_TEXTURED, CONTAINER_TEXTURE, this.leftPos, this.topPos + ROWS_COUNT * 18 + 17, 0.0F, 126.0F, this.imageWidth, 96, 256, 256);
 //$$         this.drawScrollbarBackground(graphics);
@@ -103,7 +113,7 @@
 //$$             int i = this.topPos + 18;
 //$$             int j = i + 88;
 //$$             this.scrollPosition = ((float) click.y() - i - 7.5F) / (j - i - 15.0F);
-//$$             this.scrollPosition = Mth.clamp(this.scrollPosition, 0.0F, 1.0F);
+//$$             this.scrollPosition = Math.clamp(this.scrollPosition, 0.0F, 1.0F);
 //$$             this.menu.scrollItems(this.scrollPosition);
 //$$             return true;
 //$$         }

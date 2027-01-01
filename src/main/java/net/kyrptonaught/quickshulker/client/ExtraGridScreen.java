@@ -37,8 +37,13 @@
 //$$     }
 //$$
 //$$     @Override
+//#if MC >= 26.4
+//$$     public void extractBackground(GuiGraphicsExtractor graphics) {
+//$$         super.extractBackground(graphics);
+//#else
 //$$     public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
 //$$         super.extractBackground(graphics, mouseX, mouseY, partialTick);
+//#endif
 //$$         // 与原版 ContainerScreen.extractBackground 相同的两段式贴图，固定按三行虚拟网格（176×166 的箱子尺寸）。
 //$$         int x = this.leftPos;
 //$$         int y = this.topPos;
@@ -51,8 +56,13 @@
 //$$      * 恰好满值 32000/32000 时为绿色字体，其余为与堆肥桶一致的深灰色。
 //$$      */
 //$$     @Override
+//#if MC >= 26.4
+//$$     public void extractRenderState(GuiGraphicsExtractor graphics) {
+//$$         super.extractRenderState(graphics);
+//#else
 //$$     public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
 //$$         super.extractRenderState(graphics, mouseX, mouseY, partialTick);
+//#endif
 //$$         if (this.getMenu().layout() == ExtraGridLayout.FURNACE) {
 //$$             int fuel = this.getMenu().fuelValue();
 //$$             int color = fuel >= ExtraObjectInventory.FURNACE_MAX_FUEL ? 0xFF55FF55 : 0xFF404040;

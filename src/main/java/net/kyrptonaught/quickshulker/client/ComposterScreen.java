@@ -30,8 +30,13 @@
 //$$     }
 //$$
 //$$     @Override
+//#if MC >= 26.4
+//$$     public void extractBackground(GuiGraphicsExtractor graphics) {
+//$$         super.extractBackground(graphics);
+//#else
 //$$     public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
 //$$         super.extractBackground(graphics, mouseX, mouseY, partialTick);
+//#endif
 //$$         int x = this.leftPos;
 //$$         int y = this.topPos;
 //$$         graphics.blit(RenderPipelines.GUI_TEXTURED, BACKGROUND, x, y, 0.0F, 0.0F, ComposterMenu.IMAGE_WIDTH, TOP_HEIGHT, TEXTURE_SIZE, TEXTURE_SIZE);
@@ -39,8 +44,13 @@
 //$$     }
 //$$
 //$$     @Override
+//#if MC >= 26.4
+//$$     public void extractRenderState(GuiGraphicsExtractor graphics) {
+//$$         super.extractRenderState(graphics);
+//#else
 //$$     public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
 //$$         super.extractRenderState(graphics, mouseX, mouseY, partialTick);
+//#endif
 //$$         int stage = this.menu.stage();
 //$$         int color = stage >= 8 ? STAGE_READY_COLOR : STAGE_COLOR;
 //$$         graphics.centeredText(this.font, stage + "/8", this.leftPos + ComposterMenu.IMAGE_WIDTH / 2, this.topPos + 6, color);

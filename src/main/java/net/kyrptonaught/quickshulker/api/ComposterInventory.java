@@ -60,7 +60,7 @@
 //$$         if (stack.isEmpty()) return 0;
 //$$         BlockItemStateProperties props = stack.getComponents().get(DataComponents.BLOCK_STATE);
 //$$         Integer stored = props == null ? null : props.get(ComposterBlock.LEVEL);
-//$$         return stored == null ? 0 : Mth.clamp(stored, 0, READY_LEVEL);
+//$$         return stored == null ? 0 : Math.clamp(stored, 0, READY_LEVEL);
 //$$     }
 //$$
 //$$     public ItemStack ownerStack() {
@@ -148,7 +148,7 @@
 //$$             BlockItemStateProperties props = this.ownerStack.getComponents().get(DataComponents.BLOCK_STATE);
 //$$             if (props == null) props = BlockItemStateProperties.EMPTY;
 //$$             this.ownerStack.set(DataComponents.BLOCK_STATE,
-//$$                     props.with(ComposterBlock.LEVEL, Mth.clamp(newStage, 0, READY_LEVEL)));
+//$$                     props.with(ComposterBlock.LEVEL, Math.clamp(newStage, 0, READY_LEVEL)));
 //$$         }
 //$$         if (this.afterSave != null) this.afterSave.run();
 //$$     }

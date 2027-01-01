@@ -37,7 +37,11 @@
 //$$         this.data = data;
 //$$         int slotX = ExtraGridMenu.GRID_X + ExtraGridLayout.SINGLE.column(0) * ExtraGridMenu.SLOT_SIZE;
 //$$         int slotY = ExtraGridMenu.GRID_Y + ExtraGridLayout.SINGLE.row(0) * ExtraGridMenu.SLOT_SIZE;
+//#if MC >= 26.4
+//$$         addSlot(new Slot(container, CONTAINER_SLOT, slotX, slotY, net.minecraft.world.inventory.Slot.Section.CONTAINER) {
+//#else
 //$$         addSlot(new Slot(container, CONTAINER_SLOT, slotX, slotY) {
+//#endif
 //$$             @Override
 //$$             public boolean mayPlace(ItemStack stack) {
 //$$                 return false;
@@ -59,13 +63,23 @@
 //$$         }
 //$$         for (int row = 0; row < ExtraGridMenu.PLAYER_INV_ROWS; row++) {
 //$$             for (int col = 0; col < ExtraGridMenu.COLUMNS; col++) {
+//#if MC >= 26.4
+//$$                 addSlot(new Slot(playerInventory, col + row * ExtraGridMenu.COLUMNS + ExtraGridMenu.COLUMNS,
+//$$                         ExtraGridMenu.GRID_X + col * ExtraGridMenu.SLOT_SIZE,
+//$$                         ExtraGridMenu.PLAYER_INV_Y + row * ExtraGridMenu.SLOT_SIZE, net.minecraft.world.inventory.Slot.Section.INVENTORY));
+//#else
 //$$                 addSlot(new Slot(playerInventory, col + row * ExtraGridMenu.COLUMNS + ExtraGridMenu.COLUMNS,
 //$$                         ExtraGridMenu.GRID_X + col * ExtraGridMenu.SLOT_SIZE,
 //$$                         ExtraGridMenu.PLAYER_INV_Y + row * ExtraGridMenu.SLOT_SIZE));
+//#endif
 //$$             }
 //$$         }
 //$$         for (int col = 0; col < ExtraGridMenu.COLUMNS; col++) {
+//#if MC >= 26.4
+//$$             addSlot(new Slot(playerInventory, col, ExtraGridMenu.GRID_X + col * ExtraGridMenu.SLOT_SIZE, ExtraGridMenu.HOTBAR_Y, net.minecraft.world.inventory.Slot.Section.HOTBAR));
+//#else
 //$$             addSlot(new Slot(playerInventory, col, ExtraGridMenu.GRID_X + col * ExtraGridMenu.SLOT_SIZE, ExtraGridMenu.HOTBAR_Y));
+//#endif
 //$$         }
 //$$         addDataSlots(data);
 //$$     }

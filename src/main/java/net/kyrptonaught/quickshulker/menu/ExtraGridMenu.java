@@ -79,12 +79,20 @@
 //$$         // 原版玩家背包：3 行 × 9 列
 //$$         for (int row = 0; row < PLAYER_INV_ROWS; row++) {
 //$$             for (int col = 0; col < COLUMNS; col++) {
+//#if MC >= 26.4
+//$$                 addSlot(new Slot(playerInventory, col + row * COLUMNS + COLUMNS, GRID_X + col * SLOT_SIZE, PLAYER_INV_Y + row * SLOT_SIZE, Slot.Section.INVENTORY));
+//#else
 //$$                 addSlot(new Slot(playerInventory, col + row * COLUMNS + COLUMNS, GRID_X + col * SLOT_SIZE, PLAYER_INV_Y + row * SLOT_SIZE));
+//#endif
 //$$             }
 //$$         }
 //$$         // 原版快捷栏：1 行 × 9 列
 //$$         for (int col = 0; col < COLUMNS; col++) {
+//#if MC >= 26.4
+//$$             addSlot(new Slot(playerInventory, col, GRID_X + col * SLOT_SIZE, HOTBAR_Y, Slot.Section.HOTBAR));
+//#else
 //$$             addSlot(new Slot(playerInventory, col, GRID_X + col * SLOT_SIZE, HOTBAR_Y));
+//#endif
 //$$         }
 //$$     }
 //$$
@@ -223,7 +231,11 @@
 //$$      */
 //$$     private static class FilteredSlot extends Slot {
 //$$         FilteredSlot(Container container, int slot, int x, int y) {
+//#if MC >= 26.4
+//$$             super(container, slot, x, y, Slot.Section.CONTAINER);
+//#else
 //$$             super(container, slot, x, y);
+//#endif
 //$$         }
 //$$
 //$$         @Override

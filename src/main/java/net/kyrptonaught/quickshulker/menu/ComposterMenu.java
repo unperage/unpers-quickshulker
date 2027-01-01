@@ -49,13 +49,23 @@
 //$$         }
 //$$         for (int row = 0; row < ExtraGridMenu.PLAYER_INV_ROWS; row++) {
 //$$             for (int col = 0; col < ExtraGridMenu.COLUMNS; col++) {
+//#if MC >= 26.4
+//$$                 addSlot(new Slot(playerInventory, col + row * ExtraGridMenu.COLUMNS + ExtraGridMenu.COLUMNS,
+//$$                         ExtraGridMenu.GRID_X + col * ExtraGridMenu.SLOT_SIZE,
+//$$                         ExtraGridMenu.PLAYER_INV_Y + row * ExtraGridMenu.SLOT_SIZE, Slot.Section.INVENTORY));
+//#else
 //$$                 addSlot(new Slot(playerInventory, col + row * ExtraGridMenu.COLUMNS + ExtraGridMenu.COLUMNS,
 //$$                         ExtraGridMenu.GRID_X + col * ExtraGridMenu.SLOT_SIZE,
 //$$                         ExtraGridMenu.PLAYER_INV_Y + row * ExtraGridMenu.SLOT_SIZE));
+//#endif
 //$$             }
 //$$         }
 //$$         for (int col = 0; col < ExtraGridMenu.COLUMNS; col++) {
+//#if MC >= 26.4
+//$$             addSlot(new Slot(playerInventory, col, ExtraGridMenu.GRID_X + col * ExtraGridMenu.SLOT_SIZE, ExtraGridMenu.HOTBAR_Y, Slot.Section.HOTBAR));
+//#else
 //$$             addSlot(new Slot(playerInventory, col, ExtraGridMenu.GRID_X + col * ExtraGridMenu.SLOT_SIZE, ExtraGridMenu.HOTBAR_Y));
+//#endif
 //$$         }
 //$$         addDataSlots(data);
 //$$     }
@@ -120,7 +130,11 @@
 //$$     /** 堆肥槽：阶段 <7 且可堆肥（骨粉除外）才可放入；只有阶段 8 的骨粉可取出。 */
 //$$     private final class ComposterSlot extends Slot {
 //$$         ComposterSlot(Container container, int slot, int x, int y) {
+//#if MC >= 26.4
+//$$             super(container, slot, x, y, Slot.Section.CONTAINER);
+//#else
 //$$             super(container, slot, x, y);
+//#endif
 //$$         }
 //$$
 //$$         @Override
