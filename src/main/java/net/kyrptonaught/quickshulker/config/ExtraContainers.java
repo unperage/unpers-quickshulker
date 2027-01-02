@@ -103,17 +103,17 @@ public final class ExtraContainers {
         // unperGG 永远是 false。按它门控会让服务端根本不认识这些容器，客户端发出的打开请求被服务端静默丢弃。
         // 彩蛋只负责客户端是否显示 物品 → 额外 的菜单行（见 ModConfigMenu）；
         // 某玩家能否使用由 per-player 开关同步（ClientSwitches）与 creativeOnly 限制决定，服务端只按这两者放行。
-        register(() -> options.quickChest, Blocks.CHEST, "block.minecraft.chest",
+        register(() -> options.quickChest, Blocks.CHEST, "container.chest",
                 SoundEvents.CHEST_OPEN, SoundEvents.CHEST_CLOSE, Kind.CHEST);
-        register(() -> options.quickTrappedChest, Blocks.TRAPPED_CHEST, "block.minecraft.trapped_chest",
+        register(() -> options.quickTrappedChest, Blocks.TRAPPED_CHEST, "container.chest",
                 SoundEvents.CHEST_OPEN, SoundEvents.CHEST_CLOSE, Kind.CHEST);
-        register(() -> options.quickHopper, Blocks.HOPPER, "block.minecraft.hopper",
+        register(() -> options.quickHopper, Blocks.HOPPER, "container.hopper",
                 null, null, Kind.HOPPER);
-        register(() -> options.quickDropper, Blocks.DROPPER, "block.minecraft.dropper",
+        register(() -> options.quickDropper, Blocks.DROPPER, "container.dropper",
                 null, null, Kind.DISPENSER);
-        register(() -> options.quickDispenser, Blocks.DISPENSER, "block.minecraft.dispenser",
+        register(() -> options.quickDispenser, Blocks.DISPENSER, "container.dispenser",
                 null, null, Kind.DISPENSER);
-        register(() -> options.quickBarrel, Blocks.BARREL, "block.minecraft.barrel",
+        register(() -> options.quickBarrel, Blocks.BARREL, "container.barrel",
                 SoundEvents.BARREL_OPEN, SoundEvents.BARREL_CLOSE, Kind.CHEST);
 
         registerSecondBatch(options);
@@ -204,7 +204,7 @@ public final class ExtraContainers {
             boolean weathered = id.getPath().contains("weathered");
             SoundEvent open = oxidized ? SoundEvents.COPPER_CHEST_OXIDIZED_OPEN : weathered ? SoundEvents.COPPER_CHEST_WEATHERED_OPEN : SoundEvents.COPPER_CHEST_OPEN;
             SoundEvent close = oxidized ? SoundEvents.COPPER_CHEST_OXIDIZED_CLOSE : weathered ? SoundEvents.COPPER_CHEST_WEATHERED_CLOSE : SoundEvents.COPPER_CHEST_CLOSE;
-            register(() -> options.quickCopperChest, item, block, ItemStack::getHoverName, open, close, Kind.CHEST);
+            register(() -> options.quickCopperChest, item, block, stack -> Component.translatable("container.chest"), open, close, Kind.CHEST);
         }
         register(() -> options.quickHopperMinecart, Items.HOPPER_MINECART, null, ItemStack::getHoverName, null, null, Kind.HOPPER);
         register(() -> options.quickChestMinecart, Items.CHEST_MINECART, null, ItemStack::getHoverName, null, null, Kind.CHEST);
@@ -231,7 +231,7 @@ public final class ExtraContainers {
                         RegistryAccess reg = p.level().registryAccess();
                         ItemCrafterBlockEntity crafter = new ItemCrafterBlockEntity(stack, reg, () -> syncBack(sp));
                         return crafter.createMenu(syncId, inv);
-                    }, stack.getHoverName()));
+                    }, Component.translatable("container.crafter")));
                 })
                 .register();
     }

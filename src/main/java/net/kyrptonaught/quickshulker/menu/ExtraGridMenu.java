@@ -267,7 +267,10 @@
 
          @Override
          public boolean mayPlace(ItemStack stack) {
-             return this.container.canPlaceItem(this.getContainerSlot(), stack);
+             if (this.container.canPlaceItem(this.getContainerSlot(), stack)) return true;
+             // 饰纹陶罐等单件容器的 canPlaceItem 检查 count == 1：光标拿着一整叠时按“只放入 1 个”校验，
+             // 让原版 safeInsert 再按槽位上限 1 只插入一个，多余的自然留在光标上。
+             return stack.getCount() > 1 && this.container.canPlaceItem(this.getContainerSlot(), stack.copyWithCount(1));
          }
      }
 

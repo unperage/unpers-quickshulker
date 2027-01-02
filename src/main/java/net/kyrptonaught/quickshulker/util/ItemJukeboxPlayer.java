@@ -39,8 +39,8 @@
          final Identifier soundId;
          final int entityId;
          final long endTick;
-         /** 触发播放的唱片机物品堆；它不在玩家背包里了就停止播放。 */
-         final ItemStack sourceStack;
+         /** 触发播放的唱片机物品堆快照；按内容匹配，创造模式同步/点击生成的等值新对象或挪到光标上不算离开。 */
+         ItemStack sourceStack;
 
          Session(ServerPlayer player, ServerLevel level, Identifier soundId, int entityId, long endTick, ItemStack sourceStack) {
              this.player = player;
@@ -78,13 +78,14 @@
          Identifier soundId = holder.value().soundEvent().value().location();
          Session existing = ACTIVE.get(player.getUUID());
          if (existing != null && existing.soundId.equals(soundId) && existing.player == player && existing.level == player.level()) {
-             // 同一首还在放：不重新开始
+             // 同一首还在放：不重新开始，只刷新物品快照（组件可能因本次保存而更新）
+             existing.sourceStack = jukeboxStack.copy();
              return;
          }
          stopFor(player, true);
          ServerLevel level = player.level();
          long endTick = level.getGameTime() + holder.value().lengthInTicks() + SONG_END_PADDING_TICKS;
-         Session session = new Session(player, level, soundId, player.getId(), endTick, jukeboxStack);
+         Session session = new Session(player, level, soundId, player.getId(), endTick, jukeboxStack.copy());
          ACTIVE.put(player.getUUID(), session);
          for (ServerPlayer listener : level.players()) {
              ItemJukeboxPacket.sendStart(listener, session.entityId, soundId);
@@ -120,12 +121,19 @@
          }
      }
 
-     /** 唱片机物品堆还在播放者的背包里（同一个堆叠对象，未被放置/丢弃/移走）才继续播放。 */
-     private static boolean stillInInventory(ServerPlayer player, ItemStack source) {
-         if (source == null || source.isEmpty()) return false;
+     /**
+      * 唱片机是否仍在播放者身上：按物品+组件内容匹配背包所有槽位以及当前菜单光标上的物品。
+      * 这样创造模式同步生成的新等值对象、点击吸附光标、在背包内挪位置都不会停播；
+      * 丢弃到世界、放进箱子、被销毁或替换成别的内容时找不到匹配项，就会停止。
+      */
+     private static boolean stillInInventory(ServerPlayer player, ItemStack snapshot) {
+         if (snapshot == null || snapshot.isEmpty()) return false;
          var inventory = player.getInventory();
          for (int i = 0; i < inventory.getContainerSize(); i++) {
-             if (inventory.getItem(i) == source) return true;
+             if (ItemStack.isSameItemSameComponents(inventory.getItem(i), snapshot)) return true;
+         }
+         if (player.containerMenu != null) {
+             return ItemStack.isSameItemSameComponents(player.containerMenu.getCarried(), snapshot);
          }
          return false;
      }

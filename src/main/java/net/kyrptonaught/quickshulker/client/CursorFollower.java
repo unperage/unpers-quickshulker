@@ -8,10 +8,12 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.kyrptonaught.quickshulker.QuickShulkerMod;
 import net.kyrptonaught.quickshulker.mixin.minecraft.AbstractContainerScreenInvoker;
+import net.kyrptonaught.quickshulker.mixin.minecraft.CreativeSlotMixin;
 import net.kyrptonaught.quickshulker.mixin.minecraft.MouseHandlerAccessor;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.MouseHandler;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
+import net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.Slot;
 //#if MC < 26.3
@@ -169,7 +171,14 @@ public final class CursorFollower {
         if (QuickShulkerMod.lastCursorSlot >= 0) {
             int wanted = QuickShulkerMod.lastCursorSlot;
             for (Slot slot : invoker.QS$getMenu().slots) {
-                if (slot.container instanceof Inventory && slot.getContainerSlot() == wanted) {
+                // 创造模式物品栏的“物品栏”页签把玩家槽位包在 SlotWrapper 里：外层槽位沿用内层容器，
+                // 但 getContainerSlot() 返回的是它在创造菜单里的下标（前 9 个里 5..8 是盔甲格），
+                // 不是玩家背包槽位；必须先解包到 target 再比对，坐标与 hover 仍用外层槽位。
+                Slot inventorySlot = slot;
+                if (slot instanceof CreativeModeInventoryScreen.SlotWrapper) {
+                    inventorySlot = ((CreativeSlotMixin) slot).getTarget();
+                }
+                if (inventorySlot.container instanceof Inventory && inventorySlot.getContainerSlot() == wanted) {
                     double left = invoker.QS$getLeftPos();
                     double top = invoker.QS$getTopPos();
                     // Re-apply the remembered in-slot offset rather than the slot centre, so going in and
